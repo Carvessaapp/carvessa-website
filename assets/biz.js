@@ -1166,6 +1166,29 @@
     var agreedAt = null;
     var steps = root.querySelectorAll('.bz-steps span'), panes = [root.querySelector('#bzP1'), root.querySelector('#bzP2'), root.querySelector('#bzP3'), root.querySelector('#bzP4')];
     var show = function (n) { panes.forEach(function (p, i) { p.hidden = i !== n; }); steps.forEach(function (s, i) { s.className = i === Math.min(n, 2) ? 'on' : ''; }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    // Planned pilot prices per kind + monthly limit (Dec 1, 2026, picture 322 demo). Estimates, nothing charged yet.
+    var PRICES = {
+      shop: { name: 'Repair or tire shop', price: '$5–$10', unit: 'per new customer who walks in', pays: ['A new customer walks in and shows their Carvessa code at the counter', 'The code proves they came from Carvessa, so you never pay for a guess'], other: 'Google or Yelp ads often cost $20–$50+ per new customer (estimate).' },
+      dealer: { name: 'Car dealer', price: '$15–$25', unit: 'per ready buyer', pays: ['A driver who knows their budget asks you about a car', 'Only ready buyers count, not people just looking'], other: 'Other car sites: about $38–$225 per lead (estimate).' },
+      lender: { name: 'Credit union or lender', price: '$50–$100', unit: 'per funded loan', pays: ['A driver applies on your own website and the loan is funded', 'We never collect loan applications ourselves'], other: 'Affiliate programs: about $150–$300 per funded loan (estimate).', legal: true },
+      insurance: { name: 'Insurance', price: '$5–$10', unit: 'per quote request', pays: ['A driver asks you for a quote', 'Only real requests count'], other: 'Quote sites: about $10–$15 per lead (estimate).', legal: true }
+    };
+    var GROUP = { repair: 'shop', tires: 'shop', body: 'shop', tow: 'shop', detail: 'shop', other: 'shop', dealer: 'dealer', credit_union: 'lender', insurance: 'insurance' };
+    var GROUP_KIND = { shop: 'repair', dealer: 'dealer', lender: 'credit_union', insurance: 'insurance' };
+    var qk = q.get('kind'), jk = GROUP[qk] || (PRICES[qk] ? qk : 'shop'), cap = 100;
+    var drawPrice = function () {
+      var k = PRICES[jk];
+      root.querySelector('#jKind').innerHTML = Object.keys(PRICES).map(function (x) { return '<button type="button" data-k="' + x + '" aria-pressed="' + (x === jk) + '">' + esc(PRICES[x].name) + '</button>'; }).join('');
+      root.querySelector('#jPrice').innerHTML = '<h3>Your price</h3><div class="big">' + esc(k.price) + '<small>' + esc(k.unit) + '</small></div>' +
+        '<ul>' + k.pays.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+        '<p class="bz-fine">Pilot price, planned. We agree on the exact amount with you before you pay anything.' + (k.legal ? ' We start charging lenders and insurance only after a lawyer checks the Georgia rules.' : '') + '</p>' +
+        '<p class="bz-fine"><b>' + esc(k.other) + '</b></p>';
+      root.querySelector('#jCap').innerHTML = [[50, '$50'], [100, '$100'], [200, '$200'], [0, 'No limit']].map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (c[0] === cap) + '">' + c[1] + '</button>'; }).join('');
+      root.querySelector('#jCapNote').textContent = (cap ? 'You never pay more than $' + cap + ' a month. When you reach it, your card still shows, just without the Sponsored spot, until next month.' : 'No limit: your Sponsored spot stays on all month.') + ' Pause any time in Business HQ.';
+    };
+    root.querySelector('#jKind').onclick = function (e) { var b = e.target.closest('button'); if (b) { jk = b.dataset.k; drawPrice(); } };
+    root.querySelector('#jCap').onclick = function (e) { var b = e.target.closest('button'); if (b) { cap = +b.dataset.c; drawPrice(); } };
+    drawPrice();
     var c1 = root.querySelector('#ck1'), c2 = root.querySelector('#ck2'), go1 = root.querySelector('#go1');
     var upd = function () { go1.disabled = !(c1.checked && c2.checked); };
     c1.onchange = upd; c2.onchange = upd; upd();
@@ -1173,10 +1196,10 @@
       agreedAt = new Date().toISOString(); show(1);
       account(function () {
         show(2);
-        var pk = q.get('kind'), pre = { name: (q.get('name') || '').slice(0, 80), offer: (q.get('offer') || '').slice(0, 120), kind: KINDS.some(function (k) { return k[0] === pk; }) ? pk : undefined };
+        var pk = GROUP[qk] === jk ? qk : GROUP_KIND[jk], pre = { name: (q.get('name') || '').slice(0, 80), offer: (q.get('offer') || '').slice(0, 120), kind: KINDS.some(function (k) { return k[0] === pk; }) ? pk : undefined };
         form(pre, [], async function (row, svcs) {
           row.agreed_at = agreedAt; row.terms_version = C.terms; row.source = (q.get('src') || 'website').slice(0, 60);
-          row.hq_look = 'racing';
+          row.hq_look = 'racing'; row.monthly_cap = cap;
           var bc = q.get('color') || ''; if (/^#[0-9A-Fa-f]{6}$/.test(bc)) row.brand_color = bc; // card color picked in the /partners preview (picture 316)
           var r = await sb.from('businesses').insert(row).select('id, slug').single(); if (r.error) throw r.error;
           await saveServices(r.data.id, svcs);

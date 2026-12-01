@@ -595,3 +595,11 @@ body.bk-open{overflow:hidden}
 .pf-seg{display:flex;background:#EEF1F6;border-radius:10px;padding:3px;max-width:360px}.pf-seg a{flex:1;text-align:center;font-weight:800;font-size:14px;padding:8px;border-radius:8px;color:#33415A!important;text-decoration:none!important}.pf-seg a.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pf-del{background:#FDF0EE;border:1px solid #F3C2BB;border-radius:14px;padding:12px 14px;margin:8px 0}.pf-del p{margin:6px 0 4px;font-size:14px;color:#5A2A22}
 .pf-delbtn{background:#B42318!important;border-color:#B42318!important;color:#fff!important}
+/* Join: price + monthly limit (Dec 1, 2026, picture 322) */
+.bz-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bz-pills button{font:inherit;font-weight:800;font-size:14px;border:1.5px solid #D6DEE8;background:#fff;color:#2A3442;border-radius:99px;padding:9px 14px;cursor:pointer;min-height:44px}
+.bz-pills button[aria-pressed=true]{background:#E3ECFA;border-color:#1F5FBF;color:#1F5FBF}
+.bz-price .big{font-size:30px;font-weight:800;letter-spacing:-.5px;color:#10151B;margin:2px 0}
+.bz-price .big small{font-size:15px;font-weight:700;color:#5A6575;margin-left:6px}
+.bz-price ul{margin:8px 0 0;padding-left:20px}.bz-price li{margin:3px 0}
+.bz-fine{font-size:13.5px;color:#5A6575;line-height:1.45;margin:8px 0 0}
