@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F6F8FC">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Carvessa", "item": "https://carvessa.app/"}, {"@type": "ListItem", "position": 2, "name": "Car help", "item": "https://carvessa.app/help/"}, {"@type": "ListItem", "position": 3, "name": "Oil pressure light", "item": "https://carvessa.app/help/oil-pressure-light/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the oil pressure light mean?", "acceptedAnswer": {"@type": "Answer", "text": "The engine is not getting enough oil. Driving can ruin the engine fast."}}, {"@type": "Question", "name": "Is it safe to drive with the oil pressure light on?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pull over as soon as it is safe, turn the engine off and follow the steps below. Red oil light: pull over as soon as it’s safe and turn the engine off. Driving without oil pressure can ruin the engine in minutes."}}, {"@type": "Question", "name": "What should I do when the oil pressure light comes on?", "acceptedAnswer": {"@type": "Answer", "text": "Pull over safely and turn the engine off. Check the oil level when the engine is cool. Do not drive until it is fixed; call for a tow if the oil is full."}}]}]}</script>
-<link rel="stylesheet" href="/assets/home2.css?v=36164cac">
+<link rel="stylesheet" href="/assets/home2.css?v=37f32b7b">
 <link rel="stylesheet" href="/assets/help.css?v=3fddc347">
 </head>
 <body><header><div class="wrap"><nav id="nav" aria-label="Main">
@@ -82,7 +82,9 @@ function current(done){var p=get(KP);if(p&&N[p])return done(p);detect(done);}
 var now=null;
 function load(k,fade){now=k;c.setAttribute('data-city',k);var u='/assets/city/'+k+'.svg';draw();
 if(!window.fetch){c.style.backgroundImage='url('+u+')';return;}
-fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;nights();return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;nights();c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+// Carvessa Nights (picture 337): holiday shows, loaded only when the footer city is shown.
+function nights(){if(window.CarvessaNights)return CarvessaNights.apply(c,w);if(document.getElementById('cnjs'))return;var s=document.createElement('script');s.id='cnjs';s.src='/assets/nights.js?v=fa1332c9';s.onload=function(){if(window.CarvessaNights)CarvessaNights.apply(c,w);};document.head.appendChild(s);}
 var lb=w.querySelector('.legalbar');function fit(){if(lb)c.style.bottom=Math.max(0,lb.offsetHeight-4)+'px';}fit();addEventListener('resize',fit);
 var btn=w.querySelector('.fst'),pane=w.querySelector('.fpick');
 function draw(){if(!pane||pane.hidden)return;var st=get(KS),row=null,manual=!!get(KP);S.forEach(function(r){if(r.ab===st)row=r;});

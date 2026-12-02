@@ -28,7 +28,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Carvessa", "item": "https://carvessa.app/"}, {"@type": "ListItem", "position": 2, "name": "Autos", "item": "https://carvessa.app/es/autos/"}, {"@type": "ListItem", "position": 3, "name": "Mercedes-Benz G-Class", "item": "https://carvessa.app/es/autos/mercedes-benz-g-class/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuánto cuesta un Mercedes-Benz G-Class usado?", "acceptedAnswer": {"@type": "Answer", "text": "Carvessa estima un Mercedes-Benz G-Class usado en unos $149,500 para un 2025, $149,500 para un 2024, $142,500 para un 2023, $130,000 para un 2022. Los precios cambian con las millas, la versión y dónde vives, así que son estimados."}}, {"@type": "Question", "name": "¿Cuánto cuesta mantener un Mercedes-Benz G-Class?", "acceptedAnswer": {"@type": "Answer", "text": "Mantenimiento y reparaciones: unos $1,650 al año para un Mercedes-Benz G-Class 2022 (estimado aproximado, 12,000 millas al año)."}}, {"@type": "Question", "name": "¿Qué años del Mercedes-Benz G-Class conviene comprar?", "acceptedAnswer": {"@type": "Answer", "text": "2019–2026: Nueva generación: mucho mejor por dentro y más suave. En 2025 llegó la G 580 eléctrica y un G 550 de 6 cilindros. 2015–2018: G anterior, muy brusca y anticuada por dentro. Haz una inspección."}}]}]}</script>
 <link rel="preload" href="/assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home2.css?v=36164cac">
+<link rel="stylesheet" href="/assets/home2.css?v=37f32b7b">
 <link rel="stylesheet" href="/assets/cars.css?v=bcff947b">
 <link rel="alternate" hreflang="en-US" href="https://carvessa.app/cars/mercedes-benz-g-class/"><link rel="alternate" hreflang="x-default" href="https://carvessa.app/cars/mercedes-benz-g-class/"><link rel="alternate" hreflang="es-US" href="https://carvessa.app/es/autos/mercedes-benz-g-class/">
 </head>
@@ -127,7 +127,9 @@ function current(done){var p=get(KP);if(p&&N[p])return done(p);detect(done);}
 var now=null;
 function load(k,fade){now=k;c.setAttribute('data-city',k);var u='/assets/city/'+k+'.svg';draw();
 if(!window.fetch){c.style.backgroundImage='url('+u+')';return;}
-fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;nights();return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;nights();c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+// Carvessa Nights (picture 337): holiday shows, loaded only when the footer city is shown.
+function nights(){if(window.CarvessaNights)return CarvessaNights.apply(c,w);if(document.getElementById('cnjs'))return;var s=document.createElement('script');s.id='cnjs';s.src='/assets/nights.js?v=fa1332c9';s.onload=function(){if(window.CarvessaNights)CarvessaNights.apply(c,w);};document.head.appendChild(s);}
 var lb=w.querySelector('.legalbar');function fit(){if(lb)c.style.bottom=Math.max(0,lb.offsetHeight-4)+'px';}fit();addEventListener('resize',fit);
 var btn=w.querySelector('.fst'),pane=w.querySelector('.fpick');
 function draw(){if(!pane||pane.hidden)return;var st=get(KS),row=null,manual=!!get(KP);S.forEach(function(r){if(r.ab===st)row=r;});

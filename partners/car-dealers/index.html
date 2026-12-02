@@ -28,7 +28,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <link rel="preload" href="/assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=8538187e">
-<link rel="stylesheet" href="/assets/nav2.css?v=d868b470">
+<link rel="stylesheet" href="/assets/nav2.css?v=d6a7dc28">
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Your page is free. Planned $15–$25 per ready buyer, first month free, no monthly fee."}}, {"@type": "Question", "name": "What is a ready buyer?", "acceptedAnswer": {"@type": "Answer", "text": "A driver who knows their budget and chose to contact you about a car."}}, {"@type": "Question", "name": "Can I pay to get a better price tag?", "acceptedAnswer": {"@type": "Answer", "text": "No. The fair-price check works the same for everyone."}}, {"@type": "Question", "name": "Do I need a contract?", "acceptedAnswer": {"@type": "Answer", "text": "No. Stop any time with one email."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "For businesses", "item": "https://carvessa.app/partners/"}, {"@type": "ListItem", "position": 2, "name": "Car dealers", "item": "https://carvessa.app/partners/car-dealers/"}]}]}</script><link rel="alternate" hreflang="en-US" href="https://carvessa.app/partners/car-dealers/"><link rel="alternate" hreflang="x-default" href="https://carvessa.app/partners/car-dealers/"><link rel="alternate" hreflang="es-US" href="https://carvessa.app/es/negocios/concesionarios/">
 </head>
@@ -111,7 +111,9 @@ function current(done){var p=get(KP);if(p&&N[p])return done(p);detect(done);}
 var now=null;
 function load(k,fade){now=k;c.setAttribute('data-city',k);var u='/assets/city/'+k+'.svg';draw();
 if(!window.fetch){c.style.backgroundImage='url('+u+')';return;}
-fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;nights();return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;nights();c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+// Carvessa Nights (picture 337): holiday shows, loaded only when the footer city is shown.
+function nights(){if(window.CarvessaNights)return CarvessaNights.apply(c,w);if(document.getElementById('cnjs'))return;var s=document.createElement('script');s.id='cnjs';s.src='/assets/nights.js?v=fa1332c9';s.onload=function(){if(window.CarvessaNights)CarvessaNights.apply(c,w);};document.head.appendChild(s);}
 var lb=w.querySelector('.legalbar');function fit(){if(lb)c.style.bottom=Math.max(0,lb.offsetHeight-4)+'px';}fit();addEventListener('resize',fit);
 var btn=w.querySelector('.fst'),pane=w.querySelector('.fpick');
 function draw(){if(!pane||pane.hidden)return;var st=get(KS),row=null,manual=!!get(KP);S.forEach(function(r){if(r.ab===st)row=r;});

@@ -412,3 +412,24 @@ main:has(#join) .fcta{display:none}
 @keyframes fblink{0%,100%{opacity:1}50%{opacity:.15}}
 .fnight .fcity .strobe{opacity:0}.fnight.on .fcity .strobe{animation:fstrobe 1.9s linear infinite}
 @keyframes fstrobe{0%,20%,100%{opacity:0}8%{opacity:1}}
+.fnight .fcity svg.nh path[fill="#F2CF7A"]{fill:var(--hw)}
+.fnight .fcity svg.nh-purple path[fill="#213664"]{fill:#262350}.fnight .fcity svg.nh-purple path[fill="#1B2E54"]{fill:#211E48}.fnight .fcity svg.nh-purple path[fill="#172848"]{fill:#1A1A3D}.fnight .fcity svg.nh-purple path[fill="#22386A"]{fill:#2A2650}
+.fnight footer.f4 .fchips .fnchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;line-height:1.3;color:#FFF3D1;border:1px solid #E8C985;background:rgba(232,201,133,.14);border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.fnight.on .fcity .nfw{animation:fnfw 3.2s ease-out infinite}.fnight.on .fcity .nrise{animation:fnrise 26s linear infinite}.fnight.on .fcity .nfall{animation:fnfall 18s linear infinite}
+.fnight.on .fcity .ndrift{animation:fndrift 30s ease-in-out infinite alternate}.fnight.on .fcity .nbats{animation:fnbats 12s ease-in-out infinite alternate}.fnight.on .fcity .nbulb{animation:fnbulb 2.4s ease-in-out infinite}
+.fnight.on .fcity .nflame{animation:fnflame 1.6s ease-in-out infinite}.fnight.on .fcity .nflag{animation:fnflag 3s ease-in-out infinite}
+.fnight .fcity .ntap .nfw{animation:fnfw 2.6s ease-out 1 forwards}.fnight .fcity .ntap .nup{animation:fnup 2.6s ease-out forwards}.fnight .fcity .ntap .nfly{animation:fnfly 2.6s ease-in forwards}.fnight .fcity .ntap .nswirl{animation:fnswirl 2.6s ease-out forwards}
+.fnight .fcity .nbig{font:800 110px Manrope,system-ui,sans-serif;fill:#FFF3D1;opacity:0}.fnight .fcity .nbig.on{opacity:1}
+.fnight .fcity .nmsg{font:800 30px Manrope,system-ui,sans-serif;fill:#FFF3D1;opacity:0;transition:opacity 1s}.fnight .fcity .nmsg.on{opacity:1}.fnight .fcity .nvdrop{transition:transform .25s linear}
+@keyframes fnfw{0%{transform:scale(.15);opacity:0}12%{opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.06);opacity:0}}
+@keyframes fnrise{to{transform:translateY(-420px)}}
+@keyframes fnfall{to{transform:translateY(400px)}}
+@keyframes fndrift{to{transform:translateX(200px)}}
+@keyframes fnbats{to{transform:translate(-60px,14px)}}
+@keyframes fnbulb{50%{opacity:.45}}
+@keyframes fnflame{50%{opacity:.7}}
+@keyframes fnflag{50%{transform:skewY(3deg)}}
+@keyframes fnup{from{transform:translateY(20px);opacity:0}15%{opacity:1}to{transform:translateY(-120px);opacity:0}}
+@keyframes fnfly{from{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}to{opacity:0;transform:translate(260px,-90px) scale(1.2)}}
+@keyframes fnswirl{from{transform:rotate(0) scale(.4);opacity:0}20%{opacity:1}to{transform:rotate(80deg) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fnight .fcity .nfw,.fnight .fcity .nrise,.fnight .fcity .nfall,.fnight .fcity .ndrift,.fnight .fcity .nbats,.fnight .fcity .nbulb,.fnight .fcity .nflame,.fnight .fcity .nflag,.fnight .fcity .ntap *{animation:none!important}}
