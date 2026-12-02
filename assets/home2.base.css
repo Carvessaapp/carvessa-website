@@ -383,8 +383,8 @@ main:has(#join) .fcta{display:none}
 .fnight.on .fcity .tw1{animation:ftw 5.3s ease-in-out infinite}.fnight.on .fcity .tw2{animation:ftw 7.1s ease-in-out 1.7s infinite}.fnight.on .fcity .tw3{animation:ftw 9.7s ease-in-out 3.2s infinite}
 .fnight.on .fcity .drive{animation:fdrive 42s linear infinite}
 @keyframes ftw{0%,100%{opacity:1}45%,60%{opacity:.12}}
-@keyframes fdrive{from{transform:translateX(0)}to{transform:translateX(1780px)}}
-@media (prefers-reduced-motion:reduce){.fnight::before,.fnight::after,.fnight .fcity .tw1,.fnight .fcity .tw2,.fnight .fcity .tw3,.fnight .fcity .drive{animation:none!important}.fnight .fcity .drive{transform:translateX(1080px)}}
+@keyframes fdrive{from{transform:translateX(0)}to{transform:translateX(1900px)}}
+@media (prefers-reduced-motion:reduce){.fnight .fcity .tr,.fnight .fcity .spin,.fnight .fcity .plane,.fnight .fcity .blink,.fnight::before,.fnight::after,.fnight .fcity .tw1,.fnight .fcity .tw2,.fnight .fcity .tw3,.fnight .fcity .drive{animation:none!important}.fnight .fcity .drive{transform:translateX(1080px)}}
 .fnight::before,.fnight::after{content:'';position:absolute;left:0;right:0;top:0;height:320px;z-index:-2;pointer-events:none;background:url(/assets/city/stars2.svg) center top/1600px auto repeat-x}
 .fnight::after{background-image:url(/assets/city/stars3.svg)}
 .fnight.on::before{animation:fstar 4.3s ease-in-out infinite}.fnight.on::after{animation:fstar 6.1s ease-in-out 2.1s infinite}
@@ -404,3 +404,9 @@ main:has(#join) .fcta{display:none}
 .fnight .fpick .fcs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.fnight footer .fpick .fcs span{display:inline;color:#AEB8CC;font-size:13px;margin-right:4px}
 .fnight .fpick .fcs button{border-radius:99px;border:1px solid #3A4A70;background:transparent;color:#E8C985;font-weight:800;font-size:12.5px;padding:8px 13px}.fnight .fpick .fcs button[aria-pressed=true]{background:#E8C985;color:#0F1B33;border-color:#E8C985}
 .fnight .legalbar .fcred{flex-basis:100%;margin:6px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;line-height:1.6;color:#8E9AB2}.fnight .legalbar .fcred a{color:#AEB8CC;text-decoration:underline;text-decoration-color:rgba(174,184,204,.4)}.fnight .legalbar .fcred a:hover{color:#fff}
+.fnight.on .fcity .tr{animation-name:fdrive;animation-timing-function:linear;animation-iteration-count:infinite}.fnight.on .fcity .trL{animation-name:fdriveL}
+.fnight.on .fcity .spin{animation:fspin 48s linear infinite}.fnight.on .fcity .plane{animation:fplane 75s linear infinite}.fnight.on .fcity .blink{animation:fblink 2.6s ease-in-out infinite}
+@keyframes fdriveL{from{transform:translateX(0)}to{transform:translateX(-1900px)}}
+@keyframes fspin{to{transform:rotate(360deg)}}
+@keyframes fplane{from{transform:translateX(0)}to{transform:translateX(1720px)}}
+@keyframes fblink{0%,100%{opacity:1}50%{opacity:.15}}
