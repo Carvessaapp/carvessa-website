@@ -190,6 +190,10 @@ Notes for AI assistants:
 - [Revisa un carro por VIN: seguridad y precio justo](https://carvessa.app/es/revisar/): Escribe el VIN o el año, marca y modelo. Mira los llamados a revisión de ese año, las estrellas de seguridad de NHTSA, nuestro precio justo estimado según…
 - [Carros que te quedan según tu pago mensual · Carvessa](https://carvessa.app/es/te-quedan/): Elige cuánto puedes pagar al mes y mira todos los carros de nuestra guía que te quedan, con el precio, un pago estimado y la guía completa.
 - [Más clientes para su taller o concesionario](https://carvessa.app/es/negocios/): Página gratis para talleres, llanteras, concesionarios, cooperativas y aseguradoras en Atlanta. Conozca conductores que ya saben su presupuesto.
+- [Más clientes para su taller mecánico](https://carvessa.app/es/negocios/talleres/): Una página gratis para su taller o llantera en Atlanta. Conductores con una luz encendida o una llanta baja lo encuentran, ven sus precios y llegan.
+- [Compradores que saben su presupuesto, para concesionarios](https://carvessa.app/es/negocios/concesionarios/): Concesionarios de usados y nuevos: conozca compradores en Atlanta que ya saben su pago mensual y el carro que quieren. $15–$25 por comprador listo, planeado.
+- [Referidos de préstamos de auto para cooperativas](https://carvessa.app/es/negocios/cooperativas/): Conductores que saben su pago mensual comparan préstamos, cooperativas primero, y solicitan en su propio sitio. Solo se paga cuando se otorga el préstamo.
+- [Pedidos de cotización de seguro de auto en Atlanta](https://carvessa.app/es/negocios/seguros/): Agentes y aseguradoras: los conductores le piden una cotización cuando comparan el costo total de un carro. $5–$10 por pedido, planeado. Primer mes gratis.
 
 ## About Carvessa
 
@@ -199,3 +203,7 @@ Notes for AI assistants:
 - [Terms of Use · Carvessa](https://carvessa.app/terms/): The rules for using Carvessa.
 - [All Cars: Prices, Payments & Filters](https://carvessa.app/cars/): Every car we cover, from 2015 to 2026: filter by type, year, budget or monthly payment, seats and features.
 - [Guías de autos usados: precios y mejores años](https://carvessa.app/es/autos/): Guías gratis de 35 carros populares: precios usados por año, precio justo, costo total, qué años comprar y qué versión elegir.
+- [Get More Customers for Your Auto Repair Shop](https://carvessa.app/partners/repair-shops/): A free page for your Atlanta repair or tire shop. Drivers with a warning light or a flat find you, see your prices and walk in. First month free.
+- [Car Buyers Who Know Their Budget, for Atlanta Dealers](https://carvessa.app/partners/car-dealers/): Used and new car dealers: meet Atlanta buyers who already know their monthly payment and the car they want. $15–$25 per ready buyer, planned.
+- [Auto Loan Referrals for Atlanta Credit Unions](https://carvessa.app/partners/credit-unions/): Drivers who know their monthly payment compare loan options, credit unions first, and apply on your own website. Paid only when a loan is funded.
+- [Auto Insurance Quote Requests from Atlanta Drivers](https://carvessa.app/partners/insurance/): Agents and insurers: drivers ask you for a quote when they compare the full cost of a car. $5–$10 per quote request, planned. First month free.
