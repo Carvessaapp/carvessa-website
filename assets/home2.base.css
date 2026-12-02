@@ -384,7 +384,7 @@ main:has(#join) .fcta{display:none}
 .fnight.on .fcity .drive{animation:fdrive 42s linear infinite}
 @keyframes ftw{0%,100%{opacity:1}45%,60%{opacity:.12}}
 @keyframes fdrive{from{transform:translateX(0)}to{transform:translateX(1900px)}}
-@media (prefers-reduced-motion:reduce){.fnight .fcity .tr,.fnight .fcity .spin,.fnight .fcity .plane,.fnight .fcity .blink,.fnight::before,.fnight::after,.fnight .fcity .tw1,.fnight .fcity .tw2,.fnight .fcity .tw3,.fnight .fcity .drive{animation:none!important}.fnight .fcity .drive{transform:translateX(1080px)}}
+@media (prefers-reduced-motion:reduce){.fnight .fcity .strobe,.fnight .fcity .tr,.fnight .fcity .spin,.fnight .fcity .plane,.fnight .fcity .blink,.fnight::before,.fnight::after,.fnight .fcity .tw1,.fnight .fcity .tw2,.fnight .fcity .tw3,.fnight .fcity .drive{animation:none!important}.fnight .fcity .drive{transform:translateX(1080px)}}
 .fnight::before,.fnight::after{content:'';position:absolute;left:0;right:0;top:0;height:320px;z-index:-2;pointer-events:none;background:url(/assets/city/stars2.svg) center top/1600px auto repeat-x}
 .fnight::after{background-image:url(/assets/city/stars3.svg)}
 .fnight.on::before{animation:fstar 4.3s ease-in-out infinite}.fnight.on::after{animation:fstar 6.1s ease-in-out 2.1s infinite}
@@ -410,3 +410,5 @@ main:has(#join) .fcta{display:none}
 @keyframes fspin{to{transform:rotate(360deg)}}
 @keyframes fplane{from{transform:translateX(0)}to{transform:translateX(1720px)}}
 @keyframes fblink{0%,100%{opacity:1}50%{opacity:.15}}
+.fnight .fcity .strobe{opacity:0}.fnight.on .fcity .strobe{animation:fstrobe 1.9s linear infinite}
+@keyframes fstrobe{0%,20%,100%{opacity:0}8%{opacity:1}}
