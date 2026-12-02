@@ -28,7 +28,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <link rel="preload" href="/assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=8538187e">
-<link rel="stylesheet" href="/assets/nav2.css?v=6be1b7b0">
+<link rel="stylesheet" href="/assets/nav2.css?v=08760c6c">
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Carvessa", "item": "https://carvessa.app/"}, {"@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://carvessa.app/privacy/"}]}, {"@type": "WebPage", "@id": "https://carvessa.app/privacy/", "url": "https://carvessa.app/privacy/", "name": "Privacy Policy", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Carvessa", "url": "https://carvessa.app/"}, "description": "How Carvessa handles your info. The short version: we never sell your info."}]}</script>
 <link rel="alternate" hreflang="en-US" href="https://carvessa.app/privacy/"><link rel="alternate" hreflang="x-default" href="https://carvessa.app/privacy/">
@@ -87,8 +87,13 @@ return /Phoenix/.test(z)?'phoenix':/Los_Angeles|Vancouver|Tijuana|Honolulu/.test
 function pick(done){try{var s=sessionStorage.getItem(K);if(s)return done(s);}catch(e){}
 var ok=0,fin=function(k){if(ok)return;ok=1;try{sessionStorage.setItem(K,k);}catch(e){}done(k);};setTimeout(function(){fin(tz());},2500);
 if(!window.fetch)return fin(tz());fetch('/robots.txt',{method:'HEAD',cache:'no-store'}).then(function(r){var h=(r.headers.get('x-served-by')||'').split(',').pop().trim(),code=h.split('-').pop().toUpperCase();fin(M[code]||tz());},function(){fin(tz());});}
-function show(){pick(function(k){c.style.backgroundImage='url(/assets/city/'+k+'.svg)';c.setAttribute('data-city',k);});}
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();show();}},{rootMargin:'900px'});io.observe(w);}else show();})();</script></div></div>
+// The city is put in the page (not as a background) so its windows can twinkle and the car can drive; it only moves while
+// the footer is on screen, and never with Reduce Motion (CSS).
+function show(){pick(function(k){var u='/assets/city/'+k+'.svg';c.setAttribute('data-city',k);
+if(!window.fetch){c.style.backgroundImage='url('+u+')';return;}fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){c.innerHTML=t;},function(){c.style.backgroundImage='url('+u+')';});});}
+var lb=w.querySelector('.legalbar');function fit(){if(lb)c.style.bottom=Math.max(0,lb.offsetHeight-4)+'px';}fit();addEventListener('resize',fit);
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();show();}},{rootMargin:'900px'});io.observe(w);
+new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting);}).observe(w);}else{show();w.classList.add('on');}})();</script></div></div>
 
 <script>(function(){
   // My Carvessa (picture 304): logged-in people get their own pages first in the menu.
