@@ -580,6 +580,8 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
     if(nm){$('syName').value=nm;$('syWelcome').hidden=false;$('syHi').textContent=W.hi.replace('{n}',nm);$('syAv').textContent=nm.charAt(0).toUpperCase();
       var storyKey={shop:'shops',dealer:'dealers',lender:'lenders',insurance:'insurance'}[kind];S.forEach(function(st,i){if(st.key===storyKey&&!HASH0)pick(i,false);});
       if(window.gtag)gtag('event','personal_link_open',{type:kind});}
+    var lc=(q.get('c')||'').toLowerCase();if(/^[a-z0-9]{6,12}$/.test(lc)){try{if(!sessionStorage.getItem('lo'+lc)){sessionStorage.setItem('lo'+lc,'1');
+      fetch('https://psviaekoxhmwdijdnjjw.supabase.co/rest/v1/rpc/link_open',{method:'POST',headers:{'apikey':'sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F','Content-Type':'application/json'},body:JSON.stringify({c:lc,d:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'phone':'computer'})}).catch(function(){});}}catch(e){}}
     colRow();matchUi();
     setKind(kind);
   })();
