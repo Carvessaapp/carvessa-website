@@ -394,6 +394,26 @@
     DOCK.classList.remove('closed'); DOCK._min(false);
     return DOCK.querySelector('.chd-b');
   }
+  // Browser push (picture 328): sign this browser up for message alerts after the person said yes.
+  // Needs a login (alerts are tied to the account). Works on computers and Android; iPhone only for Home Screen web apps.
+  window.webPushSubscribe = async function () {
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return false;
+      var u = (await sb.auth.getSession()).data.session; if (!u) return false;
+      var reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        var k = await (await fetch(C.url + '/functions/v1/web-push-key')).json();
+        var raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.key.length + 3) % 4)), key = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      }
+      var j = sub.toJSON(); var r = await sb.rpc('web_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      return !r.error;
+    } catch (err) { return false; }
+  };
+  // Already said yes on this browser before? Keep the sign-up fresh (it can change).
+  if (window.Notification && Notification.permission === 'granted') setTimeout(function () { window.webPushSubscribe(); }, 4000);
   function clearUnread() { dockUnread = 0; document.title = baseTitle; if (DOCK) DOCK.querySelector('.chd-n').hidden = true; }
   // Share kit: a square post, a story, a flyer with a QR code, and text to copy. Every link goes to the Carvessa page.
   // Short links (Nov 20, 2026): carvessa.app/b/<link> (the 404 page sends it to /shops/?b=).
