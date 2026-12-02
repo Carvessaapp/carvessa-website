@@ -1335,16 +1335,29 @@
     c1.onchange = upd; c2.onchange = upd; upd();
     go1.onclick = function () {
       agreedAt = new Date().toISOString(); show(1);
-      account(function () {
+      account(async function () {
         show(2);
+        // From the page builder (picture 326): upload its photos and put them in the sign-up draft first.
+        var more = null; try { more = JSON.parse(localStorage.getItem('carvessa:pagedraft:more') || 'null'); } catch (err) { more = null; }
+        if (more && (more.photos || []).length) {
+          var fh0 = root.querySelector('#bzForm'); if (fh0) fh0.innerHTML = '<p class="lead">Adding your photos…</p>';
+          try {
+            var me0 = (await sb.auth.getUser()).data.user, paths = [];
+            for (var pi = 0; pi < Math.min(6, more.photos.length); pi++) { var bl = await (await fetch(more.photos[pi])).blob(); paths.push(await upload(me0.id, new File([bl], 'photo.jpg', { type: 'image/jpeg' }), 1400)); }
+            var dr0 = JSON.parse(localStorage.getItem('carvessa:pagedraft:v1') || 'null'); if (dr0) { dr0.photos = paths; localStorage.setItem('carvessa:pagedraft:v1', JSON.stringify(dr0)); }
+            more.photos = []; localStorage.setItem('carvessa:pagedraft:more', JSON.stringify(more));
+          } catch (err) { /* photos are a bonus: they can add them in the form */ }
+        }
         var pk = GROUP[qk] === jk ? qk : GROUP_KIND[jk], pre = { name: (q.get('name') || '').slice(0, 80), offer: (q.get('offer') || '').slice(0, 120), kind: KINDS.some(function (k) { return k[0] === pk; }) ? pk : undefined };
         form(pre, [], async function (row, svcs) {
           row.agreed_at = agreedAt; row.terms_version = C.terms; row.source = (q.get('src') || 'website').slice(0, 60);
           row.hq_look = 'racing'; row.monthly_cap = cap;
+          if (more && more.extra && Object.keys(more.extra).length) row.extra = more.extra;
           var bc = q.get('color') || ''; if (/^#[0-9A-Fa-f]{6}$/.test(bc)) row.brand_color = bc; // card color picked in the /partners preview (picture 316)
           var r = await sb.from('businesses').insert(row).select('id, slug').single(); if (r.error) throw r.error;
           await saveServices(r.data.id, svcs);
           root.querySelector('#bzDoneLink').href = '/shops/?b=' + encodeURIComponent(r.data.slug);
+          try { localStorage.removeItem('carvessa:pagedraft:more'); localStorage.removeItem('carvessa:trypage:v1'); } catch (err) { /* fine */ }
           show(3);
         });
       });
