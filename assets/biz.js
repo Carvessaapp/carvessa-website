@@ -350,6 +350,51 @@
       if (saved) saved();
     });
   }
+
+  // ---------- Chat box at the bottom right (picture 328, Dec 2, 2026) ----------
+  // Opens over the business page, stays while they scroll, minimizes to a bar with a red number. New replies
+  // show as a computer pop-up (only after the driver says yes) and in the tab title.
+  var DOCK = null, dockUnread = 0, baseTitle = document.title;
+  function chatDock(b) {
+    if (!DOCK) {
+      baseTitle = document.title.replace(/^\(\d+\) /, '');
+      DOCK = document.createElement('div'); DOCK.className = 'chd'; DOCK.setAttribute('role', 'dialog'); DOCK.setAttribute('aria-label', 'Messages with ' + b.name);
+      DOCK.style.setProperty('--brand', brandOf(b)); DOCK.style.setProperty('--brandInk', onColor(brandOf(b)));
+      DOCK.innerHTML = '<div class="chd-h" tabindex="0">' + logoHtml(b, 'chd-lo') + '<div class="chd-t"><b>' + esc(b.name) + '</b><small>' + esc(xOf(b).reply || 'Messages stay here while you look around') + '</small></div><em class="chd-n" hidden></em>' +
+        '<button type="button" class="chd-min" aria-label="Minimize">–</button><button type="button" class="chd-x" aria-label="Close">✕</button></div><div class="chd-ask" hidden></div><div class="chd-b"></div>';
+      document.body.appendChild(DOCK);
+      var setMin = function (v) { DOCK.classList.toggle('min', v); DOCK.querySelector('.chd-min').textContent = v ? '⌃' : '–'; DOCK.querySelector('.chd-min').setAttribute('aria-label', v ? 'Open' : 'Minimize'); if (!v) clearUnread(); };
+      DOCK._min = setMin;
+      DOCK.querySelector('.chd-min').onclick = function (e) { e.stopPropagation(); setMin(!DOCK.classList.contains('min')); };
+      DOCK.querySelector('.chd-h').onclick = function (e) { if (DOCK.classList.contains('min') && !e.target.closest('.chd-x')) setMin(false); };
+      DOCK.querySelector('.chd-x').onclick = function (e) { e.stopPropagation(); DOCK.classList.add('closed'); };
+      DOCK.addEventListener('ch:new', function (e) {
+        var away = DOCK.classList.contains('min') || DOCK.classList.contains('closed') || document.hidden;
+        if (DOCK.classList.contains('closed')) { DOCK.classList.remove('closed'); setMin(true); }
+        if (!away) return;
+        dockUnread++; var n = DOCK.querySelector('.chd-n'); n.hidden = false; n.textContent = dockUnread + ' new'; document.title = '(' + dockUnread + ') ' + baseTitle;
+        if (document.hidden && window.Notification && Notification.permission === 'granted') {
+          try { var nt = new Notification('New message · ' + b.name, { body: String(e.detail.body || '').slice(0, 140), icon: '/assets/img/apple-touch-icon.png', tag: 'chat-' + e.detail.chat }); nt.onclick = function () { window.focus(); setMin(false); nt.close(); }; } catch (err) { /* some browsers only allow this from a service worker */ }
+        }
+      });
+      DOCK.addEventListener('ch:sent', function () {
+        if (!window.Notification || Notification.permission !== 'default') return;
+        try { if (localStorage.getItem('carvessa:askedping')) return; } catch (err) { /* fine */ }
+        var a = DOCK.querySelector('.chd-ask'); a.hidden = false;
+        a.innerHTML = '<b>Get a ping when they reply?</b><span>On this computer or phone. Only messages you’re part of, never ads.</span><div><button type="button" class="chd-yes">Yes, notify me</button><button type="button" class="chd-no">Not now</button></div>';
+        a.onclick = async function (ev) {
+          var y = ev.target.closest('.chd-yes'), no = ev.target.closest('.chd-no'); if (!y && !no) return;
+          try { localStorage.setItem('carvessa:askedping', '1'); } catch (err) { /* fine */ }
+          if (y) { var res = await Notification.requestPermission(); if (res === 'granted' && window.webPushSubscribe) window.webPushSubscribe(); a.innerHTML = res === 'granted' ? '<b>✓ You’ll get a ping when they reply.</b>' : '<b>No problem.</b><span>You can turn pings on later in your browser settings.</span>'; setTimeout(function () { a.hidden = true; }, 2500); }
+          else a.hidden = true;
+        };
+      });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && DOCK && !DOCK.classList.contains('min') && !DOCK.classList.contains('closed')) clearUnread(); });
+    }
+    DOCK.classList.remove('closed'); DOCK._min(false);
+    return DOCK.querySelector('.chd-b');
+  }
+  function clearUnread() { dockUnread = 0; document.title = baseTitle; if (DOCK) DOCK.querySelector('.chd-n').hidden = true; }
   // Share kit: a square post, a story, a flyer with a QR code, and text to copy. Every link goes to the Carvessa page.
   // Short links (Nov 20, 2026): carvessa.app/b/<link> (the 404 page sends it to /shops/?b=).
   var shortUrl = function (slug) { return 'https://carvessa.app/b/' + slug; };
@@ -1129,7 +1174,8 @@
     var $ = function (s) { return host.querySelector(s); };
     async function load() {
       var r = await sb.from('biz_messages').select('*').eq('chat_id', chat.id).order('created_at').limit(300);
-      var list = r.data || []; if (list.length === st.seen && st.seen) return; st.seen = list.length;
+      var list = r.data || []; if (list.length === st.seen && st.seen) return; var prevN = st.seen; st.seen = list.length;
+      if (prevN && list.length > prevN && list[list.length - 1].from_business !== asBusiness) { var lm = list[list.length - 1]; host.dispatchEvent(new CustomEvent('ch:new', { bubbles: true, detail: { body: lm.body || ((lm.photos || []).length ? 'Sent a photo' : lm.offer ? 'Sent an offer' : 'New message'), chat: chat.id } })); }
       $('.ch-list').innerHTML = list.length ? list.map(function (m) {
         var mine = m.from_business === asBusiness;
         return '<div class="ch-m ' + (mine ? 'me' : 'them') + (m.offer ? ' has-of' : '') + '">' + (m.offer ? offerCard(m, asBusiness) : '') + (m.price != null ? '<div class="ch-pr">Price: ' + money(m.price) + (m.price_note ? ' · ' + esc(m.price_note) : '') + '<small>Set by the business. Ask for a written quote.</small></div>' : '') + (m.body ? '<div>' + esc(m.body).replace(/\n/g, '<br>') + '</div>' : '') +
@@ -1188,6 +1234,7 @@
       var x = await sb.from('biz_messages').insert(row); $('#chGo').disabled = false;
       if (x.error) { m.className = 'bz-msg bad'; m.textContent = /lot of messages/.test(x.error.message) ? 'You’re sending a lot of messages. Please wait a few minutes.' : /isn.t taking/.test(x.error.message) ? 'This business isn’t taking messages from you.' : 'That didn’t send. Please try again.'; return; }
       $('#chT').value = ''; if ($('#chP')) { $('#chP').value = ''; $('#chPN').value = ''; } st.photos = []; drawPics(); m.textContent = ''; st.seen = 0; load();
+      host.dispatchEvent(new CustomEvent('ch:sent', { bubbles: true }));
     };
   }
   // A driver starts a chat or a quote request with one business.
@@ -1218,7 +1265,7 @@
       if (c.error) { $('#sGo').disabled = false; m.className = 'bz-msg bad'; m.textContent = /own business/.test(c.error.message) ? 'You can’t message your own business.' : /Too many/.test(c.error.message) ? 'Too many new chats today. Please try again tomorrow.' : /isn.t taking/.test(c.error.message) ? 'This business isn’t taking messages yet.' : 'That didn’t send. Please try again.'; return; }
       var x = await sb.from('biz_messages').insert({ chat_id: c.data.id, body: body, photos: st.photos });
       if (x.error) { $('#sGo').disabled = false; m.className = 'bz-msg bad'; m.textContent = 'That didn’t send. Please try again.'; return; }
-      onOpen(c.data);
+      onOpen(c.data); host.dispatchEvent(new CustomEvent('ch:sent', { bubbles: true }));
     };
   }
 
@@ -1386,6 +1433,32 @@
         shell.style.setProperty('--heroA', shade(br, 0.55)); shell.style.setProperty('--heroB', shade(br, 0.1));
       }
       var counts = { msg: 0, rev: 0, req: 0, appt: 0 };
+      // Counts for the badges + bell. Re-checked every 30 s so owners get a pop-up and a (N) in the tab for new messages (picture 328).
+      var lastMsg = null, hqTitle = document.title, pingT = null;
+      function refreshCounts() {
+        return Promise.all([
+          sb.from('biz_chats').select('last_at, biz_seen_at').eq('business_id', cur.id).limit(200),
+          sb.from('business_reviews').select('id', { count: 'exact', head: true }).eq('business_id', cur.id).eq('status', 'visible').is('reply', null),
+          sb.rpc('biz_requests_near', { b: cur.id }),
+          sb.from('appointments').select('id', { count: 'exact', head: true }).eq('business_id', cur.id).eq('status', 'requested')
+        ]).then(function (r) {
+          counts.appt = r[3].count || 0;
+          counts.msg = (r[0].data || []).filter(function (c) { return !c.biz_seen_at || c.last_at > c.biz_seen_at; }).length; counts.rev = r[1].count || 0;
+          counts.req = (r[2].data || []).filter(function (x) { return !x.chat_id; }).length;
+          [].forEach.call(shell.querySelectorAll('[data-b]'), function (el) { var k = el.getAttribute('data-b'), n = k === 'messages' ? counts.msg : k === 'reviews' ? counts.rev : k === 'requests' ? counts.req : k === 'appointments' ? counts.appt : 0; el.hidden = !n; el.textContent = n || ''; });
+          var bn = shell.querySelector('#hqBellN'), n = counts.msg + counts.rev + counts.req + counts.appt; bn.hidden = !n; bn.textContent = n;
+          if (lastMsg != null && counts.msg > lastMsg && document.hidden && window.Notification && Notification.permission === 'granted') {
+            try { var nt = new Notification('New message for ' + cur.name, { body: 'A customer wrote to you on Carvessa. Tap to answer.', icon: '/assets/img/apple-touch-icon.png', tag: 'hq-msg' }); nt.onclick = function () { window.focus(); go('messages'); nt.close(); }; } catch (err) { /* fine */ }
+          }
+          lastMsg = counts.msg; document.title = (counts.msg ? '(' + counts.msg + ') ' : '') + hqTitle.replace(/^\(\d+\) /, '');
+          if (window.Notification && Notification.permission === 'default' && !shell.querySelector('.hq-ping')) {
+            var asked = false; try { asked = !!localStorage.getItem('carvessa:hqping'); } catch (err) { /* fine */ }
+            if (!asked) { var pg = document.createElement('div'); pg.className = 'hq-ping'; pg.innerHTML = '<b>Get a pop-up when a customer writes?</b><span>On this computer, while Business HQ is open. 68% of people who can’t reach a business don’t try again.</span><div><button type="button" class="hq-ping-y">Turn on</button><button type="button" class="hq-ping-n">Not now</button></div>'; shell.appendChild(pg);
+              pg.onclick = async function (e) { var y = e.target.closest('.hq-ping-y'), no = e.target.closest('.hq-ping-n'); if (!y && !no) return; try { localStorage.setItem('carvessa:hqping', '1'); } catch (err) { /* fine */ } if (y) { var res = await Notification.requestPermission(); if (res === 'granted' && window.webPushSubscribe) window.webPushSubscribe(); } pg.remove(); }; }
+          }
+        });
+      }
+      setInterval(function () { if (shell.isConnected) refreshCounts(); }, 30000);
       function go(t, extra) { tab = t; frame(extra); }
       function frame(extra) {
         look();
@@ -1414,18 +1487,8 @@
         me.onclick = function () { menu.hidden = !menu.hidden; me.setAttribute('aria-expanded', String(!menu.hidden)); };
         shell.querySelector('#hqBell').onclick = function () { go(counts.appt ? 'appointments' : counts.req ? 'requests' : counts.msg ? 'messages' : counts.rev ? 'reviews' : 'overview'); };
         var pk = shell.querySelector('#hqPick'); if (pk && pk.tagName === 'SELECT') pk.onchange = function () { cur = pages[+pk.value]; tab = 'overview'; frame(); };
-        Promise.all([
-          sb.from('biz_chats').select('last_at, biz_seen_at').eq('business_id', cur.id).limit(200),
-          sb.from('business_reviews').select('id', { count: 'exact', head: true }).eq('business_id', cur.id).eq('status', 'visible').is('reply', null),
-          sb.rpc('biz_requests_near', { b: cur.id }),
-          sb.from('appointments').select('id', { count: 'exact', head: true }).eq('business_id', cur.id).eq('status', 'requested')
-        ]).then(function (r) {
-          counts.appt = r[3].count || 0;
-          counts.msg = (r[0].data || []).filter(function (c) { return !c.biz_seen_at || c.last_at > c.biz_seen_at; }).length; counts.rev = r[1].count || 0;
-          counts.req = (r[2].data || []).filter(function (x) { return !x.chat_id; }).length;
-          [].forEach.call(shell.querySelectorAll('[data-b]'), function (el) { var k = el.getAttribute('data-b'), n = k === 'messages' ? counts.msg : k === 'reviews' ? counts.rev : k === 'requests' ? counts.req : k === 'appointments' ? counts.appt : 0; el.hidden = !n; el.textContent = n || ''; });
-          var bn = shell.querySelector('#hqBellN'), n = counts.msg + counts.rev + counts.req + counts.appt; bn.hidden = !n; bn.textContent = n;
-        });
+        refreshCounts();
+
         var body = shell.querySelector('#hqBody');
         if (tab === 'messages') messages(body, extra); else ({ overview: overview, page: myPage, posts: posts, sales: sales, reviews: reviews, account: settings, requests: requests, customers: customers, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra);
         var y = shell.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
@@ -2489,13 +2552,13 @@
         var PRE = { tires: { car: car0, body: 'Price for 4 tires' + (size0 ? ', size ' + size0 : '') + ', installed and balanced, please.' }, dealer: { body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for ' }, credit_union: { body: 'Hi! I’d like a free car loan check-up. My current payment is about $' }, body: { body: 'Estimate please. I added photos: close, middle and far away.' }, insurance: { body: 'Hi! Could I get a quote for this car? ' }, detail: { body: 'Hi! I’d like to book a detail for my ' } };
         var pre = preKey ? PRE[preKey] : null, carName = kEl.getAttribute('data-car');
         if (pre && carName) pre = { body: pre.body + carName + '?' };
-        var box = root.querySelector('#chBox');
+        var box = chatDock(b);
         signedIn(box, async function (u) {
           if (u.id === b.owner) { box.innerHTML = '<div class="bz-msg bad">You can’t message your own business.</div>'; return; }
           var open = (await sb.from('biz_chats').select('*').eq('business_id', b.id).eq('driver', u.id).neq('status', 'blocked').order('last_at', { ascending: false }).limit(1)).data;
           var show = function (c) { chatThread(box, c, false, b.name); var a = document.createElement('p'); a.className = 'rv-fine'; a.innerHTML = '<a href="/messages/">See all my messages ›</a>'; box.appendChild(a); };
           if (open && open.length && k === 'message' && !pre) show(open[0]); else startChat(box, b, k, show, pre);
-          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
         }, 'Message ' + b.name + ' with a free account. Only your first name shows; your phone and email stay private.');
       });
       var wr = root.querySelector('#rvWrite');
