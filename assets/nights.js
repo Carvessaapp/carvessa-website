@@ -164,7 +164,9 @@
   var timer = null, state = {};
   function apply(c, w) {
     var svg = c.querySelector('svg'); if (!svg) return;
-    if (timer) { clearInterval(timer); timer = null; }
+    // already dressed (the footer switches between the city and the airport): just make it the one taps go to
+    if (svg.__nh) { state = svg.__nh; return; }
+    if (timer && !w.querySelector('svg.nh')) { clearInterval(timer); timer = null; }
     var d = now(), force = qp('night'), h = force ? { id: force } : active(d);
     // countdown chip from Dec 26 to midnight (local time)
     var nyT = new Date(d.getFullYear() + (d.getMonth() === 11 ? 1 : 0), 0, 1).getTime();
@@ -172,7 +174,7 @@
     if (!h && !countdown) { var up = upcoming(d); if (up) chip(w, '✨ ' + (ES ? nm(up.id) + ' en ' + up.n + (up.n === 1 ? ' día' : ' días') : nm(up.id) + ' in ' + up.n + (up.n === 1 ? ' day' : ' days'))); return; }
     if (!h && countdown) h = { id: 'kwanzaa' };
     var id = h.id, S = show(id, d); if (!S) return;
-    state = { c: c, w: w, svg: svg, id: id, S: S };
+    state = { c: c, w: w, svg: svg, id: id, S: S }; svg.__nh = state;
     svg.classList.add('nh', 'nh-' + id); svg.style.setProperty('--hw', S.win);
     if (S.pal === 'purple') svg.classList.add('nh-purple');
     var defs = '<defs><filter id="ngl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
@@ -191,7 +193,8 @@
     var have = stamp(id, String(d.getFullYear()));
     var label = (ES ? 'Noches Carvessa · ' : 'Carvessa Nights · ') + nm(id) + (S.hanukkah ? ' + ' + nm('hanukkah') + (ES ? ' (noche ' : ' (night ') + S.hanukkah + ')' : '') + (have ? ' · ' + have + (ES ? ' de 18 coleccionadas' : ' of 18 collected') : '');
     if (countdown) {
-      var tick = function () { var t = now(), left = nyT - t.getTime(), big = svg.querySelector('.nbig'), msg = svg.querySelector('.nmsg'), vd = svg.querySelector('.nvdrop'), yr = String(new Date(nyT).getFullYear());
+      // ticks every footer scene (city and airport) that has a show
+      var tick = function () { var t = now(), left = nyT - t.getTime(); w.querySelectorAll('svg.nh').forEach(function (svg) { var b2 = svg.querySelector('.beacon'), bx = b2 ? +b2.getAttribute('cx') : W / 2, by = b2 ? +b2.getAttribute('cy') : 80, big = svg.querySelector('.nbig'), msg = svg.querySelector('.nmsg'), vd = svg.querySelector('.nvdrop'), yr = String(new Date(nyT).getFullYear());
         if (left > 0) {
           var dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24, mm = Math.floor(left / 6e4) % 60, ss = Math.floor(left / 1e3) % 60;
           chip(w, '🎆 ' + yr + (ES ? ' en ' : ' in ') + (dd ? dd + (ES ? (dd === 1 ? ' día · ' : ' días · ') : (dd === 1 ? ' day · ' : ' days · ')) : '') + two(hh) + ':' + two(mm) + ':' + two(ss));
@@ -203,8 +206,8 @@
           if (msg) { msg.textContent = ES ? '¡Feliz Año Nuevo! · Happy New Year' : 'Happy New Year · ¡Feliz Año Nuevo!'; msg.setAttribute('class', 'nmsg on'); }
           if (vd) vd.style.transform = 'translate(' + bx + 'px,' + (G - 30) + 'px)';
           chip(w, '🎆 ' + (ES ? '¡Bienvenido, ' : 'Welcome, ') + yr + '!');
-        } };
-      tick(); timer = setInterval(tick, 250);
+        } }); };
+      tick(); if (timer) clearInterval(timer); timer = setInterval(tick, 250);
       if (now().getTime() >= nyT || (d.getMonth() === 0 && d.getDate() === 1)) {} // handled by tick
     } else chip(w, label);
     if (id === 'newyear' && d.getMonth() === 0) { svg.setAttribute('data-ny', String(d.getFullYear())); var m0 = svg.querySelector('.nmsg'); if (m0) { m0.textContent = (ES ? '¡Bienvenido, ' : 'Welcome, ') + d.getFullYear() + '!'; m0.setAttribute('class', 'nmsg on'); } var sk0 = svg.querySelector('.nsky'); if (sk0) sk0.insertAdjacentHTML('beforeend', burst(300, 90, 70, ['#FFD66B', '#fff'], 18, 0) + burst(1300, 80, 70, ['#7CB8FF', '#fff'], 18, 1.4)); var vd0 = svg.querySelector('.nvdrop'); if (vd0) vd0.style.transform = 'translate(' + bx + 'px,' + (G - 30) + 'px)'; chip(w, '🎆 ' + (ES ? '¡Bienvenido, ' : 'Welcome, ') + d.getFullYear() + '!'); }

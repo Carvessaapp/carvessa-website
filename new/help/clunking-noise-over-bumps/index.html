@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F6F8FC">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Carvessa", "item": "https://carvessa.app/"}, {"@type": "ListItem", "position": 2, "name": "Car help", "item": "https://carvessa.app/help/"}, {"@type": "ListItem", "position": 3, "name": "Clunk over bumps", "item": "https://carvessa.app/help/clunking-noise-over-bumps/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What causes clunking noise over bumps?", "acceptedAnswer": {"@type": "Answer", "text": "The most common causes: Worn sway bar links (most likely); Worn shocks or struts (maybe); Loose part under the car (less likely). A mechanic can tell you for sure."}}, {"@type": "Question", "name": "Is it safe to drive?", "acceptedAnswer": {"@type": "Answer", "text": "If the steering feels loose or the car wanders, slow down and pull over."}}]}]}</script>
-<link rel="stylesheet" href="/assets/home2.css?v=37f32b7b">
+<link rel="stylesheet" href="/assets/home2.css?v=96b15149">
 <link rel="stylesheet" href="/assets/help.css?v=3fddc347">
 </head>
 <body><header><div class="wrap"><nav id="nav" aria-label="Main">
@@ -78,12 +78,32 @@ function current(done){var p=get(KP);if(p&&N[p])return done(p);detect(done);}
 // The city is put in the page (not as a background) so its windows can twinkle and the car can drive; it only moves while
 // the footer is on screen, and never with Reduce Motion (CSS).
 var now=null;
-function load(k,fade){now=k;c.setAttribute('data-city',k);var u='/assets/city/'+k+'.svg';draw();
+function load(k,fade){now=k;c.setAttribute('data-city',k);if(window.__air)__air(k);var u='/assets/city/'+k+'.svg';draw();
 if(!window.fetch){c.style.backgroundImage='url('+u+')';return;}
 fetch(u).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(now!==k)return;if(!fade){c.innerHTML=t;nights();return;}c.style.opacity='0';setTimeout(function(){if(now===k){c.innerHTML=t;nights();c.style.opacity='';}},260);},function(){c.style.backgroundImage='url('+u+')';});}
+// AIRPORTS (picture 339 A+B, Dec 2, 2026, Loudjier: 'Switch every 30 seconds, user switch page, open a new page, click on the footer corner area'):
+// the footer switches between the city and its nearest popular airport every 30 s while it's on screen, every new page starts on the
+// other scene than the last page, and the round button in the corner switches it right away. Reduce Motion = no automatic switching.
+var AP={atlanta:'ATL|Hartsfield-Jackson',newyork:'JFK|JFK',losangeles:'LAX|LAX',chicago:'ORD|O’Hare',miami:'MIA|Miami International',dallas:'DFW|DFW',washington:'DCA|Reagan National',seattle:'SEA|Sea-Tac',houston:'IAH|Bush Intercontinental',philadelphia:'PHL|Philadelphia International',boston:'BOS|Logan',phoenix:'PHX|Sky Harbor',sanfrancisco:'SFO|SFO',detroit:'DTW|Detroit Metro',minneapolis:'MSP|MSP',sandiego:'SAN|San Diego International',denver:'DEN|Denver International',tampa:'TPA|Tampa International',orlando:'MCO|Orlando International',charlotte:'CLT|Charlotte Douglas',nashville:'BNA|Nashville International',stlouis:'STL|St. Louis Lambert',lasvegas:'LAS|Harry Reid',neworleans:'MSY|Louis Armstrong',kansascity:'MCI|Kansas City International',birmingham:'BHM|Birmingham-Shuttlesworth',anchorage:'ANC|Ted Stevens',littlerock:'LIT|Clinton National',hartford:'BDL|Bradley',wilmington:'PHL|Philadelphia International',honolulu:'HNL|Daniel K. Inouye',boise:'BOI|Boise Airport',indianapolis:'IND|Indianapolis International',desmoines:'DSM|Des Moines International',wichita:'ICT|Eisenhower National',louisville:'SDF|Muhammad Ali International',portlandme:'PWM|Portland Jetport',baltimore:'BWI|BWI Marshall',jackson:'JAN|Medgar Wiley Evers',billings:'BIL|Billings Logan',omaha:'OMA|Eppley Airfield',manchester:'MHT|Manchester-Boston Regional',jerseycity:'EWR|Newark Liberty',albuquerque:'ABQ|Albuquerque Sunport',fargo:'FAR|Hector International',columbus:'CMH|John Glenn Columbus',cleveland:'CLE|Cleveland Hopkins',cincinnati:'CVG|CVG',oklahomacity:'OKC|Will Rogers',portland:'PDX|PDX',providence:'PVD|T.F. Green',charlestonsc:'CHS|Charleston International',siouxfalls:'FSD|Sioux Falls Regional',saltlake:'SLC|Salt Lake City International',burlington:'BTV|Burlington International',richmond:'RIC|Richmond International',charlestonwv:'CRW|Yeager',milwaukee:'MKE|Milwaukee Mitchell',cheyenne:'DEN|Denver International',pittsburgh:'PIT|Pittsburgh International',austin:'AUS|Austin-Bergstrom',sanantonio:'SAT|San Antonio International',memphis:'MEM|Memphis International',raleigh:'RDU|Raleigh-Durham',jacksonville:'JAX|Jacksonville International'},KS2='carvessa:scene',RM2=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var a=document.createElement('div');a.className='fcity fair out';a.setAttribute('aria-hidden','true');c.parentNode.insertBefore(a,c.nextSibling);
+var sw=document.createElement('button');sw.type='button';sw.className='fswap';w.appendChild(sw);
+function lget(k){try{return localStorage.getItem(k);}catch(e){return null;}}function lput(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var last=lget(KS2),scene=last==='city'?'air':'city',secs=0;
+var PLANE='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="currentColor"/></svg>',CITY='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 21V10h5V6h4V3h3v7h3v4h3v7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function apOf(k){var v=AP[k];return v?v.split('|'):null;}
+function label(){var ap=apOf(now),isAir=scene==='air'&&a.querySelector('svg'),ch=w.querySelector('.fchips'),t=w.querySelector('.fapchip');
+ if(isAir&&ch&&ap){if(!t){t=document.createElement('span');t.className='fapchip';ch.appendChild(t);}t.textContent='✈ '+ap[1]+' · '+ap[0];}else if(t)t.parentNode.removeChild(t);
+ sw.innerHTML=isAir?CITY:PLANE;sw.setAttribute('aria-label',isAir?(ES?'Ver la ciudad':'Show the city'):(ES?'Ver el aeropuerto':'Show the airport'));sw.hidden=!a.querySelector('svg');}
+function scenes(m){scene=m;var isAir=m==='air'&&a.querySelector('svg');c.classList.toggle('out',!!isAir);a.classList.toggle('out',!isAir);lput(KS2,isAir?'air':'city');label();
+ if(window.CarvessaNights)CarvessaNights.apply(isAir?a:c,w);}
+function air(k){var ap=apOf(k);if(!ap||!window.fetch)return;var code=ap[0];a.setAttribute('data-ap',code);
+ fetch('/assets/airport/'+code+'.svg').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(a.getAttribute('data-ap')!==code)return;a.innerHTML=t;fit();scenes(scene);},function(){});}
+window.__fa=a;window.__fs=sw;window.__air=air;fit();
+sw.addEventListener('click',function(){secs=0;scenes(scene==='air'?'city':'air');});
+setInterval(function(){if(RM2||document.hidden||!w.classList.contains('on')||!a.querySelector('svg'))return;if(++secs>=30){secs=0;scenes(scene==='air'?'city':'air');}},1000);
 // Carvessa Nights (picture 337): holiday shows, loaded only when the footer city is shown.
-function nights(){if(window.CarvessaNights)return CarvessaNights.apply(c,w);if(document.getElementById('cnjs'))return;var s=document.createElement('script');s.id='cnjs';s.src='/assets/nights.js?v=fa1332c9';s.onload=function(){if(window.CarvessaNights)CarvessaNights.apply(c,w);};document.head.appendChild(s);}
-var lb=w.querySelector('.legalbar');function fit(){if(lb)c.style.bottom=Math.max(0,lb.offsetHeight-4)+'px';}fit();addEventListener('resize',fit);
+function nights(){if(window.CarvessaNights){CarvessaNights.apply(c,w);if(scene==='air'&&a.querySelector('svg'))CarvessaNights.apply(a,w);return;}if(document.getElementById('cnjs'))return;var s=document.createElement('script');s.id='cnjs';s.src='/assets/nights.js?v=4b1cae65';s.onload=function(){if(window.CarvessaNights){CarvessaNights.apply(c,w);if(scene==='air'&&a.querySelector('svg'))CarvessaNights.apply(a,w);}};document.head.appendChild(s);}
+var lb=w.querySelector('.legalbar');function fit(){if(!lb)return;var h=Math.max(0,lb.offsetHeight-4)+'px';c.style.bottom=h;if(window.__fa)__fa.style.bottom=h;if(window.__fs)__fs.style.bottom=(lb.offsetHeight+12)+'px';}fit();addEventListener('resize',fit);
 var btn=w.querySelector('.fst'),pane=w.querySelector('.fpick');
 function draw(){if(!pane||pane.hidden)return;var st=get(KS),row=null,manual=!!get(KP);S.forEach(function(r){if(r.ab===st)row=r;});
 var h='<div class="fph"><b>'+(ES?'Mira el horizonte de cualquier estado':'See the skyline for any state')+'</b><span class="fnow">'+(now?(ES?'Mostrando ':'Showing ')+N[now]:'')+'</span>'+(manual?'<button type="button" class="fauto">'+(ES?'Volver a mi zona':'Back to my area')+'</button>':'')+'</div><div class="fsts">';

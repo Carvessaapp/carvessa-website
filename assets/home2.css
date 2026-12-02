@@ -437,6 +437,16 @@ main:has(#join) .fcta{display:none}
 @keyframes fnfly{from{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}to{opacity:0;transform:translate(260px,-90px) scale(1.2)}}
 @keyframes fnswirl{from{transform:rotate(0) scale(.4);opacity:0}20%{opacity:1}to{transform:rotate(80deg) scale(1.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fnight .fcity .nfw,.fnight .fcity .nrise,.fnight .fcity .nfall,.fnight .fcity .ndrift,.fnight .fcity .nbats,.fnight .fcity .nbulb,.fnight .fcity .nflame,.fnight .fcity .nflag,.fnight .fcity .ntap *{animation:none!important}}
+.fnight .fcity{transition:opacity 1.4s ease}.fnight .fcity.out{opacity:0}
+.fnight .fswap{position:absolute;right:16px;bottom:72px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#FFF3D1;background:rgba(15,27,51,.86);border:1px solid #E8C985;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:0}
+.fnight .fswap:hover{background:#1B2B52}.fnight .fswap:focus-visible{outline:2px solid #fff;outline-offset:2px}.fnight .fswap[hidden]{display:none}
+.fnight footer.f4 .fchips .fapchip{display:inline-flex;font-size:11.5px;font-weight:800;line-height:1.3;color:#FFF3D1;border:1px solid #E8C985;background:rgba(232,201,133,.14);border-radius:99px;padding:4px 10px}
+.fnight.on .fcity .ap-land{animation:apland 15s linear infinite}.fnight.on .fcity .ap-take{animation:aptake 17s linear -7s infinite}.fnight.on .fcity .ap-r{animation:aprab 1s linear infinite}
+.fnight .fcity .ap-land{transform:translate(-200px,170px)}.fnight .fcity .ap-take{transform:translate(200px,350px)}
+@keyframes apland{0%{transform:translate(-200px,170px) rotate(8deg)}62%{transform:translate(820px,346px) rotate(1deg)}100%{transform:translate(1650px,348px) rotate(0)}}
+@keyframes aptake{0%{transform:translate(120px,348px) rotate(0)}38%{transform:translate(640px,348px) rotate(-2deg)}100%{transform:translate(1700px,110px) rotate(-14deg)}}
+@keyframes aprab{0%,10%{opacity:1}11%,100%{opacity:.08}}
+@media (prefers-reduced-motion:reduce){.fnight .fcity .ap-land,.fnight .fcity .ap-take,.fnight .fcity .ap-r{animation:none!important}.fnight .fcity .ap-land{transform:translate(700px,330px)}.fnight .fcity .ap-take{transform:translate(1200px,250px) rotate(-12deg)}.fnight .fcity{transition:none}}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}
