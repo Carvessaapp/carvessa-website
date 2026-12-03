@@ -117,11 +117,13 @@ var h='<div class="fph"><b>'+(ES?'Mira el horizonte de cualquier estado':'See th
 S.forEach(function(r){h+='<button type="button" data-s="'+r.ab+'" aria-label="'+r.name+'" title="'+r.name+'" aria-pressed="'+(manual&&r.ab===st)+'">'+r.ab+'</button>';});h+='</div>';
 if(manual&&row&&row.cities.length>1){h+='<div class="fcs"><span>'+row.name+':</span>';row.cities.forEach(function(k){h+='<button type="button" data-c="'+k+'" aria-pressed="'+(k===now)+'">'+N[k]+'</button>';});h+='</div>';}
 pane.innerHTML=h;}
+// Dec 3, 2026 (Loudjier: 'After I click on the state I want this to disappear'): picking a state or city closes the box; on phones the city scrolls into view.
+function closeP(){if(!pane)return;pane.hidden=true;if(btn)btn.setAttribute('aria-expanded','false');if(innerWidth<760){var r=c.getBoundingClientRect();if(r.top>innerHeight*.6||r.bottom<0)scrollBy({top:r.top-innerHeight*.35,behavior:'smooth'});}}
 if(btn&&pane){btn.addEventListener('click',function(){pane.hidden=!pane.hidden;btn.setAttribute('aria-expanded',!pane.hidden);if(!now)current(function(k){load(k);});draw();});
 pane.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
 if(b.classList.contains('fauto')){put(KP,null);put(KS,null);detect(function(k){load(k,true);});return;}
-if(b.getAttribute('data-s')){var ab=b.getAttribute('data-s');S.forEach(function(r){if(r.ab===ab){put(KS,ab);put(KP,r.cities[0]);load(r.cities[0],true);}});return;}
-if(b.getAttribute('data-c')){put(KP,b.getAttribute('data-c'));load(b.getAttribute('data-c'),true);}});}
+if(b.getAttribute('data-s')){var ab=b.getAttribute('data-s');S.forEach(function(r){if(r.ab===ab){put(KS,ab);put(KP,r.cities[0]);load(r.cities[0],true);}});closeP();return;}
+if(b.getAttribute('data-c')){put(KP,b.getAttribute('data-c'));load(b.getAttribute('data-c'),true);closeP();}});}
 function show(){current(function(k){load(k);});}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();if(!now)show();}},{rootMargin:'900px'});io.observe(w);
 new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting);}).observe(w);}else{show();w.classList.add('on');}})();</script></div></div>
