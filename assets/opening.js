@@ -70,7 +70,8 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { hush(); end(true); } });
 
   // Timeline: 0–0.5 s starter cranks, 0.45–1.8 s ring fills as it revs, 1.8 s green, 2.5 s fade, 3 s home.
-  sound();
+  // Sound is off unless the visitor turned it on (Loudjier, Dec 3, 2026: 'mute the sound').
+  try { if (localStorage.getItem('carvessa:sound') === 'on') sound(); } catch (e) {}
   var t0 = performance.now() + 450, dur = 1350;
   (function tick(now) {
     if (done) return;
