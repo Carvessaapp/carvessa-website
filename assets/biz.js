@@ -1301,6 +1301,12 @@
         box.querySelector('#aOut').onclick = function (e) { e.preventDefault(); sb.auth.signOut().then(function () { account(next, boxEl); }); };
         return;
       }
+      // Picture 343 B: a page that needs an account also offers Google's one-tap sign-in card.
+      (function () {
+        var ask = function () { window.CarvessaOneTap.ask({ why: 'account', force: true }); };
+        if (window.CarvessaOneTap) ask();
+        else if (!document.getElementById('cvot')) { var s = document.createElement('script'); s.id = 'cvot'; s.src = '/assets/onetap.js'; s.onload = ask; document.head.appendChild(s); }
+      })();
       var tab = mode === 'join' ? 'join' : 'login';
       // Google works where Supabase allows the return link (/business/, /shops/ and /messages/, added Nov 19).
       var googleOk = /^\/(business|shops|messages)\//.test(location.pathname);
