@@ -443,3 +443,82 @@ main:has(#join) .fcta{display:none}
 @keyframes aptake{0%{transform:translate(120px,348px) rotate(0)}38%{transform:translate(640px,348px) rotate(-2deg)}100%{transform:translate(1700px,110px) rotate(-14deg)}}
 @keyframes aprab{0%,10%{opacity:1}11%,100%{opacity:.08}}
 @media (prefers-reduced-motion:reduce){.fnight .fcity .ap-land,.fnight .fcity .ap-take,.fnight .fcity .ap-r{animation:none!important}.fnight .fcity .ap-land{transform:translate(700px,330px)}.fnight .fcity .ap-take{transform:translate(1200px,250px) rotate(-12deg)}.fnight .fcity{transition:none}}
+
+/* ===== W2 · light look (pictures 348–352, Dec 4, 2026, Loudjier picked 'this one' = 352 W2) =====
+   html.w2 is set by the home page head script (?w2=0 shows the old look). The Showroom-night layout (A) on a light page:
+   the car sits inside the payment ring, choices as chips, car cards under it; car help on soft peach with real dashboard icons. */
+.w2 body{background:#fff}
+.w2 .door{color:#1E1230;min-height:640px}
+.w2 .buy{background:radial-gradient(120% 80% at 50% 0%,#FFFFFF 0%,#F6F1FF 55%,#ECE3FB 100%);border:1px solid #E8DEF7;display:flex;flex-direction:column;align-items:center}
+.w2 .buy>.k,.w2 .fix>.k{color:#6B3FD0;align-self:flex-start}.w2 .fix>.k{color:#B4502C}
+.w2 .buy>h1{align-self:flex-start;color:#1E1230}
+.w2 .buy>h1 br+*,.w2 .buy>h1{text-wrap:balance}
+.w2 .payC,.w2 .stageC>*:not(.hero){display:none!important}
+.w2 .stageC{display:contents!important}
+.w2 .buy .gaugeBox{display:block!important;order:2;width:min(380px,92%);margin:4px auto 0;cursor:grab}
+.w2 .gaugeBox svg>path:first-of-type{stroke:rgba(30,18,48,.10)}
+.w2 #gg stop:first-child{stop-color:#C9A7FF}.w2 #gg stop:last-child{stop-color:#6B3FD0}
+.w2 .gaugeBox svg g{fill:#7A6E92}
+.w2 #knob{stroke:rgba(30,18,48,.12);stroke-width:2}.w2 #knobDot{fill:#6B3FD0}
+.w2 .buy .gc{color:#1E1230;top:46%!important;bottom:auto!important}
+.w2 .buy .gc b{color:#1E1230}.w2 .buy .gc span{color:#6B5A85}
+.w2 .buy .gc .fitbtn,.w2 .buy .gc br,.w2 .buy .gc .hint{display:none!important}
+.w2 .buy .hero{display:block!important;order:3;position:relative!important;right:auto!important;top:auto!important;width:min(220px,54%)!important;margin:-64px auto 0!important;z-index:2;filter:drop-shadow(0 18px 16px rgba(40,20,70,.28))}
+.w2 .buy .opts{order:1;position:absolute!important;right:34px;top:32px;left:auto!important;bottom:auto!important;width:auto!important;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin:0!important}
+.w2 .buy .opts span,.w2 .buy .opts button{background:rgba(255,255,255,.9)!important;color:#1E1230!important;border:1px solid rgba(30,18,48,.10);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px}
+.w2 .buy .miniw{display:block!important;order:5;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%;margin-top:auto;padding-top:14px}
+.w2 .w2fit{order:4;display:inline-flex;align-items:center;gap:10px;margin-top:10px;background:#fff;border:1px solid rgba(30,18,48,.10);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;color:#1E1230;text-decoration:none;box-shadow:0 6px 16px rgba(40,20,70,.08)}
+.w2 .w2fit em{font-style:normal;background:#1E1230;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px}
+.w2 .mc{background:#fff;border:1px solid #EEE6F7;color:#1E1230}.w2 a.mc:hover{background:#FBF8FF}
+.w2 .mc .bd{background:#F6F1FF}.w2 .mc .p span{color:#167443}
+.w2 .mnav{background:#1E1230;color:#fff}
+/* car help */
+.w2 .fix{background:radial-gradient(120% 80% at 50% 0%,#FFFFFF 0%,#FFF3F0 55%,#FCE4DE 100%);border:1px solid #F5DCD4}
+.w2 .fix h2{color:#2A0E06}.w2 .fix p{color:#5A3A30;opacity:1}
+.w2 .btnH{background:#2A0E06!important;color:#fff!important}
+.w2 .chat{background:rgba(255,255,255,.75);border:1px solid #F1D6CC}
+.w2 .lights button{background:#16111D;border-color:transparent}
+.w2 .lights button[aria-pressed="true"]{border-color:#FFB020;box-shadow:0 0 18px rgba(255,176,32,.45)}
+.w2 .bubble{background:#fff;color:#2A0E06;border:1px solid #F1D6CC}
+.w2 .bubble.me{background:#2A0E06;color:#fff;border:0}
+/* rest of the page: white, with plum + lime touches */
+.w2 .strip span{color:#5B5270}
+.w2 aside#fact.fact{background:linear-gradient(160deg,#F4EEFF,#EADFFF);color:#2A1A44}
+.w2 aside#fact.fact *{color:#2A1A44}.w2 aside#fact.fact .fpic{background:#fff}
+.w2 #fnext{background:#1E1230!important;color:#fff!important}
+.w2 .halo{background:#8B5CF6!important}
+.w2 a.type{background:radial-gradient(at 50% 80%,#F6F1FF 0,#FFFFFF 70%);border:1px solid #EEE6F7}
+.w2 .apps .l,.w2 div.l{background:linear-gradient(150deg,#4B2A7A,#24133D)}
+.w2 div.r{background:linear-gradient(150deg,#F6F1FF,#EADFFF)}.w2 div.r *{color:#2A1A44}
+.w2 div.r a{background:#C6FF4A!important;color:#13200A!important}
+.w2 div.step,.w2 div.ac,.w2 details{background:#FAF8FD;border:1px solid #EEE8F5}
+.w2 section#about.promo{border-color:#E5D6FF}.w2 .promo .k{color:#6B3FD0}
+.w2 a.bizbar{background:linear-gradient(90deg,#24133D,#4B2A7A)}.w2 a.bizbar em{background:#C6FF4A;color:#13200A}
+.w2 div#notify.join{background:linear-gradient(150deg,#4B2A7A,#24133D)}
+.w2 div#notify.join button{background:#C6FF4A;color:#13200A}
+.w2 .getapp{background:#1E1230}
+.w2 .fnight{filter:hue-rotate(28deg) saturate(1.1)}
+.w2 .fcta .fbtn{background:#C6FF4A;color:#13200A}
+@media (max-width:760px){
+ .w2 .door{min-height:0}
+ .w2 .buy .opts{position:static!important;flex-direction:row;flex-wrap:wrap;justify-content:center;margin-top:12px!important;align-items:center}
+ .w2 .buy .gaugeBox{width:min(330px,96%)}
+ .w2 .buy .hero{margin-top:-78px!important;width:min(230px,66%)!important}
+ .w2 .mini>.mc{flex-basis:calc((100% - 12px)/2)}
+}
+
+.w2light{display:none}
+.w2 .w2acc{color:#6B3FD0}.w2 .fix .w2acc{color:#D2562F}
+.w2 .w2light{display:flex;flex-direction:column;align-items:center;position:relative;margin:18px auto 0;width:280px}
+.w2 .w2ring{width:280px;height:140px;opacity:.75}
+.w2 .w2ic{position:absolute;top:34px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:110px;height:84px;border-radius:24px;background:#16111D;box-shadow:0 14px 30px rgba(42,14,6,.25)}
+.w2 .w2light b{margin-top:-14px;font-size:15px;color:#2A0E06}
+@media (max-width:980px){.w2 .w2light{margin:14px auto 0}}
+@media (max-width:760px){.w2 .buy .gc{top:44%!important}.w2 .buy .hero{margin-top:-52px!important;width:min(200px,60%)!important}}
+/* W2 fixes: keep "a month" clear of the car; big light sits in the flow above the chat */
+.w2 .buy .gc{top:31%!important}
+@media (max-width:760px){.w2 .buy .gc{top:30%!important}}
+.w2 .fix .chat{position:relative;left:auto;right:auto;bottom:auto;margin-top:18px}
+.w2 .fix .w2light{margin-top:auto;padding-top:18px}
+@media (max-width:760px){.w2 .buy .gaugeBox{margin-top:-34px!important}}
+@media (max-width:400px){.w2 .buy .hero{width:min(170px,56%)!important;margin-top:-40px!important}}
