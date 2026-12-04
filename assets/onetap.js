@@ -1,7 +1,8 @@
 // Google sign-in card (picture 343 B, Dec 4, 2026, Loudjier: 'B' then 'Build'): Google's own "Sign in with Google"
 // card (One Tap). It shows only when an account helps: after someone picks a monthly number, or on a page that needs
 // an account (profile, follow a shop, messages…). Never for signed-in people, never on warning-light help pages, never
-// during the opening, at most once every 7 days unless the page needs an account. Loaded only when asked
+// during the opening, at most once per visit unless the page needs an account (Google itself waits longer after
+// someone closes it: about 2 hours, then a day, a week, 4 weeks). Loaded only when asked
 // (window.cvOneTap in the footer and in biz.js). The Client ID is public by design.
 (function () {
   if (window.CarvessaOneTap) return;
@@ -9,12 +10,13 @@
   var SB_URL = 'https://psviaekoxhmwdijdnjjw.supabase.co';
   var SB_KEY = 'sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F';
   var SB_STORE = 'sb-psviaekoxhmwdijdnjjw-auth-token';
-  var LAST = 'carvessa:onetap', WAIT = 7 * 864e5;
+  var ONCE = 'carvessa:onetap:visit';
   var ES = document.documentElement.lang === 'es';
   var busy = false, gsi = false;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function seen() { try { return sessionStorage.getItem(ONCE) === '1'; } catch (e) { return false; } }
+  function mark() { try { sessionStorage.setItem(ONCE, '1'); } catch (e) {} }
   function signedIn() { var s = get(SB_STORE); return !!(s && s.indexOf('access_token') > -1); }
   function blocked() {
     var p = location.pathname;
@@ -57,9 +59,11 @@
     ask: function (o) {
       o = o || {};
       if (busy || signedIn() || blocked() || !window.crypto || !crypto.subtle || !window.TextEncoder) return;
-      if (!o.force && Date.now() - (Number(get(LAST)) || 0) < WAIT) return;
+      if (!o.force && seen()) return;
       busy = true;
-      put(LAST, String(Date.now()));
+      mark();
+      // A card Google never showed (or the person ignored) must not block the next try on another page.
+      setTimeout(function () { busy = false; }, 30000);
       var a = new Uint8Array(16); crypto.getRandomValues(a);
       var raw = hex(a.buffer);
       crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (h) {
@@ -68,10 +72,7 @@
             client_id: CID, nonce: hex(h), context: 'signin', cancel_on_tap_outside: true, itp_support: true, use_fedcm_for_prompt: true,
             callback: function (r) { if (r && r.credential) finish(r.credential, raw); else busy = false; }
           });
-          google.accounts.id.prompt(function (n) {
-            // Google decided not to show it, or the person closed it: free the helper (the 7-day wait still applies).
-            if (n && ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment()) || (n.isDismissedMoment && n.isDismissedMoment() && n.getDismissedReason && n.getDismissedReason() !== 'credential_returned'))) busy = false;
-          });
+          google.accounts.id.prompt();
         }
         if (gsi && window.google && google.accounts) prompt();
         else load('https://accounts.google.com/gsi/client', function () { gsi = true; prompt(); });
