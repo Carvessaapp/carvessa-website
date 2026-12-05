@@ -607,6 +607,30 @@ body:has(.fnight.b2) .fcta{display:none}
 .hc .hc-fine{font-size:12.5px;color:#8A5A4C}
 .hc button:focus-visible,.hc a:focus-visible{outline:3px solid #2A1640;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.msgs.hc>*{animation:hcin .25s ease both}@keyframes hcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+/* Picture 364 B (Dec 5, 2026): live loan numbers. One "Change" button + the "Make it your numbers" card (moved to body by the home script). Keep every rule on one line. */
+.opts .loanbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(30,18,48,.12);background:rgba(255,255,255,.92);color:#1E1230;border-radius:999px;padding:7px 8px 7px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(40,20,70,.06)}
+.opts .loanbtn i{font-style:normal}
+.opts .loanbtn b{background:#2A1640;color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800}
+.opts .loanbtn:hover b,.opts .loanbtn:focus-visible b{background:#6B3FD0}
+.w2 .buy .opts .loanbtn{padding:6px 6px 6px 13px!important;background:rgba(255,255,255,.95)!important;color:#1E1230!important}
+.loancard{position:absolute;z-index:60;width:350px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #E2D6F7;border-radius:22px;box-shadow:0 22px 50px rgba(40,20,70,.22);padding:16px 18px 14px;font-family:Manrope,sans-serif;color:#1E1230;text-align:left}
+.loancard[hidden],.lcback[hidden]{display:none}
+.loancard .lchead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.loancard h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.2px}
+.loancard .lcx{border:0;background:#F3EEFB;color:#2A1640;width:32px;height:32px;border-radius:50%;font-size:14px;cursor:pointer}
+.loancard .lcrow{margin:12px 0 0}
+.loancard .lcrow>b{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#6B3FD0;margin-bottom:7px;font-weight:800}
+.loancard .lcch{display:flex;flex-wrap:wrap;gap:6px}
+.loancard .lcch button{border:1.5px solid #D9CCF0;background:#fff;color:#1E1230;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.loancard .lcch button[aria-pressed="true"]{background:#2A1640;border-color:#2A1640;color:#fff}
+.loancard select{width:100%;font:inherit;font-weight:700;font-size:14px;padding:10px 12px;border-radius:12px;border:1.5px solid #D9CCF0;background:#fff;color:#1E1230}
+.loancard small{display:block;margin-top:6px;font-size:12.5px;color:#5A4A72}
+.loancard .lcgo{margin-top:14px;width:100%;border:0;border-radius:999px;background:#2A1640;color:#fff;font:inherit;font-weight:800;font-size:15px;padding:13px;cursor:pointer}
+.loancard .lcgo:hover{background:#3B2158}
+.loancard .lcfine{margin:8px 2px 0;font-size:11.5px;color:#6B5A85;text-align:center}
+.lcback{display:none}
+@media (max-width:760px){.loancard{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-width:none;border-radius:24px 24px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}.lcback{display:block;position:fixed;inset:0;z-index:59;background:rgba(20,10,35,.38)}.lcback[hidden]{display:none}html.lcopen{overflow:hidden}}
+@media (max-width:760px){.w2 .buy .opts{position:relative!important;z-index:5;margin-bottom:14px!important}.w2 .buy .opts .loanbtn{font-size:12.5px;text-align:left;line-height:1.3;max-width:100%}}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}
