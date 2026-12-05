@@ -6,19 +6,22 @@
   window.cvLoan = function (LN, o) {
     var $ = function (id) { return document.getElementById(id); };
     var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
-    var LS = { cr: 'Good', dn: 1750, mo: 72, st: 'GA' }, LDEF = JSON.stringify(LS);
+    // Picture 367: money down is typed (any amount), loan length 36–84 months, and an optional lender-approved rate.
+    var LS = { cr: 'Good', dn: 1750, mo: 72, st: 'GA', apr: null }, LDEF = JSON.stringify(LS), DN_MAX = 200000;
     try {
       var sv = JSON.parse(localStorage.getItem('carvessa:loan') || 'null');
-      if (sv && typeof sv === 'object') ['cr', 'dn', 'mo', 'st'].forEach(function (k) { if (sv[k] != null) LS[k] = sv[k]; });
+      if (sv && typeof sv === 'object') ['cr', 'dn', 'mo', 'st', 'apr'].forEach(function (k) { if (sv[k] != null) LS[k] = sv[k]; });
     } catch (e) {}
     if (!LN.tiers.some(function (t) { return t.tier === LS.cr; })) LS.cr = 'Good';
     LS.dn = +LS.dn; LS.mo = +LS.mo;
-    if ([0, 1000, 1750, 3000, 5000].indexOf(LS.dn) < 0) LS.dn = 1750;
-    if ([48, 60, 72].indexOf(LS.mo) < 0) LS.mo = 72;
+    if (!(LS.dn >= 0 && LS.dn <= DN_MAX)) LS.dn = 1750; LS.dn = Math.round(LS.dn);
+    if ([36, 48, 60, 72, 84].indexOf(LS.mo) < 0) LS.mo = 72;
+    LS.apr = okApr(LS.apr);
     if (LS.st !== 'US' && !LN.states[LS.st]) LS.st = 'GA';
+    function okApr(v) { v = parseFloat(v); return v > 0 && v <= 40 ? Math.round(v * 100) / 100 : null; }
     function stOf() { return LN.states[LS.st] || LN.us; }
     function payOf(c) {
-      var t = LN.tiers.filter(function (x) { return x.tier === LS.cr; })[0], apr = c.isNew ? t.apr : t.used, st = stOf();
+      var t = LN.tiers.filter(function (x) { return x.tier === LS.cr; })[0], apr = LS.apr != null ? LS.apr : (c.isNew ? t.apr : t.used), st = stOf();
       var tax = Math.round(c.price * st.tax / 100); if (st.cap) tax = Math.min(tax, st.cap);
       var otd = Math.round(c.price + tax + st.doc + LN.title), r = apr / 1200, n = LS.mo;
       var f = (r === 0 ? 1000 / n : 1000 * r / (1 - Math.pow(1 + r, -n))) / 1000;
@@ -29,12 +32,17 @@
     }
     function apply(save) {
       var st = stOf();
-      $('loantxt').textContent = LS.cr + ' credit · ' + money(LS.dn) + ' down · ' + LS.mo + ' mo · ' + (LS.st === 'US' ? 'U.S.' : LS.st);
-      pressed('cr', LS.cr); pressed('dn', LS.dn); pressed('mo', LS.mo);
+      $('loantxt').textContent = (LS.apr != null ? LS.apr + '% APR' : LS.cr + ' credit') + ' · ' + money(LS.dn) + ' down · ' + LS.mo + ' mo · ' + (LS.st === 'US' ? 'U.S.' : LS.st);
+      pressed('cr', LS.apr != null ? '' : LS.cr); pressed('dn', LS.dn); pressed('mo', LS.mo);
+      var dn = $('lcdn'); if (document.activeElement !== dn) dn.value = LS.dn.toLocaleString('en-US');
+      $('lcwarn').hidden = LS.mo !== 84;
+      var an = $('lcaprnote'); an.hidden = LS.apr == null; an.textContent = LS.apr != null ? 'Using your lender’s ' + LS.apr + '% rate instead.' : '';
+      if (LS.apr != null) $('lcaprbox').open = true; $('lcaprx').hidden = LS.apr == null;
+      var ap = $('lcapr'); if (document.activeElement !== ap) ap.value = LS.apr != null ? LS.apr : '';
       $('lcst').value = LS.st;
       $('lcstx').textContent = (st.tax ? st.tax + '% ' + st.taxName : 'No car sales tax') + (st.cap ? ' (up to ' + money(st.cap) + ')' : '') + ' + about ' + money(st.doc + LN.title) + ' in fees';
       if (save) try { localStorage.setItem('carvessa:loan', JSON.stringify(LS)); } catch (e) {}
-      o.change(payOf, LS, JSON.stringify(LS) === LDEF, LS.st === 'US' ? 'typical U.S.' : st.name);
+      o.change(payOf, LS, JSON.stringify(LS) === LDEF, LS.st === 'US' ? 'typical U.S.' : st.name, LS.apr != null ? 'your lender’s ' + LS.apr + '% rate' : LS.cr.toLowerCase() + ' credit');
     }
     function set(k, v) { LS[k] = v; apply(true); }
     // The card lives in <body> (the home box clips anything that sticks out): under the button on computers,
@@ -59,10 +67,17 @@
     $('lcgo').addEventListener('click', function () { open(false); if (o.go) o.go(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('loancard').hidden) open(false); });
     document.addEventListener('click', function (ev) { if (!$('loancard').hidden && !ev.target.closest('#loancard,#loanbtn')) open(false); });
-    document.querySelectorAll('[data-cr]').forEach(function (b) { b.addEventListener('click', function () { set('cr', b.getAttribute('data-cr')); }); });
+    // Tapping a credit level goes back to our credit guess (clears a typed lender rate).
+    document.querySelectorAll('[data-cr]').forEach(function (b) { b.addEventListener('click', function () { LS.apr = null; set('cr', b.getAttribute('data-cr')); }); });
     document.querySelectorAll('[data-dn]').forEach(function (b) { b.addEventListener('click', function () { set('dn', +b.getAttribute('data-dn')); }); });
     document.querySelectorAll('[data-mo]').forEach(function (b) { b.addEventListener('click', function () { set('mo', +b.getAttribute('data-mo')); }); });
     $('lcst').addEventListener('change', function () { set('st', $('lcst').value); });
+    $('lcdn').addEventListener('input', function () { var v = Number(this.value.replace(/[^\d]/g, '')); set('dn', Math.min(DN_MAX, v || 0)); });
+    $('lcdn').addEventListener('blur', function () { this.value = LS.dn.toLocaleString('en-US'); });
+    $('lcdn').addEventListener('focus', function () { var el = this; setTimeout(function () { el.select(); }, 0); });
+    $('lcapr').addEventListener('input', function () { set('apr', okApr(this.value.replace(/[^\d.]/g, ''))); });
+    $('lcaprx').addEventListener('click', function () { $('lcapr').value = ''; set('apr', null); });
+    ['lcdn', 'lcapr'].forEach(function (id) { $(id).addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); open(false); if (o.go) o.go(); } }); });
     apply(false);
     return { payOf: payOf, state: LS };
   };

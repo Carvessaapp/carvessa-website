@@ -633,6 +633,23 @@ body:has(.fnight.b2) .fcta{display:none}
 @media (max-width:760px){.w2 .buy .opts{position:relative!important;z-index:5;margin-bottom:14px!important}.w2 .buy .opts .loanbtn{font-size:12.5px;text-align:left;line-height:1.3;max-width:100%}}
 /* Picture 366 C (Dec 5, 2026): on computers the buying box keeps the help box's height and two big car cards fill the space. Keep every rule on one line. */
 @media (min-width:761px){.w2 .buy .miniw{flex:1 1 0;min-height:0;display:flex!important;flex-direction:column;margin-top:18px!important;padding-top:0!important}.w2 .buy .mini{flex:1 1 0;min-height:0}.w2 .buy .mini>.mc{flex:0 0 calc((100% - 12px)/2);display:flex;flex-direction:column;padding:12px}.w2 .buy .mc .bd{flex:1;height:auto;min-height:50px;padding:6px}.w2 .buy .mc img{height:100%;width:auto;max-width:96%;max-height:none;object-fit:contain}.w2 .buy .mc b{font-size:18px;margin-top:10px}.w2 .buy .mc .p{font-size:17px;margin:3px 0 6px}}
+/* Picture 367 (Dec 5, 2026): typed money down, 36–84 months, optional lender rate. Keep every rule on one line. */
+.loancard .lcdn{position:relative;margin-bottom:8px}
+.loancard .lcdn:before{content:"$";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:800;color:#2A1640;pointer-events:none}
+.loancard .lcdn input,.loancard .lcaprin input{width:100%;box-sizing:border-box;font:800 16px Manrope,sans-serif;padding:10px 12px 10px 27px;border-radius:12px;border:1.5px solid #D9CCF0;background:#fff;color:#1E1230}
+.loancard .lcdn input:focus,.loancard .lcaprin input:focus{outline:0;border-color:#6B3FD0;box-shadow:0 0 0 3px rgba(107,63,208,.18)}
+.loancard .lcch.sm button{padding:6px 10px;font-size:13px}
+.loancard .lcwarn{font-size:12px;color:#8A4B00;background:#FFF4E0;border-radius:10px;padding:6px 9px;margin-top:8px}
+.loancard .lcwarn[hidden],.loancard small[hidden],.loancard .lcaprin button[hidden]{display:none}
+.loancard .lcapr{margin-top:12px;border-top:1px solid #EEE6F7;padding-top:10px}
+.loancard .lcapr summary{font-weight:800;color:#6B3FD0;cursor:pointer;font-size:14px}
+.loancard .lcapr small{margin:6px 0 8px}
+.loancard .lcaprin{display:flex;gap:8px;align-items:center}
+.loancard .lcaprin input{padding-left:12px;flex:1;min-width:0}
+.loancard .lcaprin span{font-weight:800;white-space:nowrap}
+.loancard .lcaprin button{border:0;background:#F3EEFB;color:#2A1640;border-radius:999px;padding:7px 11px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
+#lcaprnote{color:#6B3FD0;font-weight:700}
+@media (min-width:761px){.loancard{width:400px}}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}
