@@ -19,3 +19,13 @@
 .bother a{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:800}
 .bother a small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:4px}
 @media (max-width:860px){.bcard{grid-template-columns:34px 84px minmax(0,1fr);gap:12px;padding:12px}.bname{font-size:17px}.bcard .bprice{grid-column:2/4;text-align:left}.bnum{width:36px;height:36px;font-size:16px}.bpic{height:72px}.bpic img{height:62px}.bother{grid-template-columns:1fr}}
+/* list B (picture 356, Dec 5, 2026): cards, 3 across */
+.blist{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.blist .bcard{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;position:relative}
+.blist .bcard .bnum{position:absolute;top:22px;left:22px;z-index:2}
+.blist .bpic{height:170px}.blist .bpic img{height:140px}
+.blist .bprice{text-align:left;display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:10px;border-top:1px solid #EEE7FA;padding-top:12px;margin-top:auto}
+.blist .bprice b{font-size:26px}.blist .bprice small{grid-column:1;grid-row:2}.blist .bprice span{grid-column:2;grid-row:1;justify-self:end;font-size:15px}
+.blist .bprice em{grid-column:2;grid-row:2;justify-self:end;background:#2A1640;color:#fff;padding:7px 14px;border-radius:999px;margin:0}
+@media (max-width:1000px){.blist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.blist{grid-template-columns:1fr}.blist .bcard .bprice{grid-column:auto}}
