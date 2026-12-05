@@ -646,3 +646,8 @@ body:has(.fnight.b2) .fcta{display:none}
 .loancard .lcaprin button{border:0;background:#F3EEFB;color:#2A1640;border-radius:999px;padding:7px 11px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
 #lcaprnote{color:#6B3FD0;font-weight:700}
 @media (min-width:761px){.loancard{width:400px}}
+.w2 .buy .hero{cursor:pointer}.w2 .buy .hero:hover{transform:translateY(-3px)}.w2 .buy .hero:focus-visible{outline:3px solid #6B3FD0;outline-offset:6px;border-radius:16px}
+/* Dec 5, 2026 (Loudjier: "the price should not cover the bar"): the monthly number sits inside the gauge arc, a little smaller, and the car moves down to keep "a month" clear. */
+.w2 .buy .gc{top:calc(31% + 34px)!important}.w2 .buy .gc b{font-size:clamp(38px,3.4vw,48px)!important}.w2 .buy .hero{margin-top:-30px!important}
+@media (max-width:760px){.w2 .buy .gc{top:calc(30% + 28px)!important}.w2 .buy .hero{margin-top:-22px!important}}
+@media (max-width:400px){.w2 .buy .hero{margin-top:-14px!important}}

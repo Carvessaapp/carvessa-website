@@ -28,7 +28,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <meta name="theme-color" content="#F6F8FC">
 <link rel="preload" href="/assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home2.css?v=8b0e483b">
+<link rel="stylesheet" href="/assets/home2.css?v=319ef04d">
 <link rel="stylesheet" href="/assets/player.css?v=9b798d30">
 <link rel="alternate" hreflang="en-US" href="https://carvessa.app/"><link rel="alternate" hreflang="x-default" href="https://carvessa.app/"><link rel="alternate" hreflang="es-US" href="https://carvessa.app/es/">
 </head>
@@ -288,10 +288,11 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
     if(window.cPayHook)cPayHook(fits.length);
     var wf=$('w2fit');if(wf){wf.href=$('fit').href;var c0=fits[0];$('w2fitt').textContent=c0?(c0.name+' ≈ '+money(c0.pay)+'/mes · '+fits.length+(fits.length===1?' carro cabe':' carros caben')):'Todavía no cabe ninguno. Prueba más.';}
     $('gauge').setAttribute('aria-valuenow',budget); $('gauge').setAttribute('aria-valuetext',money(budget)+' al mes, '+fits.length+' carros te quedan');
-    var four=fits, wide=Math.max.apply(null,fits.map(function(c){return c.pay;}).concat([1])), bar=function(c){return Math.min(100,c.pay/Math.min(top,wide)*100);}, key=four.map(function(c){return c.id;}).join()+kind;
+    // The big car is the top fit; the cards below start from the next car so they never repeat it (Dec 5, 2026).
+    var heroC=fits[0], four=fits.length>1?fits.slice(1):fits, wide=Math.max.apply(null,fits.map(function(c){return c.pay;}).concat([1])), bar=function(c){return Math.min(100,c.pay/Math.min(top,wide)*100);}, key=fits.map(function(c){return c.id;}).join()+kind;
     if(key===lastKey){[].forEach.call($('mini').children,function(el,i){var c=four[i];if(c&&el.querySelector('.bar i'))el.querySelector('.bar i').style.width=bar(c)+'%';});return;}
     lastKey=key; cList=fits; ci=0; cDriveSoon();
-    var h=$('hero'),hs='/assets/cutouts/'+(four[0]?four[0].id:'')+'.webp'; if(four[0]&&h.getAttribute('src')===hs){h.alt=four[0].name;}else if(four[0]){h.style.opacity=0;setTimeout(function(){h.src='/assets/cutouts/'+four[0].id+'.webp';h.alt=four[0].name;h.style.opacity=1;},180);}
+    var h=$('hero');if(heroC){h.dataset.slug=heroC.slug;h.setAttribute('aria-label','See the '+heroC.name+' guide');}var hs='/assets/cutouts/'+(heroC?heroC.id:'')+'.webp'; if(heroC&&h.getAttribute('src')===hs){h.alt=heroC.name;}else if(heroC){h.style.opacity=0;setTimeout(function(){h.src='/assets/cutouts/'+heroC.id+'.webp';h.alt=heroC.name;h.style.opacity=1;},180);}
     $('mini').innerHTML=four.length?four.map(function(c){return '<a class="mc swap" href="'+CB+c.slug+'/"><div class="bd"><img src="/assets/cutouts/'+c.id+'.webp" alt=""></div><b>'+c.name+'</b><div class="p">'+money(c.price)+(c.isNew?' nuevo':'')+'<span>≈'+money(c.pay)+'</span></div><div class="bar"><i style="width:'+bar(c)+'%"></i></div></a>';}).join(''):'<div class="mc" style="grid-column:1/-1">Con este pago todavía no te queda ningún carro'+(kind?' tipo '+(KN[kind]||kind):'')+'. Sube un poco el medidor.</div>';
     $('mini').scrollLeft=0;navState();
     requestAnimationFrame(function(){[].forEach.call($('mini').children,function(el,i){setTimeout(function(){el.classList.remove('swap');},60*Math.min(i,6));});});
@@ -321,10 +322,12 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
     if(cTapped&&dList.length>1)$('chint').textContent=CW.again;
     Drive.show(dList[di],cRender);}
   DQ.addEventListener('change',function(e){if(e.matches)cDrive(false);});
-  function cSpin(d){if(!cList.length)return;ci=(ci+d+cList.length)%cList.length;var c=cList[ci],h=$('hero');cTag();
+  function cSpin(d){if(!cList.length)return;ci=(ci+d+cList.length)%cList.length;var c=cList[ci],h=$('hero');cTag();h.dataset.slug=c.slug;h.setAttribute('aria-label','See the '+c.name+' guide');
     if(still||!h.animate){h.src='/assets/cutouts/'+c.id+'.webp';h.alt=c.name;return;}
     h.animate([{transform:'none',opacity:1},{transform:'scaleX(.05)',opacity:.4}],{duration:240,easing:'ease-in'}).onfinish=function(){h.src='/assets/cutouts/'+c.id+'.webp';h.alt=c.name;
       h.animate([{transform:'scaleX(.05)',opacity:.4},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});};}
+  // Tap the big car to open its guide.
+  (function(){var h=$('hero');h.setAttribute('role','link');h.tabIndex=0;function go(){if(h.dataset.slug)location.href=CB+h.dataset.slug+'/';}h.addEventListener('click',go);h.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();go();}});})();
   $('cprev').addEventListener('click',function(){cSpin(-1);});$('cnext').addEventListener('click',function(){cSpin(1);});
   document.querySelectorAll('[data-cp]').forEach(function(b){b.addEventListener('click',function(){if(typeof otAsk==='function')otAsk();var v=Number(b.getAttribute('data-cp'));cTapped=true;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(v===budget&&cOn()){cDrive(true);return;}cCount(v);set(v);});});
   function cCount(v){var el=$('camt'),a=budget,t0=performance.now();if(still||!cOn())return;(function step(){var t=Math.min(1,(performance.now()-t0)/450);el.textContent=money(a+(v-a)*(1-Math.pow(1-t,3)));if(t<1)requestAnimationFrame(step);else el.textContent=money(v)+(v>=MAX?'+':'');})();}
