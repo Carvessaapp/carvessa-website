@@ -592,6 +592,7 @@ body:has(.fnight.b2) .fcta{display:none}
 /* W2 home: lower sections use the purple too (Dec 5, 2026) */
 .w2{--link:#6B3FD0}.w2 .step .num{background:#6B3FD0}.w2 .fitbtn{color:#2A1640}
 .w2 .rc a,.w2 .diag .rc a{background:#2A1640;color:#fff}
+.w2 .fix .w2light .w2ic{top:66px;width:96px;height:72px;border-radius:20px}.w2 .fix .w2light .w2ic svg{width:58px;height:auto}.w2 .fix .w2light b{margin-top:-4px}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}
