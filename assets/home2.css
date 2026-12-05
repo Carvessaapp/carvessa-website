@@ -593,6 +593,20 @@ body:has(.fnight.b2) .fcta{display:none}
 .w2{--link:#6B3FD0}.w2 .step .num{background:#6B3FD0}.w2 .fitbtn{color:#2A1640}
 .w2 .rc a,.w2 .diag .rc a{background:#2A1640;color:#fff}
 .w2 .fix .w2light .w2ic{top:66px;width:96px;height:72px;border-radius:20px}.w2 .fix .w2light .w2ic svg{width:58px;height:auto}.w2 .fix .w2light b{margin-top:-4px}
+/* Home help chat (picture 363, built Dec 5, 2026) — keep every rule on ONE line (nav2.css copies lines) */
+.msgs.hc{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.hc .hc-stp{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#B4502C}
+.hc .hc-safe{background:#FFF1EE;border:1.5px solid #E5484D;border-radius:16px;padding:10px 14px;color:#5A1A12;font-size:14.5px;line-height:1.4}.hc .hc-safe b{display:block;font-size:11px;letter-spacing:.12em;color:#C2362F;margin-bottom:2px}
+.hc .hc-bot{align-self:flex-start;max-width:92%;background:#fff;border:1px solid #F1D6CC;border-radius:18px 18px 18px 6px;padding:11px 14px;color:#2A0E06;font-size:15px;line-height:1.45}.hc .hc-bot.warn{border:1.5px solid #E5484D;background:#FFF7F5}.hc .hc-bot p{margin:0;color:#2A0E06}.hc .hc-bot p+p{margin-top:6px}
+.hc .hc-me{align-self:flex-end;max-width:82%;background:#2A0E06;color:#fff;border-radius:18px 18px 6px 18px;padding:9px 14px;font-weight:700;font-size:14.5px}
+.hc .hc-opts,.hc .hc-cars,.hc .hc-acts,.hc .hc-end{display:flex;flex-wrap:wrap;gap:8px}
+.hc .hc-opts button{font:inherit;font-weight:800;font-size:14px;border:1.5px solid #D2562F;background:#fff;color:#B4502C;border-radius:999px;padding:10px 14px;cursor:pointer;min-height:44px}.hc .hc-opts button:hover{background:#D2562F;color:#fff}
+.hc .hc-cars button{font:inherit;font-weight:800;font-size:14px;border:1.5px solid #2A1640;background:#fff;color:#2A1640;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:44px}.hc .hc-cars button:hover{background:#2A1640;color:#fff}
+.hc .hc-acts a{font-weight:800;font-size:13.5px;border-radius:999px;padding:10px 14px;background:#fff;border:1.5px solid #2A0E06;color:#2A0E06;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.hc .hc-acts a.tow{background:#E5484D;border-color:#E5484D;color:#fff}
+.hc .hc-end a,.hc .hc-end button{font:inherit;font-weight:800;font-size:14px;border-radius:999px;padding:10px 16px;border:1.5px solid #2A0E06;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}.hc .hc-end .a1{background:#2A0E06;color:#fff}.hc .hc-end .a2{background:#fff;color:#2A0E06}
+.hc .hc-fine{font-size:12.5px;color:#8A5A4C}
+.hc button:focus-visible,.hc a:focus-visible{outline:3px solid #2A1640;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.msgs.hc>*{animation:hcin .25s ease both}@keyframes hcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}
