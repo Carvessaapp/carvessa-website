@@ -32,7 +32,9 @@
     }
     function apply(save) {
       var st = stOf();
-      $('loantxt').textContent = (LS.apr != null ? LS.apr + '% APR' : LS.cr + ' credit') + ' · ' + money(LS.dn) + ' down · ' + LS.mo + ' mo · ' + (LS.st === 'US' ? 'U.S.' : LS.st);
+      // Two halves that never break in the middle (phones wrap between them).
+      var t1 = (LS.apr != null ? LS.apr + '% APR' : LS.cr + ' credit') + ' · ' + money(LS.dn) + ' down', t2 = LS.mo + ' mo · ' + (LS.st === 'US' ? 'U.S.' : LS.st);
+      var lt = $('loantxt'); lt.textContent = ''; [t1 + ' ·', t2].forEach(function (t, i) { var sp = document.createElement('span'); sp.textContent = t; lt.appendChild(sp); if (!i) lt.appendChild(document.createTextNode(' ')); });
       pressed('cr', LS.apr != null ? '' : LS.cr); pressed('dn', LS.dn); pressed('mo', LS.mo);
       var dn = $('lcdn'); if (document.activeElement !== dn) dn.value = LS.dn.toLocaleString('en-US');
       $('lcwarn').hidden = LS.mo !== 84;
