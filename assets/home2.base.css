@@ -587,4 +587,4 @@ body:has(.fnight.b2) .fcta{display:none}
 
 /* W2 home: lower sections use the purple too (Dec 5, 2026) */
 .w2{--link:#6B3FD0}.w2 .step .num{background:#6B3FD0}.w2 .fitbtn{color:#2A1640}
-.w2 .diag .rc a{color:#2A1640}
+.w2 .rc a,.w2 .diag .rc a{background:#2A1640;color:#fff}
