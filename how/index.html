@@ -66,32 +66,36 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 .hh-tx p{margin:0;font-size:17px;opacity:.95;color:#fff}
 .hh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hh-bb{position:absolute;z-index:3;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
-.hh-lamps{display:flex;justify-content:space-around;width:84%;height:0;position:relative}
-.hh-lamps i{position:relative;width:12%;height:4px;background:#3a3644;border-radius:2px;top:-3px}
-.hh-lamps i:after{content:"";position:absolute;left:50%;top:3px;width:260%;height:900%;transform:translateX(-50%);background:radial-gradient(ellipse at top,rgba(255,244,214,.55),rgba(255,244,214,0) 70%);opacity:0;transition:opacity .4s}
+.hh-lamps{position:absolute;left:4%;right:4%;top:0;height:0;display:flex;justify-content:space-around;z-index:3}
+.hh-lamps i{position:relative;width:7%;height:5px;background:linear-gradient(#55505d,#2b2832);border-radius:2px;top:-6px}
+.hh-lamps i:before{content:"";position:absolute;left:45%;width:10%;top:-7px;height:7px;background:#3a3644}
+.hh-lamps i:after{content:"";position:absolute;left:50%;top:4px;width:420%;height:1400%;transform:translateX(-50%);background:radial-gradient(ellipse at top,rgba(255,246,220,.5),rgba(255,246,220,0) 72%);opacity:0;transition:opacity .4s}
 .hh-bb.on .hh-lamps i:after{opacity:1}
 .hh-bbw{position:relative;width:100%}
-.hh-panel{position:relative;width:100%;border-radius:4%/8%;background:linear-gradient(#24202E,#16131C);border:solid #5B5566;color:#fff;display:flex;align-items:center;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:background .4s,box-shadow .4s,filter .4s;filter:brightness(.62) saturate(.7)}
-.hh-panel:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%)}
-.hh-bb.on .hh-panel{filter:none;background:linear-gradient(#FFFFFF,#EEF1F6);color:#1E1230;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 30px rgba(255,236,190,.55),0 8px 22px rgba(0,0,0,.45)}
-.hh-num{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#2A1640;color:#fff;position:relative}
-.hh-bb.on .hh-num{background:#5B2FD0}
-.hh-ok{position:absolute;right:-6px;top:-8px;z-index:2;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:scale(0);border-radius:50%;background:#22A55B;color:#fff;display:grid;place-items:center;font-weight:800;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.hh-face{position:relative;width:100%;border:solid #2b2731;background:#1a1720;box-shadow:0 8px 20px rgba(0,0,0,.5);overflow:hidden}
+.hh-ad{position:absolute;inset:0;display:flex;overflow:hidden;filter:brightness(.42) saturate(.6);transition:filter .45s}
+.hh-bb.on .hh-ad{filter:none}
+.hh-ad .hh-pic{flex:0 0 42%;background-size:cover;background-position:center;position:relative}
+.hh-ad .hh-txt{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 6%;min-width:0}
+.hh-ad .hh-txt b{display:block;font-weight:800;line-height:1;letter-spacing:-.01em}
+.hh-ad .hh-txt span{display:block;font-weight:700;line-height:1.1;margin-top:.3em;opacity:.9}
+.hh-ad .hh-brand{position:absolute;right:3%;top:6%;font-weight:800;letter-spacing:.04em;opacity:.85}
+.hh-ad .hh-n{position:absolute;left:3%;top:6%;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#fff;color:#1E1230;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.hh-sheen{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 35%);pointer-events:none}
+.hh-walk{width:104%;position:relative;border-top:solid #4a4552;background:repeating-linear-gradient(90deg,#3c3844 0 2px,transparent 2px 9px)}
+.hh-pole{background:linear-gradient(90deg,#3a3641,#8d8796 45%,#4a4552 70%,#2c2933);position:relative}
+.hh-pole:before{content:"";position:absolute;left:-60%;right:-60%;top:0;height:9%;background:linear-gradient(90deg,#3a3641,#77717f 50%,#3a3641)}
+.hh-ok{position:absolute;right:-7px;top:-9px;z-index:4;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:scale(0);border-radius:50%;background:#22A55B;color:#fff;display:grid;place-items:center;font-weight:800;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .hh-bb.on .hh-ok{transform:scale(1)}
 .hh-bb.pop .hh-ok:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(34,165,91,.9);animation:hhring .9s ease-out forwards}
 @keyframes hhring{to{inset:-18px;opacity:0}}
-.hh-words{flex:1;min-width:0;line-height:1.1;overflow:hidden}
-.hh-words b{display:block;font-weight:800;line-height:1.05}
-.hh-words span{display:block;font-weight:600;opacity:.75;white-space:nowrap}
-.hh-bb.small .hh-words span{display:none}.hh-bb.tiny .hh-words{display:none}.hh-bb.tiny .hh-panel{justify-content:center}
-.hh-legs{display:flex;justify-content:space-between;width:70%}
-.hh-legs i{width:6%;min-width:2px;background:linear-gradient(90deg,#4a4553,#8a8494 50%,#3e3a46)}
-.hh-bb.flick .hh-panel{animation:hhflick .5s steps(1) 1}
-@keyframes hhflick{0%{filter:none}20%{filter:brightness(.6)}40%{filter:none}55%{filter:brightness(.7)}70%{filter:none}}
+.hh-bb.flick .hh-ad{animation:hhflick .5s steps(1) 1}
+@keyframes hhflick{0%{filter:none}20%{filter:brightness(.5)}40%{filter:none}55%{filter:brightness(.6)}70%{filter:none}}
+.hh-bb.small .hh-ad .hh-txt span{display:none}.hh-ad .hh-brand{display:none}
 .hh-cap{display:none}
 .hh-credit{position:absolute;right:14px;bottom:10px;z-index:6;font-size:11px;color:rgba(255,255,255,.75)}
-@media (max-width:640px){.hh{height:640px;border-radius:26px}.hh-tx{padding:30px 22px 0}.hh h1{font-size:32px}.hh-tx p{font-size:16px}.hh-shade{background:linear-gradient(180deg,rgba(14,10,30,.72) 0%,rgba(14,10,30,.45) 34%,rgba(14,10,30,0) 52%)}.hh-cap{display:flex;position:absolute;z-index:6;left:22px;bottom:22px;align-items:center;gap:8px;background:#fff;color:#1E1230;border-radius:999px;padding:8px 14px 8px 8px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3)}.hh-cap i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#22A55B;color:#fff;display:grid;place-items:center;font-size:14px}}
-@media (prefers-reduced-motion: reduce){.hh-lanes path{animation:none!important}.hh-bb.pop .hh-ok:after,.hh-bb.flick .hh-panel{animation:none}}
+@media (max-width:640px){.hh{height:min(680px,calc(100svh - 90px));min-height:620px;border-radius:26px}.hh-tx{padding:30px 22px 0}.hh h1{font-size:32px}.hh-tx p{font-size:16px}.hh-shade{background:linear-gradient(180deg,rgba(14,10,30,.72) 0%,rgba(14,10,30,.45) 34%,rgba(14,10,30,0) 52%)}.hh-cap{display:flex;position:absolute;z-index:6;left:22px;bottom:22px;align-items:center;gap:8px;background:#fff;color:#1E1230;border-radius:999px;padding:8px 14px 8px 8px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3)}.hh-lamps i:before{display:none}.hh-lamps i{height:3px;top:-3px}.hh-cap i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#22A55B;color:#fff;display:grid;place-items:center;font-size:14px}}
+@media (prefers-reduced-motion: reduce){.hh-lanes path{animation:none!important}.hh-bb.pop .hh-ok:after,.hh-bb.flick .hh-ad{animation:none}}
 </style>
 <link rel="stylesheet" href="/assets/player.css?v=a949c94e">
 </head>
@@ -113,7 +117,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
   <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="msheet">Menu</button>
 </nav><div class="msheet" id="msheet" role="dialog" aria-label="Menu"><div class="msh"><a class="logo mslogo" aria-label="Carvessa home" href="/"><span class="sr">Carvessa</span><span class="car" data-t="CAR" aria-hidden="true"></span><svg class="v" viewBox="0 0 100 92" aria-hidden="true"><polygon points="0,0 27,0 52,70 40,92"/><polygon points="100,0 73,0 48,70 60,92"/></svg><span class="essa" data-t="essa" aria-hidden="true"></span><sup class="tm" aria-hidden="true">™</sup></a><button type="button" class="msx" id="msx" aria-label="Close menu">✕</button></div><div class="msrows"><a class="msr" href="/fit/"><span class="msi" style="background:#EFE7FF;color:#6B3FD0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5h11l1.5 5v3h-2v-1H7v1H5z"/><circle cx="8" cy="15.5" r=".8"/><circle cx="16" cy="15.5" r=".8"/></svg></span><b>Shop cars</b><i aria-hidden="true">›</i></a><a class="msr" href="/help/"><span class="msi" style="background:#FFEDE6;color:#C2410C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 16.5v.5"/></svg></span><b>Car help</b><i aria-hidden="true">›</i></a><a class="msr" href="/cars/"><span class="msi" style="background:#E7F6EE;color:#1B7A4A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg></span><b>Car guides</b><i aria-hidden="true">›</i></a><a class="msr" href="/how/"><span class="msi" style="background:#E8F0FF;color:#2557C7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg></span><b>How it works</b><i aria-hidden="true">›</i></a><a class="msr" href="/about/"><span class="msi" style="background:#FFF4DA;color:#8A6100"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></span><b>About us</b><i aria-hidden="true">›</i></a><a class="msr" href="/partners/"><span class="msi" style="background:#F1EEF6;color:#2A1640"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2"/></svg></span><b>For businesses</b><i aria-hidden="true">›</i></a></div><div class="mspop"><small>Popular right now</small><div><a href="/?pay=400#buy">Cars about $400/mo</a><a href="/help/tire-pressure-light/">Tire light on?</a><a href="/check/">Check a VIN</a><a href="/best/best-first-cars/">Best first cars</a></div></div><a class="msgo" href="/#join">Get early access →</a><small class="mstag">Free for drivers · Made in Atlanta</small></div></div></header>
 <main class="ab">
-  <section class="hh" id="hh" aria-label="How it works"><div class="hh-scene"><img src="/assets/photos/how-atlanta.jpg" alt="Downtown Atlanta at sunset from the Jackson Street Bridge, with the highway full of car lights" width="1800" height="1163" fetchpriority="high"><svg class="hh-lanes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="hh-bbs" aria-hidden="true"></div></div><div class="hh-shade"></div><div class="hh-cap" aria-hidden="true"><i>✓</i><span class="hh-capt"></span></div><div class="hh-tx"><div class="hh-k">HOW IT WORKS</div><h1>From “what can I pay?” to the right car, in four steps.</h1><p>Free for drivers. No account needed to look around.</p><ol class="hh-sr"><li data-t="Your number" data-s="Know what you can pay">Your number: Know what you can pay</li><li data-t="Cars that fit" data-s="See what really fits">Cars that fit: See what really fits</li><li data-t="Buy smart" data-s="Check before you buy">Buy smart: Check before you buy</li><li data-t="Keep it running" data-s="Help when a light comes on">Keep it running: Help when a light comes on</li></ol></div><div class="hh-credit">Photo: Joey Kyber · Pexels</div></section>
+  <section class="hh" id="hh" aria-label="How it works"><div class="hh-scene"><img src="/assets/photos/how-atlanta.jpg" alt="Downtown Atlanta at sunset from the Jackson Street Bridge, with the highway full of car lights" width="1800" height="1163" fetchpriority="high"><svg class="hh-lanes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="hh-bbs" aria-hidden="true"></div></div><div class="hh-shade"></div><div class="hh-cap" aria-hidden="true"><i>✓</i><span class="hh-capt"></span></div><div class="hh-tx"><div class="hh-k">HOW IT WORKS</div><h1>From “what can I pay?” to the right car, in four steps.</h1><p>Free for drivers. No account needed to look around.</p><ol class="hh-sr"><li data-t="Your number" data-s="Know what you can pay" data-ab="$400/mo?" data-as="Know your number">Your number: Know what you can pay</li><li data-t="Cars that fit" data-s="See what really fits" data-ab="Cars that fit" data-as="your real budget">Cars that fit: See what really fits</li><li data-t="Buy smart" data-s="Check before you buy" data-ab="Buy smart" data-as="Know a fair price">Buy smart: Check before you buy</li><li data-t="Keep it running" data-s="Help when a light comes on" data-ab="Car trouble?" data-as="Free help, step by step">Keep it running: Help when a light comes on</li></ol></div><div class="hh-credit">Photo: Joey Kyber · Pexels</div></section>
   <section class="abs"><div class="hw"><div class="hs"><span class="hn" style="background:#EFE7FF;color:#6B3FD0">1</span><div><h3>Start with your number</h3><p>Tell us what you can pay a month, or your total budget. Set your credit, money down and state. No account needed.</p><a class="hex" href="/fit/" style="background:#EFE7FF;color:#6B3FD0">$400 a month · Good credit · $1,750 down</a></div></div><div class="hs"><span class="hn" style="background:#E7F6EE;color:#1B7A4A">2</span><div><h3>See cars that really fit</h3><p>Every car shows a payment estimate, a fair-price check and the out-the-door total with your state’s tax and fees.</p><a class="hex" href="/fit/?pay=400" style="background:#E7F6EE;color:#1B7A4A">8 cars in our guide fit about $400/mo</a></div></div><div class="hs"><span class="hn" style="background:#E8F0FF;color:#2557C7">3</span><div><h3>Buy with confidence</h3><p>Check a car by its VIN, see open recalls, and know when a price looks high. Ask the dealer the right questions.</p><a class="hex" href="/check/" style="background:#E8F0FF;color:#2557C7">Check a car by VIN →</a></div></div><div class="hs"><span class="hn" style="background:#FFEDE6;color:#C2410C">4</span><div><h3>Keep it running</h3><p>A light came on? Step-by-step help, safety first. Recall alerts and reminders for your car. Always free.</p><a class="hex" href="/help/" style="background:#FFEDE6;color:#C2410C">Tire light on → safe to drive? → find a tire shop</a></div></div></div></section>
   <section class="abs ab2"><div><h2>Why make a free account?</h2><p>You can do everything above without one. A free account adds the step-by-step car help chat, recall alerts for your car, My Garage for up to 5 cars, and saved cars to compare.</p></div>
     <div class="abst"><div><b>Car help chat</b><span>one tap at a time</span></div><div><b>Recall alerts</b><span>for the car you own</span></div><div><b>My Garage</b><span>miles, what’s due, recalls</span></div></div></section>
@@ -239,7 +243,7 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
   var hero = document.getElementById('hh'); if (!hero) return;
   var scene = hero.querySelector('.hh-scene'), svg = hero.querySelector('.hh-lanes'), box = hero.querySelector('.hh-bbs');
   var cap = hero.querySelector('.hh-cap'), capt = hero.querySelector('.hh-capt');
-  var STEP = [].map.call(hero.querySelectorAll('.hh-sr li'), function (li) { return [li.getAttribute('data-t'), li.getAttribute('data-s')]; });
+  var STEP = [].map.call(hero.querySelectorAll('.hh-sr li'), function (li) { return [li.getAttribute('data-t'), li.getAttribute('data-s'), li.getAttribute('data-ab'), li.getAttribute('data-as')]; });
   var AR = 2400 / 1550, phone = matchMedia('(max-width:640px)'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function curve(P, u) {
     u = Math.max(0, Math.min(1, u)); var n = P.length - 1, s = u * n, i = Math.min(n - 1, Math.floor(s)), f = s - i;
@@ -270,28 +274,40 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
   var bbs = [], n = 0, lastPH = null, lastW = 0;
   function build() {
     var PH = phone.matches, W = hero.clientWidth, H = hero.clientHeight, f = PH ? [.725, .42] : [.5, .5], w, h;
+    // phones: keep the billboards below the words (push the photo down when the words are tall)
+    if (PH) { var tb = hero.querySelector('.hh-tx').getBoundingClientRect().bottom - hero.getBoundingClientRect().top; f[1] = Math.max(.3, .42 - Math.max(0, tb + 24 - H * .44) / H); }
     if (W === lastW && PH === lastPH) return;
     if (W / H > AR) { w = W; h = W / AR; } else { h = H; w = H * AR; }
-    if (PH) f[0] = Math.max(.725, .92 - W / (2 * w)); // keep billboard 4 inside small phones
+    if (PH) f[0] = Math.max(.725, .9 - W / (2 * w)); // keep billboard 4 inside small phones
     var l = Math.min(0, Math.max(W - w, W / 2 - f[0] * w)), t = Math.min(0, Math.max(H - h, H / 2 - f[1] * h));
     scene.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + l + 'px;top:' + t + 'px';
     if (PH !== lastPH) lanes(PH);
     lastPH = PH; lastW = W;
-    // billboards on the grass right of the highway: [x, ground y, width] in % of the photo
-    var SPOT = PH ? [[66.2, 50.3, 6.6], [73.8, 56.6, 8], [80.8, 63.2, 8.6], [86.4, 70.4, 8.2]] : [[66.4, 50.3, 7.4], [74.4, 56.8, 8.8], [83, 64.3, 10.2], [90, 72.2, 11]];
+    // real billboards (pictures 384 + 385): printed photo ad, catwalk, steel pole, lamps. [x, ground y, width] in % of the photo
+    var SPOT = PH ? [[66.6, 56.4, 9.6], [72.4, 62.4, 10.6], [78.2, 68.6, 11.6], [84, 75, 12.6]] : [[63.2, 50.8, 10.4], [71.8, 58, 12.2], [80.8, 65.8, 13.8], [89.6, 74.6, 15]];
+    var POLE = PH ? [.5, .52, .5, .48] : [1, .84, .7, .6];
+    var ADS = [
+      { bg: 'linear-gradient(135deg,#5B2FD0,#3A1A8C)', ink: '#fff', pic: 'how-ad-9878865.jpg', pp: '50% 30%', acc: '#FFD58A' },
+      { bg: 'linear-gradient(135deg,#E8F1FF,#BFD6FF)', ink: '#0F2A5C', pic: 'how-ad-7144209.jpg', pp: '45% 40%', acc: '#1F5FBF' },
+      { bg: 'linear-gradient(135deg,#0F7A4A,#0A5434)', ink: '#fff', pic: 'how-ad-4173198.jpg', pp: '30% 35%', acc: '#B8F5CF' },
+      { bg: 'linear-gradient(135deg,#FF7A1A,#E0480C)', ink: '#fff', pic: 'how-ad-4173086.jpg', pp: '40% 30%', acc: '#FFF1C2' }];
     box.innerHTML = '';
     bbs = SPOT.map(function (s, i) {
-      var BW = s[2] / 100 * w, BH = BW * .5, leg = BW * .38, pad = BW * .05, num = BH * .66, ok = Math.max(14, BH * .36);
-      var d = document.createElement('div'); d.className = 'hh-bb' + (BW < 52 ? ' tiny' : BW < 200 ? ' small' : '');
-      d.style.cssText = 'left:' + s[0] + '%;top:calc(' + s[1] + '% - ' + (BH + leg) + 'px);width:' + BW + 'px';
-      d.innerHTML = '<div class="hh-lamps"><i></i><i></i><i></i></div><div class="hh-bbw"><div class="hh-panel" style="height:' + BH + 'px;padding:0 ' + pad + 'px;gap:' + pad + 'px;border-width:' + Math.max(1, BW * .012) + 'px">' +
-        '<div class="hh-num" style="width:' + num + 'px;height:' + num + 'px;font-size:' + (num * .55) + 'px">' + (i + 1) + '</div>' +
-        '<div class="hh-words"><b style="font-size:' + Math.max(10, BH * .25) + 'px"></b><span style="font-size:' + Math.max(9, BH * .15) + 'px"></span></div></div>' +
-        '<div class="hh-ok" style="width:' + ok + 'px;height:' + ok + 'px;font-size:' + Math.max(9, BH * .2) + 'px">✓</div></div>' +
-        '<div class="hh-legs" style="height:' + leg + 'px"><i></i><i></i></div>';
-      d.querySelector('.hh-words b').textContent = STEP[i][0]; d.querySelector('.hh-words span').textContent = STEP[i][1];
+      var BW = s[2] / 100 * w, BH = BW * .36, walk = Math.max(3, BW * .03), pole = BW * POLE[i], pw = Math.max(3, BW * .045), A = ADS[i];
+      var fb = Math.max(10, BH * .26), fs = Math.max(8, BH * .13), nn = Math.max(12, BH * .26), ok = Math.max(14, BH * .3);
+      var d = document.createElement('div'); d.className = 'hh-bb' + (BW < 120 ? ' small' : '');
+      d.style.cssText = 'left:' + s[0] + '%;top:calc(' + s[1] + '% - ' + (BH + walk + pole) + 'px);width:' + BW + 'px';
+      d.innerHTML = '<div class="hh-bbw"><div class="hh-lamps"><i></i><i></i><i></i><i></i></div><div class="hh-face" style="height:' + BH + 'px;border-width:' + Math.max(2, BW * .014) + 'px">' +
+        '<div class="hh-ad" style="background:' + A.bg + ';color:' + A.ink + '"><div class="hh-pic" style="background-image:url(/assets/photos/' + A.pic + ');background-position:' + A.pp + '"></div>' +
+        '<div class="hh-txt"><b style="font-size:' + fb + 'px"></b><span style="font-size:' + fs + 'px;color:' + A.acc + '"></span></div>' +
+        '<div class="hh-n" style="width:' + nn + 'px;height:' + nn + 'px;font-size:' + (nn * .55) + 'px">' + (i + 1) + '</div></div><div class="hh-sheen"></div></div>' +
+        '<div class="hh-ok" style="width:' + ok + 'px;height:' + ok + 'px;font-size:' + Math.max(9, BH * .17) + 'px">✓</div></div>' +
+        '<div class="hh-walk" style="height:' + walk + 'px;border-top-width:' + Math.max(1, walk * .4) + 'px"></div><div class="hh-pole" style="width:' + pw + 'px;height:' + pole + 'px"></div>';
+      d.querySelector('.hh-txt b').textContent = STEP[i][2]; d.querySelector('.hh-txt span').textContent = STEP[i][3];
       box.appendChild(d);
-      [].forEach.call(d.querySelectorAll('.hh-words b,.hh-words span'), function (el) { var fs = parseFloat(el.style.fontSize); while (el.scrollWidth > el.clientWidth + 1 && fs > 8) { fs -= .5; el.style.fontSize = fs + 'px'; } });
+      [].forEach.call(d.querySelectorAll('.hh-txt b,.hh-txt span'), function (el) { var f2 = parseFloat(el.style.fontSize); while (el.scrollWidth > el.clientWidth + 1 && f2 > 7) { f2 -= .5; el.style.fontSize = f2 + 'px'; } });
+      var tx = d.querySelector('.hh-txt'), sp = tx.querySelector('span'), g = 0;
+      while (tx.scrollHeight > tx.clientHeight + 1 && g++ < 20) { var f3 = parseFloat(sp.style.fontSize); if (f3 > 8) sp.style.fontSize = (f3 - .5) + 'px'; else { sp.style.display = 'none'; break; } }
       return d;
     });
     show(Math.min(4, n), false);
