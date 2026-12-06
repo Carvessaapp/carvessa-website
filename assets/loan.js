@@ -19,6 +19,13 @@
     LS.apr = okApr(LS.apr);
     if (LS.st !== 'US' && !LN.states[LS.st]) LS.st = 'GA';
     function okApr(v) { v = parseFloat(v); return v > 0 && v <= 40 ? Math.round(v * 100) / 100 : null; }
+    // Spanish pages (Spanish night task, Dec 6, 2026): same math, Spanish words.
+    var ES = document.documentElement.lang === 'es';
+    var CR = ES ? { Great: 'Excelente crédito', Good: 'Buen crédito', Fair: 'Crédito regular', Rebuilding: 'Crédito en recuperación' } : null;
+    var CRL = ES ? { Great: 'excelente crédito', Good: 'buen crédito', Fair: 'crédito regular', Rebuilding: 'crédito en recuperación' } : null;
+    var TAX = { 'sales tax': 'impuesto de venta', 'TAVT tax': 'impuesto TAVT', 'document fee': 'cargo de documentos', 'titling tax': 'impuesto de título', 'excise tax': 'impuesto especial',
+      'registration fee': 'cargo de registro', 'usage tax': 'impuesto de uso', 'car sales tax': 'impuesto de venta de autos', 'highway use tax': 'impuesto de uso de carreteras',
+      'excise + sales tax': 'impuesto especial + de venta', 'maintenance fee': 'cargo de mantenimiento', 'purchase tax': 'impuesto de compra' };
     function stOf() { return LN.states[LS.st] || LN.us; }
     function payOf(c) {
       var t = LN.tiers.filter(function (x) { return x.tier === LS.cr; })[0], apr = LS.apr != null ? LS.apr : (c.isNew ? t.apr : t.used), st = stOf();
@@ -34,17 +41,20 @@
       var st = stOf();
       // Two halves that never break in the middle (phones wrap between them).
       var t1 = (LS.apr != null ? LS.apr + '% APR' : LS.cr + ' credit') + ' · ' + money(LS.dn) + ' down', t2 = LS.mo + ' mo · ' + (LS.st === 'US' ? 'U.S.' : LS.st);
+      if (ES) { t1 = (LS.apr != null ? LS.apr + '% APR' : CR[LS.cr]) + ' · ' + money(LS.dn) + ' de entrada'; t2 = LS.mo + ' meses · ' + (LS.st === 'US' ? 'EE. UU.' : LS.st); }
       var lt = $('loantxt'); lt.textContent = ''; [t1 + ' ·', t2].forEach(function (t, i) { var sp = document.createElement('span'); sp.textContent = t; lt.appendChild(sp); if (!i) lt.appendChild(document.createTextNode(' ')); });
       pressed('cr', LS.apr != null ? '' : LS.cr); pressed('dn', LS.dn); pressed('mo', LS.mo);
       var dn = $('lcdn'); if (document.activeElement !== dn) dn.value = LS.dn.toLocaleString('en-US');
       $('lcwarn').hidden = LS.mo !== 84;
-      var an = $('lcaprnote'); an.hidden = LS.apr == null; an.textContent = LS.apr != null ? 'Using your lender’s ' + LS.apr + '% rate instead.' : '';
+      var an = $('lcaprnote'); an.hidden = LS.apr == null; an.textContent = LS.apr != null ? (ES ? 'Usando la tasa de ' + LS.apr + '% de tu prestamista.' : 'Using your lender’s ' + LS.apr + '% rate instead.') : '';
       if (LS.apr != null) $('lcaprbox').open = true; $('lcaprx').hidden = LS.apr == null;
       var ap = $('lcapr'); if (document.activeElement !== ap) ap.value = LS.apr != null ? LS.apr : '';
       $('lcst').value = LS.st;
-      $('lcstx').textContent = (st.tax ? st.tax + '% ' + st.taxName : 'No car sales tax') + (st.cap ? ' (up to ' + money(st.cap) + ')' : '') + ' + about ' + money(st.doc + LN.title) + ' in fees';
+      $('lcstx').textContent = ES ? (st.tax ? st.tax + '% ' + (TAX[st.taxName] || st.taxName) : 'Sin impuesto de venta de autos') + (st.cap ? ' (hasta ' + money(st.cap) + ')' : '') + ' + unos ' + money(st.doc + LN.title) + ' en cargos'
+        : (st.tax ? st.tax + '% ' + st.taxName : 'No car sales tax') + (st.cap ? ' (up to ' + money(st.cap) + ')' : '') + ' + about ' + money(st.doc + LN.title) + ' in fees';
       if (save) try { localStorage.setItem('carvessa:loan', JSON.stringify(LS)); } catch (e) {}
-      o.change(payOf, LS, JSON.stringify(LS) === LDEF, LS.st === 'US' ? 'typical U.S.' : st.name, LS.apr != null ? 'your lender’s ' + LS.apr + '% rate' : LS.cr.toLowerCase() + ' credit');
+      if (ES) o.change(payOf, LS, JSON.stringify(LS) === LDEF, LS.st === 'US' ? 'EE. UU. (típicos)' : st.name, LS.apr != null ? 'la tasa de ' + LS.apr + '% de tu prestamista' : CRL[LS.cr]);
+      else o.change(payOf, LS, JSON.stringify(LS) === LDEF, LS.st === 'US' ? 'typical U.S.' : st.name, LS.apr != null ? 'your lender’s ' + LS.apr + '% rate' : LS.cr.toLowerCase() + ' credit');
     }
     function set(k, v) { LS[k] = v; apply(true); }
     // The card lives in <body> (the home box clips anything that sticks out): under the button on computers,
