@@ -140,6 +140,8 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeMenus();});
   var bu=document.getElementById('burger'),n=document.getElementById('nav');
   bu.addEventListener('click',function(){var on=!n.classList.contains('mobile');n.classList.toggle('mobile',on);bu.setAttribute('aria-expanded',String(on));});
+  (function(){function shut(){if(n.classList.contains('mobile')){n.classList.remove('mobile');bu.setAttribute('aria-expanded','false');closeMenus();}}
+    n.addEventListener('click',function(e){if(e.target.closest('a'))shut();});document.addEventListener('click',function(e){if(!e.target.closest('#nav,#burger'))shut();});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});})();
 })();</script>
 </body>
 </html>

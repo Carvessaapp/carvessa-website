@@ -374,6 +374,9 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
   document.addEventListener('click',function(ev){if(!ev.target.closest('.mega'))closeMenus();});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeMenus();});
   $('burger').addEventListener('click',function(){var n=$('nav'),on=!n.classList.contains('mobile');n.classList.toggle('mobile',on);$('burger').setAttribute('aria-expanded',String(on));});
+  // Dec 6, 2026 (Loudjier: the phone menu stayed open after tapping a page link): a link tap, a tap outside or Esc closes it.
+  (function(){var n=$('nav'),bu=$('burger');function shut(){if(n.classList.contains('mobile')){n.classList.remove('mobile');bu.setAttribute('aria-expanded','false');closeMenus();}}
+    n.addEventListener('click',function(e){if(e.target.closest('a'))shut();});document.addEventListener('click',function(e){if(!e.target.closest('#nav,#burger'))shut();});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});})();
 })();
 </script>
 <script>
