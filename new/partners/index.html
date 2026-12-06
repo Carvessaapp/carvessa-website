@@ -143,6 +143,7 @@
 .pt .cvtix{display:flex;align-items:stretch;border-radius:12px;overflow:hidden;background:#fff;color:#10151B;margin-bottom:7px}.pt .cvtix>div{flex:1;padding:6px 9px;min-width:0}.pt .cvtix small{display:block;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--c)}.pt .cvtix b{display:block;font-size:13px;font-weight:800;line-height:1.15}
 .pt .cvtix>span{width:60px;border-left:2px dashed #E1E6EE;display:grid;place-items:center;font-size:9px;font-weight:800;color:#5B6575;text-align:center;padding:3px;line-height:1.2}
 .pt .cvacts{display:flex;gap:6px}.pt .cvmain{flex:1;background:#fff;color:var(--c);border-radius:99px;padding:8px 6px;text-align:center;font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt a.live{text-decoration:none;cursor:pointer}.pt .symaplink{position:absolute;inset:0;z-index:2}
 .pt .cvi{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;flex:none}
 /* W1 frosted white */
 .pt .cv-frost{background:#C9D3E1}.pt .cv-frost .cvph{height:100%}.pt .cv-frost .cvfade{height:100%;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 30%)}
@@ -458,9 +459,19 @@ var PH={dealers:['/assets/photos/biz-dealers.jpg','aerial-photo-of-building-3955
         '<div class="cvacts"><span class="cvmain">'+G.main+'</span><span class="cvi" aria-label="'+W.sy_callb+'">'+CALL+'</span>'+(G.main===W.cv_dirs?'':'<span class="cvi" aria-label="'+W.sy_dirs+'">'+DIR+'</span>')+'</div></div></div>'+
         (kind==='lender'?'<div class="sm" style="margin-top:10px">'+W.sy_never+'</div>':'')+
         '<div class="sm" style="margin:12px 0 2px;font-weight:800">'+W.sy_closest+'</div><div class="shop"><span class="mk">'+pin+'</span><div><b style="font-size:13px">Corner Auto Repair</b><div class="sm">0.8 mi</div></div></div>';
-      $('syScr').innerHTML=h+'<div class="syex">'+W.sy_ex+'</div>';clock();
+      $('syScr').innerHTML=h+'<div class="syex">'+W.sy_ex+'</div>';clock();liveLinks(kind,G);
       var fb=document.getElementById('pb');if(fb&&!fb.dataset.typed)fb.value=$('syName').value.trim()===W.yourBizDefault?'':$('syName').value.trim();
       var r=document.querySelector('#pform input[name=kind][value="'+FK[kind]+'"]');if(r)r.checked=true;}
+    // Dec 5, 2026 (Loudjier: 'the business information if found should be clickable… feel real'): the card's buttons
+    // work with the details we have: Call = their phone, Directions = Google Maps to their address, the main button =
+    // their website (found by the lookup) or a call when there is no website. Nothing is sent to us.
+    function liveLinks(kind,G){var scr=$('syScr'),tel=$('syPhone').value.replace(/[^\d+]/g,''),addr=$('syArea').value.trim();if(addr===$('syArea').defaultValue.trim())addr='';
+      var dir=SPOT?'https://www.google.com/maps/dir/?api=1&destination='+SPOT.lat+','+SPOT.lon:(addr?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addr):'');
+      var tl=tel.replace(/\D/g,'').length>=10?'tel:'+tel:'';
+      var link=function(el,href,ext){if(!el||!href)return;var a=document.createElement('a');a.className=el.className+' live';a.href=href;a.innerHTML=el.innerHTML;if(el.getAttribute('aria-label'))a.setAttribute('aria-label',el.getAttribute('aria-label'));if(ext){a.target='_blank';a.rel='noopener';}el.replaceWith(a);};
+      var ic=scr.querySelectorAll('.cvacts .cvi');link(ic[0],tl,false);link(ic[1],dir,true);
+      var main=scr.querySelector('.cvmain');if(G.main===W.cv_dirs)link(main,dir,true);else link(main,WEB||tl,!!WEB);
+      var mp=scr.querySelector('.cvph .symap');if(mp&&dir){var a=document.createElement('a');a.href=dir;a.target='_blank';a.rel='noopener';a.className='symaplink';a.setAttribute('aria-label',W.sy_dirs);mp.parentNode.appendChild(a);}}
     // Picture 312: address suggestions (OpenStreetMap, only after a pause in typing), photos that stay on the device, card switches, a real map tile.
     // Picture 316 (Nov 27, 2026): card color. 8 colors checked for white words (contrast >= 4.5), or the logo's main color made dark enough.
     var COLS=[['blue','#6B3FD0','#3B82F6'],['green','#0F766E','#14B8A6'],['purple','#5B21B6','#8B5CF6'],['orange','#B45309','#F59E0B'],['red','#B91C1C','#EF4444'],['navy','#14213D','#2B4170'],['black','#111418','#3A4048'],['gold','#7A5A1E','#B8913F']],COL=null,CK='';
@@ -484,7 +495,7 @@ var PH={dealers:['/assets/photos/biz-dealers.jpg','aerial-photo-of-building-3955
     var CVS='color';[].forEach.call($('syCvs').children,function(b){b.onclick=function(){CVS=b.getAttribute('data-cvs');[].forEach.call($('syCvs').children,function(x){x.setAttribute('aria-pressed',String(x===b));});draw();};});
     $('syEs').onchange=function(){draw();};var VISIT='walk';[].forEach.call($('syVisit').children,function(b){b.onclick=function(){VISIT=b.getAttribute('data-v');[].forEach.call($('syVisit').children,function(x){x.setAttribute('aria-pressed',String(x===b));});draw();};});
     var SL=0;$('syScr').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sl]');if(b){SL=+b.getAttribute('data-sl');draw();}});
-    var PH=[],LOGO='',SH={cover:true,map:true,offer:true,hours:true},SPOT=null,sugT=0,lastQ='';
+    var PH=[],LOGO='',SH={cover:true,map:true,offer:true,hours:true},SPOT=null,sugT=0,lastQ='',WEB='';
     function mapHtml(){var pinSvg='<svg class="pin" viewBox="0 0 26 34"><path d="M13 1C6.4 1 2 5.9 2 12c0 8 11 21 11 21s11-13 11-21C24 5.9 19.6 1 13 1z" fill="#6B3FD0" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12" r="4.2" fill="#fff"/></svg>';
       if(SPOT&&SPOT.g)return '<div class="symap"><iframe title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+SPOT.lat+','+SPOT.lon+'&z=16&output=embed" style="position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none"></iframe></div>';
       if(!SPOT)return '<div class="symap"><svg viewBox="0 0 300 88" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="88" fill="#EEF2E6"/><path d="M0 52H300" stroke="#fff" stroke-width="11"/><path d="M150 0V88" stroke="#fff" stroke-width="9"/><path d="M0 14L300 80" stroke="#fff" stroke-width="5"/></svg>'+pinSvg+'<span class="cr">'+W.sy_mapex+'</span></div>';
@@ -513,9 +524,9 @@ var PH={dealers:['/assets/photos/biz-dealers.jpg','aerial-photo-of-building-3955
       if(w.logo&&(!LOGO||GLOGO)){LOGO=w.logo;GLOGO=true;var bx=$('syLogoBox');bx.style.backgroundImage='url("'+LOGO+'")';bx.classList.add('has');got=true;}
       if(needPhotos&&w.photos&&w.photos.length&&(!PH.length||GPH)){PH=w.photos.slice(0,3);GPH=true;thumbs();got=true;}
       if(got){var f=$('syFrom');f.innerHTML+='<br>'+W.sy_wfrom;f.hidden=false;draw();}else noPics();}).catch(noPics);}
-    function fillFrom(x,src){if(x.name)$('syName').value=x.name.slice(0,40);if(x.address)$('syArea').value=x.address.replace(/, USA$/,'').slice(0,80);
+    function fillFrom(x,src){if(x.name){$('syName').value=x.name.slice(0,40);autoKind();}if(x.address)$('syArea').value=x.address.replace(/, USA$/,'').slice(0,80);
       if(x.phone)$('syPhone').value=nicePhone(x.phone).slice(0,20);if(x.hours)$('syHours').value=x.hours.slice(0,48);
-      if(x.lat!=null)SPOT={lat:+x.lat,lon:+x.lon,g:src==='g'};
+      if(x.lat!=null)SPOT={lat:+x.lat,lon:+x.lon,g:src==='g'};WEB=/^https?:\/\//i.test(x.web||'')?x.web:(x.web?'https://'+x.web:'');
       if(x.photos&&x.photos.length&&(!PH.length||GPH)){PH=x.photos.map(function(p){return p.url;}).slice(0,3);GPH=true;thumbs();}
       var f=$('syFrom'),by=(x.photos||[]).filter(function(p){return p.by;}).map(function(p){return esc(p.by);});
       f.innerHTML=(src==='g'?W.sy_gfrom:W.sy_ofrom)+(by.length?'<br>'+W.sy_by+': '+by.join(', ')+(src==='g'?' · Google Maps':''):'');f.hidden=false;draw();siteFill(x.web,!(x.photos&&x.photos.length));}
@@ -560,7 +571,7 @@ var PH={dealers:['/assets/photos/biz-dealers.jpg','aerial-photo-of-building-3955
         fnCall({q:q,s:SES,lat:center().lat,lon:center().lon}).then(function(j){if(!j||!j.ready){GOFF=true;osmName(q,box);return;}var L=j.list||[];if(!L.length){box.hidden=true;return;}
           showNames(L,box,function(i){fnCall({id:L[i].id,s:SES}).then(function(d){SES=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2);if(d&&d.ready&&!d.error)fillFrom({name:d.name,address:d.address,phone:d.phone,hours:shortHours(d.hours),lat:d.lat,lon:d.lon,photos:d.photos,web:d.web},'g');}).catch(function(){});},'Google Maps');}).catch(function(){GOFF=true;osmName(q,box);});};
         Promise.race([ipNear(),new Promise(function(r){setTimeout(r,1500);})]).then(go);},650);}
-    $('syName').addEventListener('input',nameSug);$('syName').addEventListener('focus',ipNear);$('syName').addEventListener('blur',function(){setTimeout(function(){$('syNameSug').hidden=true;},200);});
+    $('syName').addEventListener('input',function(){WEB='';autoKind();});$('syName').addEventListener('input',nameSug);$('syName').addEventListener('focus',ipNear);$('syName').addEventListener('blur',function(){setTimeout(function(){$('syNameSug').hidden=true;},200);});
     $('syArea').addEventListener('input',sug);$('syArea').addEventListener('blur',function(){setTimeout(function(){$('sySug').hidden=true;},200);});
     ['syPhone','syHours'].forEach(function(id){$(id).addEventListener('input',draw);});
     [].forEach.call(document.querySelectorAll('[data-sh]'),function(c){c.onchange=function(){SH[c.getAttribute('data-sh')]=c.checked;draw();};});
@@ -568,6 +579,15 @@ var PH={dealers:['/assets/photos/biz-dealers.jpg','aerial-photo-of-building-3955
       [].forEach.call($('syThumbs').querySelectorAll('[data-x]'),function(b){b.onclick=function(){PH.splice(+b.getAttribute('data-x'),1);thumbs();draw();};});}
     $('syPhotos').onchange=function(){if(GPH){PH=[];GPH=false;}[].slice.call(this.files||[]).forEach(function(f){if(PH.length<3&&/^image\//.test(f.type))PH.push(URL.createObjectURL(f));});this.value='';thumbs();draw();};
     $('syLogo').onchange=function(){$('syMsub').dataset.err='';var f=this.files&&this.files[0];if(f&&/^image\//.test(f.type)){GLOGO=false;LOGO=URL.createObjectURL(f);var bx=$('syLogoBox');bx.style.backgroundImage='url('+LOGO+')';bx.classList.add('has');}this.value='';matchUi();draw();};
+    // Dec 6, 2026 (Loudjier: 'if i type a tire business it should be auto selected. Just like if i type GEICO it should
+    // automatically select insurance'): the kind follows the business name as they type or pick it. Checked in this order,
+    // so 'Honda Auto Repair' is a shop and 'Toyota Financial' is a lender. Tapping a kind still wins until the name changes.
+    var KW=[['insurance',/\b(insurance|insure|insurer|assurance|geico|state ?farm|progressive|allstate|liberty mutual|farmers|nationwide|travelers|esurance|the general|erie|american family|farm bureau|kemper|safeco|mercury|root|usaa|direct auto|aseguranza|seguros?)\b/i],
+      ['lender',/\b(credit union|credit|bank|banking|lending|lender|loans?|financ(e|ial|ing)|capital|savings|federal|fcu|mortgage|ally|chase|wells fargo|navy federal|penfed|truist|regions|cooperativa|pr[eé]stamos?)\b/i],
+      ['shop',/\b(tires?|tyres?|repair|mechanic|garage|brakes?|muffler|transmission|collision|body shop|lube|oil change|auto service|auto care|car care|automotive service|alignment|firestone|goodyear|pep boys|midas|meineke|jiffy|valvoline|discount tire|big o|ntb|monro|take 5|christian brothers|les schwab|mavis|caliber|maaco|llantas?|taller|mec[aá]nic[oa])\b/i],
+      ['dealer',/\b(motors?|auto sales|car sales|cars|dealer(ship)?|pre-?owned|used cars|autos?|automotive|honda|toyota|ford|chevrolet|chevy|nissan|hyundai|kia|bmw|mercedes|lexus|acura|subaru|mazda|jeep|dodge|ram|chrysler|gmc|buick|cadillac|volkswagen|vw|audi|volvo|infiniti|genesis|tesla|mitsubishi|carmax|autonation|carros|concesionario)\b/i]];
+    function guessKind(n){for(var i=0;i<KW.length;i++)if(KW[i][1].test(n||''))return KW[i][0];return '';}
+    function autoKind(){var g=guessKind($('syName').value);if(g&&g!==kind)setKind(g);}
     function setKind(k){kind=k;$('syVisitW').style.display=(k==='shop'||k==='dealer')?'':'none';chips();if(!touched)$('syOffer').value=W['sy_off_'+k]||'';draw();}
     ['syName','syArea'].forEach(function(id){$(id).addEventListener('input',draw);});$('syOffer').addEventListener('input',function(){touched=true;draw();});
     var pb=document.getElementById('pb');if(pb)pb.addEventListener('input',function(){pb.dataset.typed=1;});

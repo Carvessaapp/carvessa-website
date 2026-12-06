@@ -51,7 +51,7 @@ function makePlayer(root,v,h={}){
   P.paint=paint;
   ['timeupdate','play','pause','loadedmetadata','seeked','volumechange','ratechange','durationchange'].forEach(e=>v.addEventListener(e,paint));
   v.addEventListener('loadedmetadata',()=>{ v.playbackRate=RATES[P.ri]; v.volume=P.vol/10; });
-  v.addEventListener('ended',()=>P.step(1));
+  v.addEventListener('ended',()=>{ if(!P.noNext) P.step(1); });
   root.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||!root.contains(b)||b.classList.contains('soon')) return; const a=b.dataset.act;
     if(a==='toggle') P.toggle(); else if(a==='mute'){ v.muted=!v.muted; if(!v.muted&&P.vol===0){ P.vol=5; v.volume=.5; } }
     else if(a==='prev') P.step(-1); else if(a==='next') P.step(1); else if(a==='restart'){ v.currentTime=0; P.play(); }
@@ -95,7 +95,10 @@ document.querySelectorAll('[data-ico]').forEach(e=>e.outerHTML=ICON[e.dataset.ic
   const ring=(el,f,txt)=>{ const r=19,c=2*Math.PI*r; el.innerHTML=`<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle cx="23" cy="23" r="${r}" fill="none" stroke="#CDB38B" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 23 23)"/></svg><b>${txt}</b>`; };
   let state='off';
   const setState=s=>{ state=s; root.classList.toggle('off-state',s==='off'); root.classList.toggle('boot',s==='boot'); root.classList.toggle('on',s==='on'); };
-  function ignite(){ if(state==='on'){ P.toggle(); return; } if(state==='boot') return;
+  // Quiet play (home page, picture 368): the screen turns on and plays with no sound when it scrolls into view.
+  // Engine Start (or the sound chip) then turns the sound on instead of pausing.
+  function loud(){ P.quiet=false; P.noNext=false; v.muted=false; if(P.vol===0){ P.vol=8; } v.volume=P.vol/10; if(v.paused) P.play(); root.classList.remove('quiet'); P.paint(); }
+  function ignite(){ if(state==='on'){ if(P.quiet){ loud(); return; } P.toggle(); return; } if(state==='boot') return;
     setState('boot'); P.play(); v.pause(); // unlock sound on this tap, then play after the boot
     setTimeout(()=>{ setState('on'); P.play(); }, matchMedia('(prefers-reduced-motion: reduce)').matches?50:1500); }
   root.querySelector('[data-start]').addEventListener('click',ignite);
@@ -111,4 +114,6 @@ document.querySelectorAll('[data-ico]').forEach(e=>e.outerHTML=ICON[e.dataset.ic
       const n=VIDEOS[P.nextIdx()]; root.querySelector('[data-next-title]').textContent=n.title; root.querySelector('[data-next-art]').style.backgroundImage=`url(${n.poster})`; }});
   ambient(v,(r,g,b)=>{ const m=Math.max(r,g,b)||1, k=Math.min(1.7,210/m); root.style.setProperty('--glow',`rgb(${Math.min(255,r*k)|0},${Math.min(255,g*k)|0},${Math.min(255,b*k)|0})`); });
   clock(root); P.load(document.documentElement.lang==='es'?1:0);
+  window.cvDash={ quiet(){ if(state==='boot') return; if(state==='off'){ P.quiet=true; P.noNext=true; v.muted=true; root.classList.add('quiet'); setState('on'); } if(P.quiet&&!v.ended) P.play(); },
+    pause(){ v.pause(); }, loud, get isQuiet(){ return !!P.quiet; }, v };
 })();
