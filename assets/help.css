@@ -8,6 +8,13 @@
 .safe{margin-top:18px;border-radius:20px;border:2px solid #E0654F;background:#FFF4F1;padding:16px 18px}
 .safe b{display:block;color:#B3412F;font-size:13px;letter-spacing:1.2px;margin-bottom:4px}
 .safe p{margin:0;font-size:16px;color:#2A3442}
+.safe.info{border-color:#9DB8E6;background:#F2F6FD}.safe.info b{color:#2457A6}
+.phero .ph .dashpic.inset{position:absolute;left:16px;bottom:16px;width:min(60%,320px);margin:0;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.phero .ph .dashpic.inset .dp{border-radius:16px;max-width:none}
+.phero .ph.ownart{background:radial-gradient(120% 100% at 50% 0%,#2A2533,#0E0C12 75%);display:grid;place-items:center;padding:24px}
+.phero .ph.ownart .dashpic{width:100%;max-width:520px;margin:0}.phero .ph.ownart .dp{box-shadow:none;background:transparent}
+.dpnote{font-size:13px;color:var(--muted);margin:-8px 4px 4px}
+@media(max-width:760px){.phero .ph .dashpic.inset{left:auto;right:10px;bottom:10px;width:46%}.phero .ph .dashpic.inset .dc{display:none}.phero .ph.ownart{height:auto!important;padding:16px}}
 .hbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:16px}
 .hbox h2{font-size:19px;margin:0 0 10px}
 .hbox ol,.hbox ul{margin:0;padding-left:20px}.hbox li{margin:8px 0;font-size:15.5px;color:#2A3442}
