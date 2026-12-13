@@ -14,6 +14,8 @@
 .phero .ph.ownart{background:radial-gradient(120% 100% at 50% 0%,#2A2533,#0E0C12 75%);display:grid;place-items:center;padding:24px}
 .phero .ph.ownart .dashpic{width:100%;max-width:520px;margin:0}.phero .ph.ownart .dp{box-shadow:none;background:transparent}
 .dpnote{font-size:13px;color:var(--muted);margin:-8px 4px 4px}
+.phero.fixp .ph{margin:14px 14px 14px 0;border-radius:20px;overflow:hidden}
+@media(max-width:760px){.phero.fixp .ph{margin:12px 12px 0;border-radius:16px;height:190px}}
 @media(max-width:760px){.phero .ph .dashpic.inset{left:auto;right:10px;bottom:10px;width:46%}.phero .ph .dashpic.inset .dc{display:none}.phero .ph.ownart{height:auto!important;padding:16px}}
 .hbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:16px}
 .hbox h2{font-size:19px;margin:0 0 10px}
