@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Carvessa","url":"https://carvessa.app","logo":"https://carvessa.app/assets/email/logo.png","email":"hello@carvessa.app","sameAs":["https://www.instagram.com/carvessa.app/","https://www.youtube.com/@carvessaapp","https://x.com/Carvessaapp","https://www.facebook.com/profile.php?id=61596263014356"]},{"@type":"WebSite","name":"Carvessa","url":"https://carvessa.app"}]}</script>
 <meta name="theme-color" content="#F6F8FC">
-<link rel="stylesheet" href="/assets/home2.css?v=8974042d">
+<link rel="stylesheet" href="/assets/home2.css?v=e759f178">
 <link rel="stylesheet" href="/assets/player.css?v=a949c94e">
 </head>
 <body>
@@ -127,6 +127,7 @@
     <div class="phone" aria-hidden="true"><div><div style="font-weight:800;font-size:13px">Your top match</div><img src="/assets/cutouts/crv.webp" style="width:100%;margin-top:30px" alt=""><div style="font-weight:800;font-size:13px;margin-top:20px">Honda CR-V</div><div style="color:#167443;font-weight:800;font-size:12px">✓ fits your plan</div><div style="height:8px;border-radius:99px;background:linear-gradient(90deg,#A15F00 0 22%,#167443 22% 78%,#C23B32 78%);margin-top:14px"></div></div></div>
     <div class="rc"><div class="k">AT THE LOT</div><h3>Scan the VIN. Know the price.</h3><p>Point your phone at the door sticker. We find the car, check recalls and tell you if the price looks fair.</p><a href="/check/">Check a car now →</a></div></div>
 
+  <section id="pcars" class="pcars" hidden></section>
   <section id="how"><div class="h2row"><h2 class="t">How Carvessa works</h2></div>
     <div class="steps">
       <div class="step"><span class="num">1</span><b>Start with your number</b><p>Tell us what you can pay a month, or your total budget. No account needed.</p></div>
@@ -366,6 +367,7 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
     n.addEventListener('click',function(e){if(e.target.closest('a'))shut();});document.addEventListener('click',function(e){if(!e.target.closest('#nav,#burger,#msheet'))shut();});var ms=$('msheet');if(ms)ms.addEventListener('click',function(e){if(e.target.closest('a,#msx'))shut();});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});})();
 })();
 </script>
+<script src="/assets/pcars.js?v=0313dcbe" defer></script>
 <script>
 (function(){
   var f=document.getElementById('list'), m=document.getElementById('msg'), b=f.querySelector('button');

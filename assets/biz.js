@@ -74,7 +74,35 @@
   var kindName = function (k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === k) return KINDS[i][1]; return 'Business'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
-  var photoUrl = function (p) { return C.url + '/storage/v1/object/public/business-photos/' + p.split('/').map(encodeURIComponent).join('/'); };
+  var photoUrl = function (p) { if (window.BZ_DEMO_PH && window.BZ_DEMO_PH[p]) return window.BZ_DEMO_PH[p]; return C.url + '/storage/v1/object/public/business-photos/' + p.split('/').map(encodeURIComponent).join('/'); };
+
+  // ---------- Partner foundation (pictures 411 + 412, Dec 14, 2026): dealer cars with our fair-price tag ----------
+  // Same rule as the app (app/src/data/check.ts estimateRange + verdictFor), prices from /assets/fair.json (built from the app).
+  var FAIR = null;
+  function loadFair() { if (!FAIR) FAIR = fetch('/assets/fair.json').then(function (r) { return r.json(); }).catch(function () { return null; }); return FAIR; }
+  var normCar = function (s) { return String(s || '').toLowerCase().replace(/chevrolet/, 'chevy').replace(/[^a-z0-9]/g, ''); };
+  function fairOf(f, c) {
+    if (!f || !c || !c.price) return null;
+    var mk = normCar(c.make), md = normCar(c.model), car = null;
+    for (var i = 0; i < f.cars.length; i++) { var x = f.cars[i]; if (normCar(x.make) === mk && md.indexOf(normCar(x.model)) === 0) { car = x; break; } }
+    var base = car && car.p[c.year]; if (!base) return null;
+    var age = Math.max(1, f.year - c.year), v = base;
+    if (c.miles > 0) v *= 1 + Math.max(-0.25, Math.min(0.25, ((age * 12000 - c.miles) / 10000) * 0.04));
+    var r = function (n) { return Math.round(n / 500) * 500; }, lo = r(v * 0.88), hi = r(v * 1.12);
+    return { lo: lo, hi: hi, id: car.id, tag: c.price < lo * 0.95 ? 'low' : c.price > hi * 1.05 ? 'high' : 'fair' };
+  }
+  var TAGW = { low: 'Looks low', fair: 'Looks fair', high: 'Looks high' };
+  function tagHtml(t) { return t ? '<span class="dc-tag ' + t.tag + '">' + (t.tag === 'fair' ? '✓ ' : t.tag === 'high' ? '↑ ' : '! ') + TAGW[t.tag] + '</span>' : '<span class="dc-tag none">No estimate yet</span>'; }
+  var carName = function (c) { return [c.year, c.make, c.model, c.trim].filter(Boolean).join(' '); };
+  var niceWord = function (w) { return String(w || '').trim().split(/\s+/).map(function (t) { return /\d/.test(t) || /^[A-Z]{1,3}(-[A-Z0-9]{1,3})?$/.test(t) ? t : t.toLowerCase().replace(/(^|-)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }).join(' '); };
+  async function decodeVin(vin) {
+    try {
+      var r = await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/' + encodeURIComponent(vin) + '?format=json');
+      var j = await r.json(), x = j && j.Results && j.Results[0];
+      if (!x || !x.ModelYear || !x.Make) return null;
+      return { year: Number(x.ModelYear), make: niceWord(x.Make), model: niceWord(x.Model), trim: x.Trim ? niceWord(x.Trim).slice(0, 40) : null, body: x.BodyClass ? String(x.BodyClass).slice(0, 30) : null };
+    } catch (e) { return null; }
+  }
   var initials = function (n) { return (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); };
   var hex = function (c, d) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : d; };
   var q = new URLSearchParams(location.search);
@@ -101,7 +129,7 @@
 
   // ---------- Line icons (picture 283; no emoji) ----------
   var ICONS = {
-    home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', msg: '<path d="M4 5h16v11H8l-4 4z"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', car: '<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="13" width="18" height="5" rx="2"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', msg: '<path d="M4 5h16v11H8l-4 4z"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     wrench: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 1-2-2z"/>', post: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     phone: '<path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>', pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -239,12 +267,23 @@
     var x = xOf(b), k = b.kind, main = '', end = '', side = '', tabs = [], chips = [];
     arr(x.certs).slice(0, 2).forEach(function (c) { if (c && c.t) chips.push(c.t); });
     if (x.warranty) chips.push(x.warranty);
-    if (k === 'dealer' && arr(x.cars).length) {
+    if (k === 'dealer' && arr(b._cars).length) {
+      var ga2 = /\bGA\b|georgia/i.test([b.state, b.city].join(' '));
+      tabs.push(['cars', 'Cars · ' + b._cars.length]);
+      main += '<section id="cars" class="s2-o2"><div class="shop-card"><h2>Cars for sale <span class="rv-sum">' + b._cars.length + '</span></h2><p class="shop-note" style="margin-top:0">Every price checked by Carvessa: Looks fair, low or high. Our tag never changes because a dealer is a partner.</p><div class="mx-cars">' + b._cars.map(function (c) {
+        var name = carName(c), t = fairOf(b._fair, c);
+        return '<div class="mx-car" id="car-' + c.id + '">' + ((c.photos || [])[0] ? '<img src="' + photoUrl(c.photos[0]) + '" alt="' + esc(name) + '" loading="lazy">' : t && t.id ? '<img class="mx-cut" src="/assets/cutouts/' + t.id + '.webp" alt="' + esc(name) + ' (similar car)" loading="lazy">' : '<div class="mx-noph">' + icon('car', 28) + '</div>') + '<div class="mx-ct"><b>' + esc(name) + '</b>' + (c.miles != null ? '<small>' + Number(c.miles).toLocaleString('en-US') + ' mi' + (c.color ? ' · ' + esc(c.color) : '') + '</small>' : '') +
+          '<div class="mx-pr">' + money(c.price) + ' ' + tagHtml(t) + '</div>' + (t ? '<small>Fair ' + money(t.lo) + '–' + money(t.hi) + ' (Carvessa estimate)</small>' : '') +
+          (ga2 ? '<small>Out the door ≈ ' + money(Math.round(c.price * 1.07 + 899)) + ' (estimate: 7% Georgia TAVT + about $899 fees)</small>' : '') + (c.note ? '<small>' + esc(c.note) + '</small>' : '') +
+          (talk ? '<button type="button" class="sp-btn soft mx-ask" data-chat-kind="buyer" data-car-id="' + c.id + '" data-car="' + esc(name) + '">Ask for the out-the-door price</button>' : '') +
+          '<a class="mx-insp" href="/ask/?kind=inspect&car=' + encodeURIComponent(String(name).slice(0, 80)) + (c.vin ? '&vin=' + encodeURIComponent(c.vin) : '') + (c.miles ? '&miles=' + c.miles : '') + '">Have a shop check it before you buy ›</a></div></div>';
+      }).join('') + '</div><p class="shop-note">Prices are set by the dealer; our tags and out-the-door totals are estimates, not offers. Ask for the out-the-door price in writing.</p></div></section>';
+    } else if (k === 'dealer' && arr(x.cars).length) {
       var ga = /\bGA\b|georgia/i.test([b.state, b.city].join(' '));
       tabs.push(['cars', 'Cars · ' + x.cars.length]);
       main += '<section id="cars" class="s2-o2"><div class="shop-card"><h2>Cars on our lot <span class="rv-sum">' + x.cars.length + '</span></h2><div class="mx-cars">' + x.cars.slice(0, 40).map(function (c) {
         var name = [c.y, c.mk, c.md, c.trim].filter(Boolean).join(' ');
-        return '<div class="mx-car">' + (c.ph ? '<img src="' + photoUrl(c.ph) + '" alt="' + esc(name) + '" loading="lazy">' : '<div class="mx-noph">' + icon('dealer', 28) + '</div>') + '<div class="mx-ct"><b>' + esc(name) + '</b>' + (c.mi ? '<small>' + Number(c.mi).toLocaleString('en-US') + ' mi</small>' : '') +
+        return '<div class="mx-car">' + (c.ph ? '<img src="' + photoUrl(c.ph) + '" alt="' + esc(name) + '" loading="lazy">' : '<div class="mx-noph">' + icon('car', 28) + '</div>') + '<div class="mx-ct"><b>' + esc(name) + '</b>' + (c.mi ? '<small>' + Number(c.mi).toLocaleString('en-US') + ' mi</small>' : '') +
           (c.pr ? '<div class="mx-pr">' + money(c.pr) + '</div>' + (ga ? '<small>Out the door ≈ ' + money(Math.round(c.pr * 1.07 + 899)) + ' (estimate: 7% Georgia TAVT + about $899 fees)</small>' : '') : '') +
           (talk ? '<button type="button" class="sp-btn soft mx-ask" data-chat-kind="message" data-pre="dealer" data-car="' + esc(name) + '">Ask about this car</button>' : '') + '</div></div>';
       }).join('') + '</div><p class="shop-note">Cars and prices are set by the dealer. Ask for the out-the-door price in writing.</p></div></section>';
@@ -1154,6 +1193,8 @@
       '<p class="rv-fine">Real prices only. The driver can accept, ask or say no thanks. They pay at your shop.</p>' +
       '<div class="bz-row"><button type="button" class="bz-btn" id="ofGo">' + (opts.button || 'Send offer') + '</button>' + (opts.noCancel ? '' : '<button type="button" class="bz-btn soft" id="ofX">Cancel</button>') + '</div><div class="bz-msg" id="ofM" role="status"></div></div>';
     var $ = function (q) { return host.querySelector(q); };
+    if (opts.title) $('#ofT').value = opts.title;
+    if (opts.first) host.querySelector('.of-in-t').value = opts.first;
     var lines = function () { return [].map.call(host.querySelectorAll('.of-row'), function (r) { return { t: r.querySelector('.of-in-t').value.trim(), p: parseFloat((r.querySelector('.of-in-p input').value || '').replace(/[^\d.]/g, '')) }; }).filter(function (l) { return l.t && !isNaN(l.p); }); };
     var sum = function () { $('#ofSum').textContent = money(lines().reduce(function (a, l) { return a + l.p; }, 0)); };
     host.addEventListener('input', sum);
@@ -1259,6 +1300,7 @@
   }
   // A driver starts a chat or a quote request with one business.
   function startChat(host, b, kind, onOpen, pre) {
+    if (kind === 'buyer' && pre && pre.carId) return startBuyer(host, b, onOpen, pre);
     var st = { photos: [] }, q = kind === 'quote';
     host.innerHTML = '<div class="rv-form"><h3>' + (q ? 'Get a quote from ' : 'Message ') + esc(b.name) + '</h3><p class="rv-fine">' + (q ? 'Tell them about your car and the problem. They answer with a price here.' : 'They answer right here. Only your first name shows.') + '</p>' +
       (q ? '<div class="bz-two"><label class="bz-f"><span>Your car</span><input id="sCar" maxlength="80" placeholder="2016 Toyota Corolla"></label><label class="bz-f"><span>Miles (optional)</span><input id="sMi" inputmode="numeric" placeholder="84,000"></label></div>' : '') +
@@ -1284,6 +1326,31 @@
       var c = await sb.from('biz_chats').insert({ business_id: b.id, kind: kind, car: q ? $('#sCar').value.trim() : null, miles: q && $('#sMi').value ? parseInt($('#sMi').value.replace(/\D/g, ''), 10) || null : null, topic: q ? body.slice(0, 120) : null }).select('*').single();
       if (c.error) { $('#sGo').disabled = false; m.className = 'bz-msg bad'; m.textContent = /own business/.test(c.error.message) ? 'You can’t message your own business.' : /Too many/.test(c.error.message) ? 'Too many new chats today. Please try again tomorrow.' : /isn.t taking/.test(c.error.message) ? 'This business isn’t taking messages yet.' : 'That didn’t send. Please try again.'; return; }
       var x = await sb.from('biz_messages').insert({ chat_id: c.data.id, body: body, photos: st.photos });
+      if (x.error) { $('#sGo').disabled = false; m.className = 'bz-msg bad'; m.textContent = 'That didn’t send. Please try again.'; return; }
+      onOpen(c.data); host.dispatchEvent(new CustomEvent('ch:sent', { bubbles: true }));
+    };
+  }
+
+  // Picture 411 (3): ask a partner dealer about one car. A 'buyer' chat; the dealer is told right away (biz-notify).
+  function startBuyer(host, b, onOpen, pre) {
+    var WANTS = ['Out-the-door price in writing', 'Is it still there?', 'Test drive', 'I have a trade-in'], picked = ['Out-the-door price in writing'];
+    host.innerHTML = '<div class="rv-form"><h3>Ask ' + esc(b.name) + '</h3><p class="rv-fine">About the ' + esc(pre.car || 'car') + '. They answer right here, and only see your first name until you share more.</p>' +
+      '<div class="bz-f"><span>What do you want? (pick any)</span><div class="bz-chips" id="sW">' + WANTS.map(function (w) { return '<button type="button" data-w="' + esc(w) + '" class="' + (picked.indexOf(w) >= 0 ? 'on' : '') + '">' + esc(w) + '</button>'; }).join('') + '</div></div>' +
+      '<label class="bz-f"><span>Your message</span><textarea id="sB" maxlength="1000"></textarea></label>' +
+      '<div class="bz-row"><button type="button" class="bz-btn" id="sGo">Send to ' + esc(b.name) + '</button><button type="button" class="bz-btn soft" id="sX">Cancel</button></div><div class="bz-msg" id="sM" role="status"></div>' +
+      '<p class="rv-fine">We send your message and this car to this dealer only. Never sold.</p></div>';
+    var $ = function (s2) { return host.querySelector(s2); };
+    $('#sB').value = pre.body || '';
+    $('#sW').onclick = function (e) { var w = e.target.closest('[data-w]'); if (!w) return; var v = w.getAttribute('data-w'), i = picked.indexOf(v); if (i >= 0) picked.splice(i, 1); else picked.push(v); w.classList.toggle('on', i < 0); };
+    $('#sX').onclick = function () { host.innerHTML = ''; };
+    $('#sGo').onclick = async function () {
+      var body = $('#sB').value.trim(), m = $('#sM'); m.className = 'bz-msg bad';
+      if (body.length < 2) { m.textContent = 'Please type your message.'; return; }
+      $('#sGo').disabled = true; m.className = 'bz-msg'; m.textContent = 'Sending…';
+      var c = await sb.from('biz_chats').insert({ business_id: b.id, kind: 'buyer', car_id: pre.carId, wants: picked.slice(0, 6), topic: picked.length ? picked.join(', ').slice(0, 120) : null }).select().single();
+      if (c.error) { $('#sGo').disabled = false; m.className = 'bz-msg bad'; m.textContent = /own business/.test(c.error.message) ? 'You can’t message your own business.' : /Too many/.test(c.error.message) ? 'Too many new chats today. Please try again tomorrow.' : /isn.t for sale/.test(c.error.message) ? 'This car isn’t for sale any more.' : 'That didn’t send. Please try again.'; return; }
+      var full = (picked.length ? 'I’d like: ' + picked.join(', ') + '.\n' : '') + body;
+      var x = await sb.from('biz_messages').insert({ chat_id: c.data.id, body: full.slice(0, 1000), photos: [] });
       if (x.error) { $('#sGo').disabled = false; m.className = 'bz-msg bad'; m.textContent = 'That didn’t send. Please try again.'; return; }
       onOpen(c.data); host.dispatchEvent(new CustomEvent('ch:sent', { bubbles: true }));
     };
@@ -1441,13 +1508,14 @@
   // ---------- Business HQ: the owner's private dashboard ----------
   if (mode === 'edit') {
     var STATUS = { pending: 'Waiting for our check', live: 'Live', hidden: 'Hidden', rejected: 'Not approved', blocked: 'Blocked' };
+    var navFor = function (b) { if (!b || b.kind !== 'dealer') return NAV; var out = []; NAV.forEach(function (n) { out.push(n); if (n[0] === 'page') out.push(['cars', 'Your cars', 'car']); }); return out; };
     var NAV = [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['appointments', 'Appointments', 'cal'], ['page', 'My page', 'wrench'], ['posts', 'Deals and posts', 'tag'], ['sales', 'Sales', 'cash'], ['account', 'Settings', 'gear']];
     account(async function (u) {
       root.querySelector('#bzAcct').hidden = true;
       var r = await sb.from('businesses').select(MINE).eq('owner', u.id).order('created_at');
       var pages = r.data || [];
       if (!pages.length) { root.querySelector('#bzAcct').hidden = false; root.querySelector('#bzAcct').innerHTML = '<div class="bz-sec">Signed in as <b>' + esc(u.email) + '</b>. You don’t have a business page yet. <a href="/business/join/">Create your free page</a></div>'; return; }
-      var cur = pages[0], tab = NAV.some(function (n) { return n[0] === q.get('tab'); }) ? q.get('tab') : 'overview';
+      var cur = pages[0], tab = navFor(cur).some(function (n) { return n[0] === q.get('tab'); }) ? q.get('tab') : 'overview';
       var shell = document.createElement('div'); shell.className = 'hq'; root.innerHTML = ''; root.appendChild(shell); root.classList.add('hq-wrap');
       function look() {
         shell.setAttribute('data-look', cur.hq_dark ? 'dark' : 'racing');
@@ -1495,12 +1563,12 @@
           '<div class="hq-tr"><button type="button" class="hq-bell" id="hqBell" aria-label="What needs you">' + icon('bell') + '<em id="hqBellN" hidden></em></button>' +
           '<button type="button" class="hq-me" id="hqMe" aria-label="Account menu" aria-expanded="false">' + esc(initials(cur.name).slice(0, 1)) + '</button>' +
           '<div class="hq-menu" id="hqMenu" hidden><a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a><button type="button" data-go="account">' + icon('gear', 18) + 'Settings</button><button type="button" data-go="account:hqIdea">' + icon('msg', 18) + 'Send us an idea</button><button type="button" id="hqOut">' + icon('out', 18) + 'Log out</button></div></div></header>' +
-          '<div class="hq-body"><aside class="hq-side"><nav class="hq-nav" aria-label="Business HQ">' + NAV.map(function (n) { return '<button type="button" data-tab="' + n[0] + '" class="' + (tab === n[0] ? 'on' : '') + '"' + (tab === n[0] ? ' aria-current="page"' : '') + '>' + icon(n[2], 18) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
+          '<div class="hq-body"><aside class="hq-side"><nav class="hq-nav" aria-label="Business HQ">' + navFor(cur).map(function (n) { return '<button type="button" data-tab="' + n[0] + '" class="' + (tab === n[0] ? 'on' : '') + '"' + (tab === n[0] ? ' aria-current="page"' : '') + '>' + icon(n[2], 18) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
           '<div class="hq-status"><span class="hq-st ' + esc(cur.status) + '">' + (STATUS[cur.status] || cur.status) + '</span><small>' + esc(kindName(cur.kind)) + '</small></div>' +
           '<div class="hq-pro"><b>Pro coming later</b><small>Business network and deeper reports. Your page stays free.</small></div></aside>' +
           '<main class="hq-main" id="hqBody"></main></div>' +
-          '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['page', 'sales', 'account', 'reviews', 'customers', 'appointments'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
-          '<div class="hq-more" id="hqMore" hidden>' + [['appointments', 'Appointments', 'cal'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['page', 'My page', 'wrench'], ['sales', 'Sales', 'cash'], ['account', 'Settings', 'gear'], ['account:hqIdea', 'Send us an idea', 'msg']].map(function (n) { return '<button type="button" data-tab="' + n[0] + '">' + icon(n[2], 18) + n[1] + '</button>'; }).join('') + '<a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a></div>';
+          '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['cars', 'page', 'sales', 'account', 'reviews', 'customers', 'appointments'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
+          '<div class="hq-more" id="hqMore" hidden>' + (cur.kind === 'dealer' ? [['cars', 'Your cars', 'car']] : []).concat([['appointments', 'Appointments', 'cal'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['page', 'My page', 'wrench'], ['sales', 'Sales', 'cash'], ['account', 'Settings', 'gear'], ['account:hqIdea', 'Send us an idea', 'msg']]).map(function (n) { return '<button type="button" data-tab="' + n[0] + '">' + icon(n[2], 18) + n[1] + '</button>'; }).join('') + '<a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a></div>';
         var navClick = function (e) {
           var b = e.target.closest('[data-tab],[data-go]'); if (!b) return;
           var t = b.getAttribute('data-tab') || b.getAttribute('data-go');
@@ -1516,7 +1584,7 @@
         refreshCounts();
 
         var body = shell.querySelector('#hqBody');
-        if (tab === 'messages') messages(body, extra); else ({ overview: overview, page: myPage, posts: posts, sales: sales, reviews: reviews, account: settings, requests: requests, customers: customers, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra);
+        if (tab === 'messages') messages(body, extra); else ({ overview: overview, page: myPage, cars: hqCars, posts: posts, sales: sales, reviews: reviews, account: settings, requests: requests, customers: customers, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra);
         var y = shell.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
       }
       function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h2 class="hq-h">' + title + (badge ? ' <em>' + badge + '</em>' : '') + '</h2>'; }
@@ -1654,7 +1722,7 @@
       // Drivers ask, shops answer (Nov 20, 2026): open price requests near this page.
       async function requests(el) {
         el.innerHTML = '<div class="hq-load">Loading…</div>';
-        var KW = { repair: 'repair', tires: 'tire', body: 'body shop', detail: 'detailing', tow: 'towing', insurance: 'insurance', dealer: 'car' };
+        var KW = { repair: 'repair or pre-purchase inspection', tires: 'tire', body: 'body shop', detail: 'detailing', tow: 'towing', insurance: 'insurance', dealer: 'car', credit_union: 'car loan' };
         if (cur.status !== 'live') { el.innerHTML = head('PRICE REQUESTS', 'Drivers asking for a price') + '<div class="hq-note">Requests show here once your page is live.</div>'; return; }
         if (cur.lat == null) { el.innerHTML = head('PRICE REQUESTS', 'Drivers asking for a price') + '<div class="hq-note">Add your street address in My page so we can show you requests near you.</div>'; return; }
         var r = await sb.rpc('biz_requests_near', { b: cur.id }), list = r.data || [];
@@ -1664,6 +1732,7 @@
             var hi = 'Hi ' + (x.driver_name === 'Carvessa member' ? 'there' : esc(x.driver_name.split(' ')[0])) + '! ';
             return '<div class="hq-card rq" data-r="' + x.id + '"><div class="hq-ch"><b>' + esc(x.car || 'Car not given') + '</b><small class="hq-fine" style="margin:0">' + esc(x.place || '') + ' · ' + (x.dist < 1 ? 'under 1' : Math.round(x.dist)) + ' mi · ' + when(x.created_at) + '</small></div>' +
               '<div class="rq-tags">' + (x.miles ? '<span>' + Number(x.miles).toLocaleString('en-US') + ' mi</span>' : '') + (x.vin ? '<span>VIN ' + esc(x.vin) + '</span>' : '') + (x.own_parts ? '<span class="own">May bring their own parts</span>' : '') + '</div>' +
+              (x.kind === 'inspect' ? '<span class="bz-pill live" style="margin-top:6px;display:inline-block">Check before buying' + (x.vin ? ' · VIN ' + esc(x.vin) : '') + '</span>' : x.kind === 'loan' ? '<span class="bz-pill live" style="margin-top:6px;display:inline-block">Car loan question</span>' : '') +
               '<p style="margin:4px 0 6px">' + esc(x.need) + '</p>' + mediaHtml(x) + '<small class="hq-fine">' + esc(x.driver_name) + (x.answers ? ' · ' + x.answers + ' shop' + (x.answers > 1 ? 's' : '') + ' answered' : ' · no answers yet') + ' · sent to the closest shops only</small>' +
               (x.chat_id ? '<div class="bz-row"><button type="button" class="bz-btn soft bz-small" data-chat="' + x.chat_id + '">' + icon('check', 16) + 'You answered · open the chat</button></div>' :
                 '<div class="rq-f"><label class="bz-f"><span>Message</span><textarea class="rqB" maxlength="1000">' + hi + 'We can help with this. </textarea></label>' +
@@ -1677,7 +1746,7 @@
             var x = await sb.rpc('biz_request_answer', { r: rid, b: cur.id, body: card.querySelector('.rqB').value, price: null, note: null, offer: offer });
             if (x.error) return fail(x);
             go('messages', x.data);
-          }, { button: 'Send my estimate', noCancel: true });
+          }, { button: 'Send my estimate', noCancel: true, title: it && it.kind === 'inspect' ? 'Pre-purchase inspection' : '', first: it && it.kind === 'inspect' ? 'Inspection: test drive, lift check, code scan, photos' : '' });
         });
         el.onclick = async function (e) {
           var c = e.target.closest('[data-chat]'); if (c) { go('messages', c.getAttribute('data-chat')); return; }
@@ -1706,6 +1775,185 @@
         }, el.querySelector('#hqForm'));
         moreEditor(el.querySelector('#hqMoreBox'), cur);
         if (focus) setTimeout(function () { var fh = el.querySelector('#hqForm'), f = (focus !== 'hqXtra' && fh && fh._go ? fh._go(focus === 'fHours' ? 'fWeek' : focus) : null) || el.querySelector('#' + focus); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (f.focus && /INPUT|TEXTAREA/.test(f.tagName)) f.focus(); } }, 200);
+      }
+      // ---------- Your cars (dealers only, picture 412 A + B) ----------
+      async function hqCars(el, extra) {
+        var since = new Date(Date.now() - 7 * 864e5).toISOString();
+        var got = await Promise.all([
+          sb.from('dealer_cars').select('*').eq('business_id', cur.id).order('live', { ascending: false }).order('updated_at', { ascending: false }),
+          sb.from('biz_chats').select('id', { count: 'exact', head: true }).eq('business_id', cur.id).eq('kind', 'buyer').gte('created_at', since),
+          loadFair()
+        ]);
+        var list = got[0].data || [], buyers = got[1].count || 0, f = got[2];
+        var live = list.filter(function (c) { return c.live; }).length;
+        var row = function (c) {
+          var t = fairOf(f, c), n = (c.photos || []).length;
+          return '<div class="dc-row' + (c.live ? '' : ' off') + '" data-id="' + c.id + '" data-q="' + esc((carName(c) + ' ' + (c.vin || '') + ' ' + (c.color || '')).toLowerCase()) + '">' + (n ? '<img src="' + photoUrl(c.photos[0]) + '" alt="" loading="lazy">' : t && t.id ? '<img class="dc-cut" src="/assets/cutouts/' + t.id + '.webp" alt="" loading="lazy" title="Our picture of this model. Add your own photos.">' : '<div class="dc-noph">' + icon('car', 24) + '</div>') +
+            '<div class="dc-n"><b>' + esc(carName(c)) + '</b><small>' + (c.miles != null ? Number(c.miles).toLocaleString('en-US') + ' mi · ' : '') + n + ' photo' + (n === 1 ? '' : 's') + (!c.live && c.sold_at ? ' · off since ' + shortDay(c.sold_at.slice(0, 10)) : '') + '</small></div>' +
+            '<div class="dc-p">' + money(c.price) + '</div>' + tagHtml(t) +
+            '<label class="dc-sw" title="Show this car to shoppers"><input type="checkbox" data-live="' + c.id + '"' + (c.live ? ' checked' : '') + ' aria-label="Live: ' + esc(carName(c)) + '"><i></i></label>' +
+            '<button type="button" class="bz-btn soft bz-small" data-edit="' + c.id + '">Edit</button></div>';
+        };
+        el.innerHTML = head('PARTNER', 'Your cars', cur.status === 'live' ? '' : 'Not public yet') +
+          '<p class="hq-fine">Add the cars on your lot. Shoppers near you see them in the Carvessa app and on carvessa.app with our fair-price check, and can ask you for the out-the-door price. Free during the pilot.' + (cur.status !== 'live' ? ' Shoppers see your cars once your page is live.' : '') + '</p>' +
+          '<div class="dc-stats"><div><small>Live in Carvessa</small><b>' + live + '</b></div><div><small>Ready buyers this week</small><b>' + buyers + '</b></div><div><small>Off or sold</small><b>' + (list.length - live) + '</b></div></div>' +
+          '<div class="dc-adds"><button type="button" class="dc-add" data-dc="vin"><b>+ Add by VIN</b><span>Type the VIN. We fill in year, make and model.</span></button>' +
+          '<button type="button" class="dc-add" data-dc="import"><b>⇪ Import a list</b><span>Paste rows from a Google Sheet or a CSV file.</span></button>' +
+          '<button type="button" class="dc-add" data-dc="feed"><b>⟲ Connect your website</b><span>Ask your website company to send your cars to Carvessa.</span></button></div>' +
+          '<div id="dcForm"></div>' +
+          '<h3 class="hq-sec">Your cars · ' + list.length + '</h3>' + (list.length > 3 ? '<div class="dc-tools"><input id="dcQ" type="search" placeholder="Search year, make, model or VIN" aria-label="Search your cars"><div class="bz-chips" id="dcF"><button type="button" data-f="all" class="on">All ' + list.length + '</button><button type="button" data-f="live">Live ' + live + '</button><button type="button" data-f="off">Off or sold ' + (list.length - live) + '</button></div></div>' : '') + '<div id="dcList">' + (list.length ? list.map(row).join('') : '<p class="hq-fine">No cars yet. Your first one takes about a minute.</p>') + '</div>' +
+          '<p class="hq-fine">Our tag comes from Carvessa’s own price estimate. You can’t edit it; a lower price can change it. Turn a car off when it sells.</p>';
+        var $ = function (id) { return el.querySelector('#' + id); };
+        var reload = function () { hqCars(el); };
+        // Search and Live / Off filter (only shown with 4+ cars).
+        var dcF = 'all', dcFilter = function () {
+          var qv = ($('dcQ') ? $('dcQ').value : '').trim().toLowerCase(), shown = 0;
+          [].forEach.call(el.querySelectorAll('#dcList .dc-row'), function (r) {
+            var ok = (!qv || r.getAttribute('data-q').indexOf(qv) >= 0) && (dcF === 'all' || (dcF === 'live') === !r.classList.contains('off'));
+            r.hidden = !ok; if (ok) shown++;
+          });
+          var none = el.querySelector('#dcNone'); if (none) none.hidden = shown > 0;
+        };
+        if ($('dcQ')) {
+          $('dcList').insertAdjacentHTML('beforeend', '<p class="hq-fine" id="dcNone" hidden>No cars match. Try another word or tap All.</p>');
+          $('dcQ').oninput = dcFilter;
+          $('dcF').onclick = function (e) { var b2 = e.target.closest('[data-f]'); if (!b2) return; dcF = b2.getAttribute('data-f'); [].forEach.call(this.children, function (z) { z.className = z === b2 ? 'on' : ''; }); dcFilter(); };
+        }
+
+        function carForm(c) {
+          c = c || { photos: [] }; var photos = (c.photos || []).slice();
+          $('dcForm').innerHTML = '<div class="hq-card dc-form"><h3 class="hq-sec" style="margin-top:0">' + (c.id ? 'Edit car' : 'Add a car') + '</h3>' +
+            '<div class="dc-vin"><label class="bz-f"><span>VIN (17 letters and numbers)</span><input id="dVin" maxlength="17" autocomplete="off" value="' + esc(c.vin || '') + '" style="text-transform:uppercase"></label><button type="button" class="bz-btn soft" id="dLook">Look it up</button></div><div class="bz-msg" id="dVm" role="status"></div>' +
+            '<div class="bz-two"><label class="bz-f"><span>Year</span><input id="dY" inputmode="numeric" maxlength="4" value="' + esc(c.year || '') + '"></label><label class="bz-f"><span>Make</span><input id="dMk" maxlength="30" value="' + esc(c.make || '') + '"></label></div>' +
+            '<div class="bz-two"><label class="bz-f"><span>Model</span><input id="dMd" maxlength="40" value="' + esc(c.model || '') + '"></label><label class="bz-f"><span>Version (optional)</span><input id="dT" maxlength="40" placeholder="EX, XLE, LT…" value="' + esc(c.trim || '') + '"></label></div>' +
+            '<div class="bz-two"><label class="bz-f"><span>Miles</span><input id="dMi" inputmode="numeric" value="' + (c.miles != null ? Number(c.miles).toLocaleString('en-US') : '') + '"></label><label class="bz-f"><span>Your price</span><input id="dP" inputmode="numeric" placeholder="$23,900" value="' + (c.price ? Number(c.price).toLocaleString('en-US') : '') + '"></label></div>' +
+            '<div class="bz-two"><label class="bz-f"><span>Color (optional)</span><input id="dC" maxlength="30" value="' + esc(c.color || '') + '"></label><label class="bz-f"><span>Note (optional)</span><input id="dN" maxlength="300" placeholder="1 owner, new tires" value="' + esc(c.note || '') + '"></label></div>' +
+            '<div class="bz-f"><span>Photos (up to 10)</span><div class="dc-phs" id="dPh"></div><input type="file" id="dFile" accept="image/*" multiple hidden></div>' +
+            '<div class="dc-prev" id="dPrev"></div>' +
+            '<div class="bz-row"><button type="button" class="bz-btn" id="dSave">' + (c.id ? 'Save' : 'Put it live') + '</button><button type="button" class="bz-btn soft" id="dCancel">Cancel</button>' + (c.id && c.live ? '<button type="button" class="bz-btn soft" id="dSold">Mark as sold</button>' : '') + (c.id ? '<button type="button" class="bz-btn red bz-small" id="dDel">Delete</button>' : '') + '</div><div class="bz-msg" id="dM" role="status"></div></div>';
+          var drawPh = function () { $('dPh').innerHTML = photos.map(function (ph, i) { return '<div class="dc-ph"><img src="' + photoUrl(ph) + '" alt=""><button type="button" data-rm="' + i + '" aria-label="Remove photo">✕</button></div>'; }).join('') + (photos.length < 10 ? '<button type="button" class="dc-ph add" id="dAdd">+</button>' : ''); };
+          var num = function (id) { var v = $(id).value.replace(/[^\d]/g, ''); return v ? Number(v) : null; };
+          var read = function () { return { year: num('dY'), make: $('dMk').value.trim(), model: $('dMd').value.trim(), trim: $('dT').value.trim() || null, miles: num('dMi'), price: num('dP'), color: $('dC').value.trim() || null, note: $('dN').value.trim() || null, vin: $('dVin').value.trim().toUpperCase() || null, photos: photos }; };
+          var prev = function () { var x = read(), t = fairOf(f, x); $('dPrev').innerHTML = x.price && x.year && x.make ? '<small class="hq-k">HOW SHOPPERS SEE IT</small><div class="dc-pv"><b>' + money(x.price) + '</b>' + tagHtml(t) + '</div>' + (t ? '<small>Fair $' + t.lo.toLocaleString('en-US') + '–$' + t.hi.toLocaleString('en-US') + ' (Carvessa estimate for this year and miles)</small>' : '<small>We don’t have an estimate for this car yet. It still shows, without a tag.</small>') : ''; };
+          drawPh(); prev();
+          $('dcForm').oninput = prev;
+          $('dcForm').onclick = async function (e) {
+            var rm = e.target.closest('[data-rm]'); if (rm) { photos.splice(+rm.getAttribute('data-rm'), 1); drawPh(); return; }
+            if (e.target.closest('#dAdd')) { $('dFile').click(); return; }
+            if (e.target.closest('#dCancel')) { $('dcForm').innerHTML = ''; return; }
+            if (e.target.closest('#dLook')) {
+              var vin = $('dVin').value.trim().toUpperCase(), m = $('dVm');
+              if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { m.className = 'bz-msg bad'; m.textContent = 'A VIN has 17 letters and numbers (no I, O or Q).'; return; }
+              m.className = 'bz-msg'; m.textContent = 'Looking it up…';
+              var d = await decodeVin(vin);
+              if (!d) { m.className = 'bz-msg bad'; m.textContent = 'We couldn’t find this VIN. Check it, or type the car below.'; return; }
+              $('dY').value = d.year; $('dMk').value = d.make; $('dMd').value = d.model; if (d.trim && !$('dT').value) $('dT').value = d.trim;
+              m.className = 'bz-msg good'; m.textContent = '✓ Found: ' + [d.year, d.make, d.model, d.trim].filter(Boolean).join(' ') + ' (NHTSA)'; prev(); return;
+            }
+            if (e.target.closest('#dSold')) {
+              // Sold: off for shoppers, kept in the list (the database stamps the day it went off).
+              var rs = await sb.from('dealer_cars').update({ live: false }).eq('id', c.id); if (rs.error) { $('dM').className = 'bz-msg bad'; $('dM').textContent = 'That didn’t save. Please try again.'; return; }
+              reload(); return;
+            }
+            if (e.target.closest('#dDel')) {
+              if (!confirm('Delete this car from Carvessa?')) return;
+              var rd = await sb.from('dealer_cars').delete().eq('id', c.id); if (rd.error) { $('dM').className = 'bz-msg bad'; $('dM').textContent = 'That didn’t delete. Please try again.'; return; }
+              reload(); return;
+            }
+            if (e.target.closest('#dSave')) {
+              var x = read(), msg = $('dM');
+              if (!x.year || x.year < 1990 || x.year > 2030 || x.make.length < 2 || !x.model) { msg.className = 'bz-msg bad'; msg.textContent = 'Please fill in the year, make and model.'; return; }
+              if (!x.price || x.price < 500) { msg.className = 'bz-msg bad'; msg.textContent = 'Please type your price.'; return; }
+              if (x.vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(x.vin)) { msg.className = 'bz-msg bad'; msg.textContent = 'Please check the VIN, or leave it empty.'; return; }
+              msg.className = 'bz-msg'; msg.textContent = 'Saving…';
+              var res = c.id ? await sb.from('dealer_cars').update(x).eq('id', c.id) : await sb.from('dealer_cars').insert(Object.assign({ business_id: cur.id, live: true }, x));
+              if (res.error) { msg.className = 'bz-msg bad'; msg.textContent = /duplicate|unique/.test(res.error.message) ? 'This VIN is already in your cars.' : /300/.test(res.error.message) ? res.error.message : 'That didn’t save. Please try again.'; return; }
+              reload(); return;
+            }
+          };
+          $('dFile').onchange = async function () {
+            var files = [].slice.call($('dFile').files || [], 0, 10 - photos.length), msg = $('dM'), uid = ((await sb.auth.getUser()).data.user || {}).id;
+            for (var i = 0; i < files.length; i++) { msg.className = 'bz-msg'; msg.textContent = 'Adding photo ' + (i + 1) + ' of ' + files.length + '…'; try { photos.push(await upload(uid, files[i], 1400)); } catch (err) { msg.className = 'bz-msg bad'; msg.textContent = 'A photo didn’t upload. Please try again.'; } }
+            msg.textContent = ''; $('dFile').value = ''; drawPh();
+          };
+          $('dcForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function importForm() {
+          $('dcForm').innerHTML = '<div class="hq-card dc-form"><h3 class="hq-sec" style="margin-top:0">Import a list</h3>' +
+            '<p class="hq-fine">Copy the rows from your Google Sheet or CSV and paste them here, with the first row as titles. We read these columns: <b>VIN, Year, Make, Model, Version (or Trim), Miles, Price, Color</b>. A row with only a VIN and a price works too: we look up the rest. Up to 100 rows at a time.</p>' +
+            '<label class="bz-f"><span>Paste your rows</span><textarea id="dImp" rows="8" placeholder="VIN	Year	Make	Model	Trim	Miles	Price\n5J6RW2H85ML0XXXXX	2021	Honda	CR-V	EX	48200	23900"></textarea></label>' +
+            '<div class="bz-row"><button type="button" class="bz-btn" id="dImpGo">Check my list</button><button type="button" class="bz-btn soft" id="dCancel">Cancel</button></div><div class="bz-msg" id="dM" role="status"></div><div id="dImpPrev"></div></div>';
+          var rows = [];
+          $('dcForm').onclick = async function (e) {
+            if (e.target.closest('#dCancel')) { $('dcForm').innerHTML = ''; return; }
+            var msg = $('dM');
+            if (e.target.closest('#dImpGo')) {
+              var lines = $('dImp').value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+              if (lines.length < 2) { msg.className = 'bz-msg bad'; msg.textContent = 'Paste the title row and at least one car.'; return; }
+              var sep = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
+              var split = function (l) { return l.split(sep).map(function (x) { return x.replace(/^"|"$/g, '').trim(); }); };
+              var hd = split(lines[0]).map(function (h) { return h.toLowerCase(); });
+              var col = function (names) { for (var i = 0; i < hd.length; i++) for (var j = 0; j < names.length; j++) if (hd[i].indexOf(names[j]) === 0) return i; return -1; };
+              var ix = { vin: col(['vin']), year: col(['year', 'yr']), make: col(['make']), model: col(['model']), trim: col(['version', 'trim', 'style']), miles: col(['miles', 'mileage', 'odometer']), price: col(['price', 'asking', 'internet price', 'sale']), color: col(['color', 'exterior']) };
+              if (ix.price < 0) { msg.className = 'bz-msg bad'; msg.textContent = 'We need a Price column. Check the title row.'; return; }
+              var nums = function (v) { v = String(v || '').replace(/[^\d]/g, ''); return v ? Number(v) : null; };
+              rows = lines.slice(1, 101).map(function (l) {
+                var c = split(l), g = function (k) { return ix[k] >= 0 ? c[ix[k]] : ''; };
+                return { vin: (g('vin') || '').toUpperCase() || null, year: nums(g('year')), make: g('make'), model: g('model'), trim: g('trim') || null, miles: nums(g('miles')), price: nums(g('price')), color: g('color') || null };
+              });
+              msg.className = 'bz-msg'; msg.textContent = 'Checking ' + rows.length + ' cars…';
+              for (var i = 0; i < rows.length; i++) {
+                var r0 = rows[i];
+                if (r0.vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(r0.vin)) r0.vin = null;
+                if (r0.vin && (!r0.year || !r0.make || !r0.model)) { var d = await decodeVin(r0.vin); if (d) { r0.year = r0.year || d.year; r0.make = r0.make || d.make; r0.model = r0.model || d.model; r0.trim = r0.trim || d.trim; } }
+                r0.ok = !!(r0.year && r0.year >= 1990 && r0.year <= 2030 && r0.make && r0.make.length >= 2 && r0.model && r0.price && r0.price >= 500);
+              }
+              var good = rows.filter(function (r) { return r.ok; });
+              $('dImpPrev').innerHTML = '<div class="dc-imp">' + rows.map(function (r) { return '<div class="' + (r.ok ? '' : 'bad') + '">' + (r.ok ? '✓ ' : '✕ ') + esc(carName(r) || r.vin || 'Row without a car') + (r.price ? ' · ' + money(r.price) : '') + (r.ok ? ' ' + tagHtml(fairOf(f, r)) : ' <small>missing year, make, model or price</small>') + '</div>'; }).join('') + '</div>' +
+                (good.length ? '<div class="bz-row"><button type="button" class="bz-btn" id="dImpAdd">Add ' + good.length + ' car' + (good.length === 1 ? '' : 's') + '</button></div>' : '');
+              msg.textContent = good.length + ' of ' + rows.length + ' ready.';
+              return;
+            }
+            if (e.target.closest('#dImpAdd')) {
+              var add = rows.filter(function (r) { return r.ok; }).map(function (r) { return { business_id: cur.id, live: true, source: 'import', vin: r.vin, year: r.year, make: r.make, model: r.model, trim: r.trim ? r.trim.slice(0, 40) : null, miles: r.miles, price: r.price, color: r.color ? r.color.slice(0, 30) : null }; });
+              msg.className = 'bz-msg'; msg.textContent = 'Adding…';
+              var withVin = add.filter(function (r) { return r.vin; }), noVin = add.filter(function (r) { return !r.vin; }), res = { error: null };
+              if (withVin.length) {
+                var have = await sb.from('dealer_cars').select('id, vin').eq('business_id', cur.id).in('vin', withVin.map(function (r) { return r.vin; }));
+                var byVin = {}; (have.data || []).forEach(function (h) { byVin[h.vin] = h.id; });
+                for (var wi = 0; wi < withVin.length && !res.error; wi++) { var w = withVin[wi]; res = byVin[w.vin] ? await sb.from('dealer_cars').update({ price: w.price, miles: w.miles, trim: w.trim, color: w.color, live: true }).eq('id', byVin[w.vin]) : await sb.from('dealer_cars').insert(w); }
+              }
+              if (!res.error && noVin.length) res = await sb.from('dealer_cars').insert(noVin);
+              if (res.error) { msg.className = 'bz-msg bad'; msg.textContent = /300/.test(res.error.message) ? res.error.message : 'Some cars didn’t save. Check the list and try again.'; return; }
+              reload();
+            }
+          };
+        }
+
+        function feedForm() {
+          var note = 'Hi, this is ' + cur.name + '. Please send our used-car inventory feed (daily, with VIN, year, make, model, trim, miles, price and photo links) to our new listing partner Carvessa (carvessa.app). Their contact: hello@carvessa.app. Thank you!';
+          $('dcForm').innerHTML = '<div class="hq-card dc-form"><h3 class="hq-sec" style="margin-top:0">Connect your website</h3>' +
+            '<p class="hq-fine">Most dealer websites (for example Dealer.com, DealerOn, DealerCenter, Frazer and others) can send a free daily list of your cars to a new listing site. Send this note to your website company, and copy hello@carvessa.app. We connect it and your cars update every day.</p>' +
+            '<label class="bz-f"><span>Your note</span><textarea id="dFeed" rows="4">' + esc(note) + '</textarea></label>' +
+            '<div class="bz-row"><button type="button" class="bz-btn" id="dCopy">Copy the note</button><a class="bz-btn soft" href="mailto:?cc=hello@carvessa.app&subject=' + encodeURIComponent('Inventory feed for Carvessa') + '&body=' + encodeURIComponent(note) + '">Open in email</a><button type="button" class="bz-btn soft" id="dCancel">Close</button></div><div class="bz-msg" id="dM" role="status"></div></div>';
+          $('dcForm').onclick = function (e) {
+            if (e.target.closest('#dCancel')) { $('dcForm').innerHTML = ''; return; }
+            if (e.target.closest('#dCopy')) { try { navigator.clipboard.writeText($('dFeed').value); $('dM').className = 'bz-msg good'; $('dM').textContent = '✓ Copied.'; } catch (err) { $('dFeed').select(); } }
+          };
+        }
+
+        el.onclick = function (e) {
+          var a = e.target.closest('[data-dc]'); if (a) { var k = a.getAttribute('data-dc'); if (k === 'vin') carForm(); else if (k === 'import') importForm(); else feedForm(); return; }
+          var ed = e.target.closest('[data-edit]'); if (ed) { var c = list.filter(function (x) { return x.id === ed.getAttribute('data-edit'); })[0]; if (c) carForm(c); }
+        };
+        el.onchange = async function (e) {
+          var t = e.target.closest('[data-live]'); if (!t) return;
+          var res = await sb.from('dealer_cars').update({ live: t.checked }).eq('id', t.getAttribute('data-live'));
+          if (res.error) { t.checked = !t.checked; alert('That didn’t save. Please try again.'); return; }
+          var rw = t.closest('.dc-row'); if (rw) rw.classList.toggle('off', !t.checked);
+        };
+        if (extra === 'add') carForm();
       }
       async function posts(el, justPosted) {
         var [r, cd, fol] = await Promise.all([
@@ -1799,7 +2047,7 @@
         el.innerHTML = head('SALES FROM CARVESSA · ' + new Date().toLocaleString('en-US', { month: 'long' }).toUpperCase(), money(sum) || '$0', 'you reported') +
           '<div class="hq-laps"><div><small>CUSTOMERS FROM CARVESSA</small><b>' + mon.length + '</b></div><div><small>AVERAGE TICKET</small><b>' + (withAmt.length ? money(Math.round(sum / withAmt.length)) : '–') + '</b></div><div><small>WHAT CARVESSA COST YOU</small><b>$0</b></div></div>' +
           '<div class="hq-card"><h4>MARK A CUSTOMER WHO CAME FROM CARVESSA</h4><div class="bz-two"><label class="bz-f"><span>Amount (optional)</span><input id="sA" inputmode="decimal" placeholder="$140"></label><label class="bz-f"><span>What for (optional)</span><input id="sN" maxlength="120" placeholder="Brake pads"></label></div><div class="bz-row"><button type="button" class="bz-btn" id="sGo">✓ Became a customer</button></div><div class="bz-msg" id="sM" role="status"></div><p class="hq-fine">Only you see this. We never see your register. It’s how you know Carvessa is worth it.</p></div>' +
-          '<div id="sL">' + list.map(function (x) { return '<div class="hq-row"><span>' + esc(x.day) + '</span><span>' + esc(x.note || 'Customer') + '</span><b>' + (x.amount != null ? money(x.amount) : '–') + '</b><button type="button" class="bz-btn red bz-small" data-del="' + x.id + '" aria-label="Delete">✕</button></div>'; }).join('') + '</div>';
+          '<div id="sL">' + list.map(function (x) { return '<div class="hq-row"><span>' + esc(shortDay(x.day)) + '</span><span>' + esc(x.note || 'Customer') + '</span><b>' + (x.amount != null ? money(x.amount) : '–') + '</b><button type="button" class="bz-btn red bz-small" data-del="' + x.id + '" aria-label="Delete">✕</button></div>'; }).join('') + '</div>';
         el.querySelector('#sGo').onclick = async function () {
           var a = el.querySelector('#sA').value.replace(/[^\d.]/g, ''), m = el.querySelector('#sM');
           var x = await sb.from('business_sales').insert({ business_id: cur.id, amount: a ? Number(a) : null, note: el.querySelector('#sN').value.trim() || null });
@@ -2163,15 +2411,49 @@
   }
 
   // ---------- Drivers ask, shops answer (Nov 20, 2026): ask once, shops near you send a price ----------
-  var ASK_KINDS = [['tires', 'Tires'], ['repair', 'Repair'], ['body', 'Body work'], ['detail', 'Detailing'], ['tow', 'Towing'], ['insurance', 'Insurance'], ['dealer', 'Buying a car']];
-  var ASK_HINT = { tires: 'Price for 4 tires, size 225/65R17, installed.', repair: 'Brakes squeal when I stop. Front pads?', body: 'Dent on the back door, about the size of a fist.', detail: 'Full detail inside and out, dog hair.', tow: 'Car won’t start in my driveway, need a tow to a shop.', insurance: 'Quote for a 2019 RAV4, one driver, clean record.', dealer: 'Looking for a 2019–2021 RAV4 under $22,000 out the door.' };
+  var ASK_KINDS = [['tires', 'Tires'], ['repair', 'Repair'], ['inspect', 'Check a car before I buy'], ['body', 'Body work'], ['detail', 'Detailing'], ['tow', 'Towing'], ['insurance', 'Insurance'], ['loan', 'Car loan'], ['dealer', 'Buying a car']];
+  var ASK_HINT = { tires: 'Price for 4 tires, size 225/65R17, installed.', repair: 'Brakes squeal when I stop. Front pads?', body: 'Dent on the back door, about the size of a fist.', detail: 'Full detail inside and out, dog hair.', tow: 'Car won’t start in my driveway, need a tow to a shop.', insurance: 'Quote for a 2019 RAV4, one driver, clean record.', dealer: 'Looking for a 2019–2021 RAV4 under $22,000 out the door.', inspect: 'I’m about to buy this car. Can you check it before I pay? The seller is in Marietta.', loan: 'Car loan for a used car around $20,000, about $2,000 down. What rates do you offer?' };
+  // Every kind of help, grouped like the big repair chains' menus (Dec 16, 2026, Loudjier: 'list box instead with every
+  // type of help… check most of the top repairs what they offer'; from Firestone, Meineke, Pep Boys, Midas, Christian
+  // Brothers service menus). Each service goes to one kind of business (request kind → migration 052 routing).
+  var SERVICES = [
+    ['Buying a car', [['inspect', 'inspect', 'Check a car before I buy'], ['loan', 'loan', 'Car loan'], ['insure', 'insurance', 'Insurance quote'], ['dealer', 'dealer', 'Find a car at a dealer']]],
+    ['Maintenance', [['oil', 'repair', 'Oil change'], ['sched', 'repair', 'Scheduled maintenance (30k, 60k, 90k miles)'], ['fluids', 'repair', 'Fluid service (coolant, transmission, power steering)'], ['tuneup', 'repair', 'Tune-up and spark plugs'], ['filters', 'repair', 'Air and cabin filters'], ['wipers', 'repair', 'Wipers and light bulbs']]],
+    ['Tires and wheels', [['tires', 'tires', 'New tires'], ['flat', 'tires', 'Flat tire repair'], ['rotate', 'tires', 'Tire rotation and balance'], ['align', 'tires', 'Wheel alignment'], ['tpms', 'tires', 'Tire pressure light or sensor']]],
+    ['Brakes', [['brakes', 'repair', 'Brake pads and rotors'], ['brakenoise', 'repair', 'Brake noise or brake check'], ['brakefluid', 'repair', 'Brake fluid flush']]],
+    ['Engine and warning lights', [['cel', 'repair', 'Check engine light (diagnostic)'], ['engine', 'repair', 'Engine repair'], ['cooling', 'repair', 'Overheating, radiator or coolant leak'], ['oilleak', 'repair', 'Oil leak'], ['timing', 'repair', 'Timing belt or chain']]],
+    ['Battery and electrical', [['battery', 'repair', 'Battery test or new battery'], ['alt', 'repair', 'Alternator or starter'], ['elec', 'repair', 'Electrical problem or lights']]],
+    ['Steering and suspension', [['shocks', 'repair', 'Shocks and struts'], ['steer', 'repair', 'Steering or power steering'], ['axle', 'repair', 'CV axle or clunking noise']]],
+    ['Transmission', [['trans', 'repair', 'Transmission service or repair'], ['clutch', 'repair', 'Clutch']]],
+    ['Heating and A/C', [['ac', 'repair', 'A/C recharge or repair'], ['heat', 'repair', 'Heater not working']]],
+    ['Exhaust and emissions', [['exhaust', 'repair', 'Muffler or exhaust'], ['cat', 'repair', 'Catalytic converter'], ['emis', 'repair', 'Emissions test']]],
+    ['Hybrid and electric', [['ev', 'repair', 'Hybrid or electric car service']]],
+    ['Body and glass', [['dent', 'body', 'Dent, scratch or paint'], ['collision', 'body', 'Collision repair'], ['glass', 'body', 'Windshield or window glass']]],
+    ['Cleaning', [['detail', 'detail', 'Detailing inside and out']]],
+    ['Stuck right now', [['tow', 'tow', 'Tow'], ['jump', 'tow', 'Jump start, lockout or flat tire help']]],
+    ['Something else', [['other', 'repair', 'Something else (tell us below)']]]
+  ];
+  var SVC_HINT = { oil: 'Full synthetic, about 5,000 miles since the last one.', align: 'Car pulls to the right on the highway.', flat: 'Nail in the back tire, still holds air.', tpms: 'Tire light stays on even with good air.', cel: 'Light came on yesterday, car drives normal.', battery: 'Slow to start in the morning.', ac: 'Blows warm air.', brakenoise: 'Squeal when I stop, front side.', cooling: 'Temp gauge goes up in traffic.', dent: 'Dent on the back door, about the size of a fist.', glass: 'Crack in the windshield, about 6 inches.', jump: 'Car won’t start in a parking lot.', emis: 'Need a Georgia emissions test for my tag.' };
+  var hintFor = function (svc, kind) { return SVC_HINT[svc] || (kind === 'repair' ? 'What you hear, see or feel, and when it started.' : ASK_HINT[kind] || ''); };
+  var SVC = {}; SERVICES.forEach(function (g) { g[1].forEach(function (x) { SVC[x[0]] = { kind: x[1], label: x[2] }; }); });
+  // Old links (?kind=tires etc.) still work: pick the first service of that kind.
+  var svcForKind = function (k) { for (var id in SVC) if (SVC[id].kind === k || id === k) return id; return 'oil'; };
+  var svcSelect = function (cur) { return '<select id="akS" aria-label="What do you need?">' + SERVICES.map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[2]) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>'; };
+  // Who answers each request (inspect → repair shops, loan → credit unions and lenders; migration 052).
+  var ASK_WHO = function (k) {
+    if (k === 'inspect') return '<b>Goes to repair shops near you.</b> A pre-purchase check looks for problems before you pay: ask what it includes (test drive, lift, codes scan, photos). Bring the seller or ask if the shop can meet the car.';
+    if (k === 'loan') return '<b>Goes to credit unions and lenders near you.</b> They answer with rates and next steps in a private chat. Never type your Social Security number, bank details or passwords here: a real lender asks for those on its own secure site.';
+    if (k === 'insurance') return '<b>Goes to insurance agents near you.</b> They answer with a quote or the questions they need.';
+    return '';
+  };
   async function placeFor(zip) {
     try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(zip)); var j = await r.json(); var p = j.places && j.places[0]; if (!p) return null; return { lat: +p.latitude, lon: +p.longitude, place: p['place name'] + ', ' + p['state abbreviation'] }; } catch (e) { return null; }
   }
   if (mode === 'ask') {
     account(async function (u) {
       root.querySelector('#bzAcct').innerHTML = '<p class="rv-fine">Signed in as <b>' + esc(u.email) + '</b>.</p>';
-      var box = root.querySelector('#bzAsk'), st = { kind: ASK_KINDS.some(function (k) { return k[0] === q.get('kind'); }) ? q.get('kind') : 'repair', spot: null, photos: [], video: null, own: false };
+      var svc0 = SVC[q.get('svc')] ? q.get('svc') : q.get('kind') ? svcForKind(q.get('kind')) : 'oil';
+      var box = root.querySelector('#bzAsk'), st = { svc: svc0, kind: SVC[svc0].kind, spot: null, photos: [], video: null, own: false };
       var cars = (u.user_metadata && (u.user_metadata.my_cars || (u.user_metadata.my_car ? [u.user_metadata.my_car] : []))) || [];
       var KN = function (k) { return (ASK_KINDS.filter(function (z) { return z[0] === k; })[0] || [0, ''])[1]; };
       async function mine() {
@@ -2227,15 +2509,17 @@
       }
       function draw() {
         var c0 = cars[0] || {};
-        var carTxt = c0.year ? [c0.year, c0.make, c0.model, c0.trim].filter(Boolean).join(' ') : '';
-        box.innerHTML = '<div class="bz-f"><span>What do you need?</span><div class="bz-chips" id="akK">' + ASK_KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="' + (st.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
-          (cars.length ? '<div class="ask-fill"><small>✓ FROM YOUR CAR IN MY GARAGE</small>' + (cars.length > 1 ? '<select id="akPick" aria-label="Which car">' + cars.map(function (c, i) { return '<option value="' + i + '">' + esc(c.nick || [c.year, c.make, c.model].filter(Boolean).join(' ')) + '</option>'; }).join('') + '</select>' : '') + '<span>Edit below if anything changed.</span></div>' : '') +
+        var carTxt = q.get('car') ? q.get('car').slice(0, 80) : c0.year ? [c0.year, c0.make, c0.model, c0.trim].filter(Boolean).join(' ') : '';
+        if (q.get('car')) c0 = { miles: q.get('miles'), vin: q.get('vin') };
+        box.innerHTML = '<label class="bz-f ask-svc"><span>What do you need?</span>' + svcSelect(st.svc) + '<small class="rv-fine">Every kind of car help: maintenance, tires, brakes, warning lights, body work, towing, loans and more.</small></label>' +
+          (cars.length && !q.get('car') ? '<div class="ask-fill"><small>✓ FROM YOUR CAR IN MY GARAGE</small>' + (cars.length > 1 ? '<select id="akPick" aria-label="Which car">' + cars.map(function (c, i) { return '<option value="' + i + '">' + esc(c.nick || [c.year, c.make, c.model].filter(Boolean).join(' ')) + '</option>'; }).join('') + '</select>' : '') + '<span>Edit below if anything changed.</span></div>' : '') +
           '<label class="bz-f"><span>Your car</span><input id="akCar" maxlength="80" placeholder="2019 Toyota RAV4" value="' + esc(carTxt) + '"></label>' +
           '<div class="bz-two"><label class="bz-f"><span>Miles (optional)</span><input id="akMi" inputmode="numeric" maxlength="7" placeholder="61,400" value="' + (c0.miles ? esc(String(c0.miles)) : '') + '"></label><label class="bz-f"><span>VIN (optional, for the right parts)</span><input id="akVin" maxlength="17" autocapitalize="characters" spellcheck="false" placeholder="17 letters and numbers" value="' + esc(c0.vin || '') + '"></label></div>' +
-          '<label class="bz-f"><span>Tell shops what’s going on</span><textarea id="akNeed" maxlength="600" placeholder="' + esc(ASK_HINT[st.kind]) + '">' + esc((q.get('need') || '').slice(0, 600)) + '</textarea></label>' +
+          '<label class="bz-f"><span>Tell them more (optional)</span><textarea id="akNeed" maxlength="600" placeholder="' + esc(hintFor(st.svc, st.kind)) + '">' + esc((q.get('need') || '').slice(0, 600)) + '</textarea></label>' +
           '<div class="bz-f"><span>Photos or a short video (optional)</span><div class="bz-pics" id="akP"></div><small class="rv-fine">Up to 4 photos and 1 video (20 seconds, sound on helps for noises). Only when parked. No faces or license plates up close.</small></div>' +
           '<div class="bz-f"><span>Parts</span><div class="bz-chips" id="akParts"><button type="button" data-o="0" class="on">Shop’s parts</button><button type="button" data-o="1">I may bring my own</button></div></div>' +
           '<div class="bz-two"><label class="bz-f"><span>Your ZIP code</span><input id="akZip" inputmode="numeric" maxlength="5" placeholder="30030"></label><label class="bz-f"><span>How far</span><select id="akRad"><option value="5">5 miles</option><option value="10" selected>10 miles</option><option value="15">15 miles</option><option value="25">25 miles</option></select></label></div>' +
+          '<p class="rv-fine" id="akWho">' + ASK_WHO(st.kind) + '</p>' +
           '<button type="button" class="bz-link" id="akLoc">Use my location instead</button><div class="rv-fine" id="akSpot"></div>' +
           '<p class="rv-fine">It goes to the 10 closest shops of that kind. Each answer is a private chat. Shops see your first name, your car, what you wrote, your photos and your area (about 1 km). Never your phone, email or exact spot. Up to 3 requests a day; each stays open 3 days.</p>' +
           '<div class="bz-row"><button type="button" class="bz-btn" id="akGo">Send to shops near me</button></div><div class="bz-msg" id="akM" role="status"></div>';
@@ -2270,15 +2554,16 @@
             st.video = path; m.textContent = ''; drawP();
           }
         });
-        $('akK').onclick = function (e) { var k = e.target.getAttribute('data-k'); if (k) { st.kind = k; [].forEach.call(this.children, function (b) { b.className = b.getAttribute('data-k') === k ? 'on' : ''; }); $('akNeed').placeholder = ASK_HINT[k]; } };
+        $('akS').onchange = function () { st.svc = this.value; st.kind = SVC[st.svc].kind; $('akNeed').placeholder = hintFor(st.svc, st.kind); $('akWho').innerHTML = ASK_WHO(st.kind); };
         $('akLoc').onclick = function () {
           var sp = $('akSpot'); sp.textContent = 'Finding you…';
           if (!navigator.geolocation) { sp.textContent = 'Your browser can’t share a location. Type your ZIP.'; return; }
           navigator.geolocation.getCurrentPosition(function (p) { st.spot = { lat: p.coords.latitude, lon: p.coords.longitude, place: 'near you' }; sp.textContent = '✓ Using your location (shops see the area only).'; }, function () { sp.textContent = 'Location is off. Type your ZIP instead.'; }, { timeout: 15000, maximumAge: 600000 });
         };
         $('akGo').onclick = async function () {
-          var m = $('akM'), need = $('akNeed').value.trim(), zip = $('akZip').value.trim(); m.className = 'bz-msg bad';
-          if (need.length < 5) { m.textContent = 'Please tell shops what’s going on.'; return; }
+          var m = $('akM'), words = $('akNeed').value.trim(), zip = $('akZip').value.trim(); m.className = 'bz-msg bad';
+          if (st.svc === 'other' && words.length < 5) { m.textContent = 'Please tell shops what you need.'; return; }
+          var need = (SVC[st.svc].label + (words ? ': ' + words : '')).slice(0, 600);
           var vin = $('akVin').value.trim().toUpperCase(), mi = $('akMi').value.replace(/[^\d]/g, '');
           if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { m.textContent = 'The VIN should be 17 letters and numbers (no I, O or Q), or leave it empty.'; return; }
           var spot = st.spot;
@@ -2459,6 +2744,10 @@
       var kindHtml = KH ? '<section class="sp-kind"><div class="sp-kh">' + icon(KH[0], 20) + '<b>' + KH[1] + '</b></div><p>' + KH[2] + '</p>' +
         (b.kind === 'tires' && talk ? '<div class="bz-two"><label class="bz-f"><span>Your car</span><input id="kCar" maxlength="80" placeholder="2019 Toyota RAV4"></label><label class="bz-f"><span>Tire size (optional)</span><input id="kSize" maxlength="20" placeholder="225/65R17"></label></div>' : '') +
         (KH[4] === 'call' ? (tel ? '<a class="sp-btn sp-wide" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 18) + 'Call now</a>' : '') : talk ? '<button type="button" class="sp-btn sp-wide" data-chat-kind="' + KH[4] + '" data-pre="' + KH[5] + '">' + icon('msg', 18) + KH[3] + '</button>' : '<p class="sp-own">Drivers see a “' + KH[3] + '” button here.</p>') + '</section>' : '';
+      if (b.kind === 'dealer') {
+        var pc = await Promise.all([sb.from('dealer_cars').select('*').eq('business_id', b.id).eq('live', true).order('updated_at', { ascending: false }).limit(300), loadFair()]);
+        b._cars = pc[0].data || []; b._fair = pc[1];
+      }
       var mh = moreHtml(b, talk);
       var tabsList = [(b.photos || []).length ? ['photos', 'Photos'] : null].concat(mh.tabs.filter(function (t) { return t[0] !== 'faq'; }), [deals.length ? ['deals', 'Deals · ' + deals.length] : null, svcs.length ? ['svc', 'Services'] : null, ['reviews', 'Reviews']], mh.tabs.filter(function (t) { return t[0] === 'faq'; }), [['ov', 'Hours & contact']]).filter(Boolean);
       var mainBtn = talk ? (QUOTE_KINDS[b.kind] ? '<button type="button" class="sp-btn" data-chat-kind="quote">' + icon('msg', 16) + 'Get a quote</button>' : '<button type="button" class="sp-btn" data-chat-kind="message">' + icon('msg', 16) + msgWord + '</button>') : '';
@@ -2578,6 +2867,7 @@
         var PRE = { tires: { car: car0, body: 'Price for 4 tires' + (size0 ? ', size ' + size0 : '') + ', installed and balanced, please.' }, dealer: { body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for ' }, credit_union: { body: 'Hi! I’d like a free car loan check-up. My current payment is about $' }, body: { body: 'Estimate please. I added photos: close, middle and far away.' }, insurance: { body: 'Hi! Could I get a quote for this car? ' }, detail: { body: 'Hi! I’d like to book a detail for my ' } };
         var pre = preKey ? PRE[preKey] : null, carName = kEl.getAttribute('data-car');
         if (pre && carName) pre = { body: pre.body + carName + '?' };
+        if (k === 'buyer') pre = { carId: kEl.getAttribute('data-car-id'), car: kEl.getAttribute('data-car'), body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for the ' + kEl.getAttribute('data-car') + '?' };
         var box = chatDock(b);
         signedIn(box, async function (u) {
           if (u.id === b.owner) { box.innerHTML = '<div class="bz-msg bad">You can’t message your own business.</div>'; return; }
