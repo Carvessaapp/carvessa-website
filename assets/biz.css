@@ -668,3 +668,29 @@ body.bk-open{overflow:hidden}
 .dc-row[hidden]{display:none}
 .dc-row .dc-tag.none{grid-column:auto;grid-row:auto}@media(max-width:760px){.dc-row .dc-tag.none{grid-column:3;grid-row:2}}
 .ask-svc select{font-size:17px;font-weight:700;padding:13px 12px;border-radius:12px}.ask-svc small{display:block;margin-top:6px}
+/* Find help near you (Dec 16, 2026) */
+.fd-bar{background:#fff;border:1px solid #E4E8F0;border-radius:18px;padding:16px;margin-bottom:16px}.fd-where{display:flex;gap:10px;align-items:flex-end}.fd-where .bz-f{flex:1;margin:0}.fd-where input{font-size:16px}
+.fd-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:6px 0 10px}.fd-top b{font-size:18px}
+.fd-ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#E3ECFA;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.fd-c{background:#fff;border:1px solid #E4E8F0;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fd-h{display:flex;gap:12px;align-items:center}.fd-n{min-width:0;display:flex;flex-direction:column;gap:2px}.fd-n a{color:inherit;text-decoration:none}.fd-n b{font-size:17px}.fd-n small{color:#5B6575}.fd-r{color:#8A5A00!important;font-weight:700}
+.fd-lo{width:48px;height:48px;border-radius:12px;flex:none}
+.fd-sv{list-style:none;margin:0;padding:0;font-size:14px}.fd-sv li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #EEF2F8}.fd-sv li:first-child{border:0}
+.fd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.fd-b .bz-btn{text-decoration:none}
+.fd-empty{background:#fff;border:1px solid #E4E8F0;border-radius:16px;padding:18px}.fd-empty p{margin:8px 0}
+.fd-lo{display:grid;place-items:center;background:#1F5FBF;color:#fff;font-weight:800;overflow:hidden}.fd-lo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.fd-where{flex-wrap:wrap}.fd-where .bz-btn{flex:1}}
+/* Car Talk (Dec 17, 2026) */
+.tk-pre{background:#FDE9DA;color:#8A3A06;font-weight:800;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.tk-askbar{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}.tk-askbar .bz-btn{align-self:flex-start}
+.tk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:#fff;border:1px solid #E4E8F0;border-radius:14px;padding:12px 14px;margin-top:8px;text-decoration:none;color:inherit}
+.tk-row b{font-size:16px}.tk-row small{grid-column:1;color:#5B6575}.tk-n{grid-row:1/3;grid-column:2;align-self:center;background:#E3ECFA;color:#123A78;font-weight:800;font-size:13px;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.tk-q h2{margin:6px 0;font-size:22px}.tk-top{color:#1F5FBF;font-weight:800}
+.tk-safe{background:#FFF4E5;border-radius:12px;padding:10px 14px;font-size:14px;color:#5B3A00;margin:12px 0}
+.tk-a{background:#fff;border:1px solid #E4E8F0;border-radius:14px;padding:12px 14px;margin-top:8px}.tk-a.off{opacity:.55}.tk-a p{margin:6px 0}
+.tk-ah{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tk-ah small{color:#6B7280}
+.tk-biz{background:#DDF3E5;color:#1E6B40;font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+.tk-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.tk-help{border:1.5px solid #D6DDE8;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;min-height:36px}.tk-help.on{background:#E3ECFA;border-color:#1F5FBF;color:#123A78}
+.tk-form{margin-top:12px}
