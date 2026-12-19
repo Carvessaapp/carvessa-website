@@ -78,7 +78,7 @@
     var d = DESIGNS.filter(function (x) { return x[0] === b.site_design; })[0];
     return d && d[4] && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
   };
-  var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
+  var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, google_review, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
   var MINE = PUB + ', hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
   var PHOTO_MAX = 30;
@@ -1274,7 +1274,7 @@
   }
   // The link a business shares to ask for reviews (opens their page with the review form open).
   var reviewUrl = function (b, src) { return 'https://carvessa.app/shops/?b=' + encodeURIComponent(b.slug) + '&review=1&src=' + (src || 'direct'); };
-  var reviewAsk = function (b) { return 'Thanks for choosing ' + b.name + '! Would you leave us a quick review on Carvessa? It helps other drivers find an honest shop. ' + reviewUrl(b, 'direct'); };
+  var reviewAsk = function (b) { return b.google_review ? 'Thanks for choosing ' + b.name + '! Would you leave us a quick review? It helps other drivers find an honest shop. On Carvessa: ' + reviewUrl(b, 'direct') + ' · On Google: ' + b.google_review : 'Thanks for choosing ' + b.name + '! Would you leave us a quick review on Carvessa? It helps other drivers find an honest shop. ' + reviewUrl(b, 'direct'); };
   function offerCard(m, asBusiness) {
     var o = m.offer || {}, ended = o.until && o.until < today(), stt = m.offer_status || 'open';
     var tag = stt === 'accepted' ? '<span class="of-tag ok">✓ Accepted</span>' : stt === 'declined' ? '<span class="of-tag">No thanks</span>' : ended ? '<span class="of-tag">Ended</span>' : '<span class="of-tag new">Good until ' + new Date(o.until + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span>';
@@ -2883,6 +2883,13 @@
           var k = el.querySelector('#rvKit'); if (!k) return;
           k.querySelector('#rkCopy').onclick = async function () { var m = k.querySelector('#rkM'); try { await navigator.clipboard.writeText(reviewAsk(cur)); m.className = 'bz-msg good'; m.textContent = 'Copied the message with your link. Paste it in a text or email.'; } catch (e) { prompt('Copy this message:', reviewAsk(cur)); } };
           var sh = k.querySelector('#rkShare'); if (sh) sh.onclick = function () { navigator.share({ title: 'Review ' + cur.name, text: reviewAsk(cur) }).catch(function () {}); };
+          var gSave = async function (v) {
+            var gm = k.querySelector('#rkGM'), x = await sb.rpc('biz_set_google_review', { b: cur.id, url: v });
+            if (x.error) { gm.className = 'bz-msg bad'; gm.textContent = (x.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t save. Please try again.'; return; }
+            cur.google_review = x.data || null; await reviews(el, filter); var g2 = el.querySelector('#rkGM'); if (g2) { g2.className = 'bz-msg good'; g2.textContent = cur.google_review ? 'Saved. Customers can now pick Carvessa or Google.' : 'Removed. Only your Carvessa link is offered.'; }
+          };
+          var gs = k.querySelector('#rkGSave'); if (gs) gs.onclick = function () { var v = k.querySelector('#rkG').value.trim(); if (!v) { var gm = k.querySelector('#rkGM'); gm.className = 'bz-msg bad'; gm.textContent = 'Paste your Google review link first.'; return; } gSave(v); };
+          var gd = k.querySelector('#rkGDel'); if (gd) gd.onclick = function () { gSave(null); };
         }, 0);
         var list = filter === 'need' ? need : filter === 'low' ? vis.filter(function (x) { return x.stars <= 3; }) : all;
         el.innerHTML = head('FROM THE STANDS', 'Reviews', vis.length ? '★ ' + avg.toFixed(1) + ' · ' + vis.length : 'none yet') +
@@ -2890,7 +2897,13 @@
           (cur.status === 'live' ? '<div class="hq-card rv-kit" id="rvKit"><h4>GET MORE REVIEWS</h4><p class="hq-fine" style="margin-top:0">Most happy customers forget to write one. Ask every customer after a visit, not only the happy ones. Never offer a discount or gift for a review.</p>' +
             '<div class="lk-show"><b>Your review link <small>opens your page with the review form</small></b><button type="button" class="bz-btn bz-small" id="rkCopy">' + icon('copy', 16) + 'Copy link</button>' + (navigator.share ? '<button type="button" class="bz-btn soft bz-small" id="rkShare">' + icon('share', 16) + 'Share</button>' : '') + '<a class="bz-btn soft bz-small" id="rkSms" href="sms:?&body=' + encodeURIComponent(reviewAsk(cur)) + '">Text it</a></div>' +
             '<div class="bz-row"><a class="bz-btn soft bz-small" href="/business/flyer/?rv=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 16) + 'Print a counter card with a QR code</a></div>' +
-            '<p class="hq-fine">Booked customers: tap “Ask for a review” in Appointments when their car is ready. It goes to their Carvessa messages.</p><div class="bz-msg" id="rkM" role="status"></div></div>' : '') +
+            '<p class="hq-fine">Booked customers: tap “Ask for a review” in Appointments when their car is ready. It goes to their Carvessa messages.</p><div class="bz-msg" id="rkM" role="status"></div>' +
+            '<div class="rk-g"><b>' + icon('star', 16) + ' Google reviews too <small>optional</small></b>' +
+              (cur.google_review ? '<p class="hq-fine" style="margin:4px 0 8px">✓ Saved. Your review message, counter card and the thank-you after a Carvessa review also offer Google.</p>' : '<p class="hq-fine" style="margin:4px 0 8px">Add your Google review link and we offer both: “Review us on Carvessa or Google.”</p>') +
+              (cur.role === 'front' ? (cur.google_review ? '' : '<p class="hq-fine">Ask the owner or a manager to add it.</p>') :
+              '<div class="rk-gf"><label class="bz-f"><span>Your Google review link</span><input id="rkG" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://g.page/r/…/review" value="' + esc(cur.google_review || '') + '"></label><button type="button" class="bz-btn bz-small" id="rkGSave">Save</button>' + (cur.google_review ? '<button type="button" class="linkish" id="rkGDel">Remove</button>' : '') + '</div>' +
+              '<details class="rk-how"><summary>Where do I find it?</summary><ol><li>Open <a href="https://business.google.com/" target="_blank" rel="noopener">Google Business Profile</a> (or search your shop name on Google while logged in).</li><li>Tap <b>Ask for reviews</b> (or <b>Get more reviews</b>).</li><li>Copy the link and paste it here.</li></ol><p class="hq-fine">Google’s rules: ask every customer, never only the happy ones, and never give a discount or gift for a review. Carvessa shows the Google button to every reviewer.</p></details>') +
+              '<div class="bz-msg" id="rkGM" role="status"></div></div></div>' : '') +
           '<div class="bz-chips" id="rvF">' + [['all', 'All ' + all.length], ['need', 'Need a reply · ' + need.length], ['low', '1–3 stars · ' + vis.filter(function (x) { return x.stars <= 3; }).length]].map(function (f) { return '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
           (list.length ? list.map(function (x) {
             var pics = (x.photos || []);
@@ -3682,11 +3695,12 @@
       if (!b) { root.innerHTML = '<div class="bz"><h1>This card isn’t available</h1><p class="lead">Your page must be live first.</p><a class="bz-btn" href="/business/edit/">Open Business HQ</a></div>'; return; }
       var url = reviewUrl(b, 'qr'), qr = window.qrcode ? window.qrcode(0, 'M') : null;
       if (qr) { qr.addData(url); qr.make(); }
+      var gq = b.google_review && window.qrcode ? window.qrcode(0, 'M') : null; if (gq) { gq.addData(b.google_review); gq.make(); }
       var br = brandOf(b), b1 = shade(br, 0.3), b2 = shade(br, 0.55), fg = onColor(b1);
       root.innerHTML = '<div class="fy-tools"><button type="button" class="bz-btn" onclick="window.print()">' + icon('print', 18) + 'Print</button><a class="bz-btn soft" href="/business/edit/?tab=reviews">Back to Business HQ</a></div>' +
-        '<div class="fy rvc"><div class="fy-band" style="background:linear-gradient(150deg,' + b1 + ',' + b2 + ');color:' + fg + '"><div class="rvc-stars" aria-hidden="true">★★★★★</div><h1>How did we do?</h1><p>Scan to leave a quick review on Carvessa. It takes a minute and helps other drivers.</p></div>' +
+        '<div class="fy rvc"><div class="fy-band" style="background:linear-gradient(150deg,' + b1 + ',' + b2 + ');color:' + fg + '"><div class="rvc-stars" aria-hidden="true">★★★★★</div><h1>How did we do?</h1><p>Scan to leave a quick review on ' + (gq ? 'Carvessa or Google' : 'Carvessa') + '. It takes a minute and helps other drivers.</p></div>' +
         '<div class="fy-b"><div class="fy-who"><b>' + esc(b.name) + '</b><span>' + esc([b.address, b.city].filter(Boolean).join(', ')) + '</span><span>Thank you for choosing us!</span></div>' +
-        '<div class="fy-qr">' + (qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '') + '<b>Scan with your phone camera</b></div></div>' +
+        '<div class="fy-qr' + (gq ? ' two' : '') + '">' + (gq ? '<div><span>Carvessa</span>' : '') + (qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '') + (gq ? '</div><div><span>Google</span>' + gq.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) + '</div>' : '') + '<b>Scan with your phone camera</b></div></div>' +
         '<div class="fy-foot"><span class="fy-logo">CAR<i>V</i>essa</span><span>Honest reviews from real visits.</span><span>carvessa.app/b/' + esc(b.slug) + '</span></div></div>';
     })();
     return;
@@ -4028,7 +4042,7 @@
         signedIn(box, async function (u) {
           if (u.id === b.owner) { box.innerHTML = '<div class="bz-msg bad">You can’t review your own business.</div>'; return; }
           var mine = (await sb.from('business_reviews').select('id, stars, body, photos').eq('business_id', b.id).eq('author', u.id).maybeSingle()).data;
-          reviewForm(box, b, mine, function () { box.innerHTML = '<div class="bz-msg good">Thanks! Your review is up' + ' (photos show after our check). You can edit or delete it any time here.</div>'; setTimeout(function () { location.reload(); }, 2500); });
+          reviewForm(box, b, mine, function () { var said = ((box.querySelector('#rB') || {}).value || '').trim(); box.innerHTML = '<div class="bz-msg good">Thanks! Your review is up' + ' (photos show after our check). You can edit or delete it any time here.</div>' + (b.google_review ? '<div class="rv-g"><b>Also leave it on Google?</b><span>It helps ' + esc(b.name) + ' too.' + (said ? ' Copy what you wrote, then paste it there.' : '') + '</span><div class="bz-row">' + (said ? '<button type="button" class="bz-btn soft bz-small" id="rvGCopy">Copy my review</button>' : '') + '<a class="bz-btn bz-small" href="' + esc(b.google_review) + '" target="_blank" rel="noopener nofollow">Review on Google ↗</a><button type="button" class="linkish" id="rvGDone">No thanks</button></div></div>' : ''); if (b.google_review) { box.querySelector('#rvGDone').onclick = function () { location.reload(); }; var gc = box.querySelector('#rvGCopy'); if (gc) gc.onclick = async function () { try { await navigator.clipboard.writeText(said); gc.textContent = '✓ Copied'; } catch (e) { prompt('Copy your review:', said); } }; return; } setTimeout(function () { location.reload(); }, 2500); });
           if (mine) { var d = document.createElement('div'); d.className = 'bz-row'; d.innerHTML = '<button type="button" class="bz-btn red bz-small">Delete my review</button>'; box.appendChild(d); d.firstChild.onclick = async function () { if (!confirm('Delete your review?')) return; await sb.from('business_reviews').delete().eq('id', mine.id); location.reload(); }; }
         });
       };

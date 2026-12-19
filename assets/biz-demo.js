@@ -112,6 +112,7 @@
         chat: c.id, follows: false, note: (DB.notes = DB.notes || {})[a.d] || (c === DB.biz_chats[0] ? 'Prefers texts after 5 PM.' : ''), first: ago(40) }; },
     customer_note_save: function (a) { (DB.notes = DB.notes || {})[a.d] = a.txt; return null; },
     appt_busy: function () { return []; },
+    biz_set_google_review: function (a) { var u = (a.url || '').trim() || null; if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (u && !/^https:\/\/((www\.)?google\.[a-z.]+\/(maps|search)|search\.google\.com\/local\/writereview|g\.page\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|g\.co\/kgs\/)/i.test(u)) return bad('That doesn’t look like a Google review link. Copy it from your Google Business Profile › Ask for reviews.'); DB.businesses[0].google_review = u; return u; },
     biz_set_closed: function (a) { var t = new Date(), td = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'), seen = {};
       var out = (a.days || []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.d >= td && !seen[x.d] && (seen[x.d] = 1); }).map(function (x) { return { d: x.d, n: (x.n || '').trim().slice(0, 60) || null }; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; });
       DB.businesses.forEach(function (b) { if (b.id === a.b) b.closed_days = out; }); return out; },
@@ -195,6 +196,7 @@
   };
   if (ROLE) { DB.businesses[0].owner = 'demo-owner'; DB.businesses[0].plan = 'pro'; }
   if (/[?&]book=1/.test(location.search)) DB.business_booking = [{ business_id: BIZ, active: true, slot_min: 30, capacity: 1, auto_confirm: false, tz: 'America/New_York', blocks: [] }];
+  if (/[?&]greview=1/.test(location.search)) DB.businesses[0].google_review = 'https://g.page/r/demo-example/review';
   if (/[?&]closed=1/.test(location.search)) { var cdT = new Date(), cdD = cdT.getFullYear() + '-' + String(cdT.getMonth() + 1).padStart(2, '0') + '-' + String(cdT.getDate()).padStart(2, '0'); DB.businesses[0].closed_days = [{ d: cdD, n: 'Family day' }, { d: cdT.getFullYear() + '-12-31', n: 'New Year’s Eve' }].filter(function (x) { return x.d >= cdD; }); }
   var WQ = /[?&]wait=(-1|0|15|30|45|60)/.exec(location.search); if (WQ) { DB.businesses[0].wait_min = +WQ[1]; DB.businesses[0].wait_at = new Date(Date.now() - 8 * 60e3).toISOString(); }
   if (/[?&]as=driver/.test(location.search) && SHOP) { DB.businesses[0].owner = 'someone-else'; DB.businesses[0].plan = 'pro'; DB.biz_chats[0].driver = USER.id; DB.biz_messages.forEach(function (m) { if (m.chat_id === DB.biz_chats[0].id && !m.from_business) m.sender = USER.id; }); }
