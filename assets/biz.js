@@ -78,7 +78,7 @@
     var d = DESIGNS.filter(function (x) { return x[0] === b.site_design; })[0];
     return d && d[4] && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
   };
-  var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
+  var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
   var MINE = PUB + ', hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
   var PHOTO_MAX = 30;
@@ -161,8 +161,13 @@
   // ---------- Brand color (picture 288 color A: match my logo) ----------
   // Live wait time (picture 428 idea 4): shown only while it's under 2 hours old, so it's never stale.
   var WAIT_KINDS = ['repair', 'tires', 'body', 'detail', 'tow', 'other'];
+  // Closed days (picture 430 idea 4): [{d: 'YYYY-MM-DD', n: 'note'}], the shop's own calendar days.
+  var closedOn = function (b, d) { return ((b && b.closed_days) || []).filter(function (x) { return x.d === d; })[0] || null; };
+  var closedToday = function (b) { return closedOn(b, today()); };
+  var closedSoon = function (b) { var t = today(), z = addDays(30); return ((b && b.closed_days) || []).filter(function (x) { return x.d >= t && x.d <= z; }); };
+  var openOf = function (b) { var c = closedToday(b); return c ? { open: false, text: 'Closed today' + (c.n ? ' · ' + c.n : '') } : openNow(b.hours); };
   var waitOf = function (b) {
-    if (!b || b.wait_min == null || !b.wait_at) return null;
+    if (!b || b.wait_min == null || !b.wait_at || closedToday(b)) return null;
     var age = (Date.now() - new Date(b.wait_at).getTime()) / 60000; if (age > 120 || age < -5) return null;
     var ago = age < 2 ? 'just now' : Math.round(age) + ' min ago';
     var m = b.wait_min;
@@ -729,7 +734,7 @@
   function shopDays(tz, n) { var out = [], seen = {}; for (var i = 0; out.length < n && i < n + 3; i++) { var p = tzParts(new Date(Date.now() + i * 864e5), tz); if (!seen[p.date]) { seen[p.date] = 1; out.push(p); } } return out; }
   // Open start times for one day: inside the shop's hours, outside blocked times, at least 30 min from now, room for one more car.
   function daySlots(k, week, day, mins, busy) {
-    var w = week[day.dow]; if (!w || w.s !== 'open') return null;
+    var w = week[day.dow]; if (!w || w.s !== 'open' || (k.closed || []).indexOf(day.date) >= 0) return null;
     var out = [], slot = k.slot_min || 30, cap = k.capacity || 1, soon = Date.now() + 30 * 60000;
     for (var m = w.o; m + mins <= w.c; m += slot) {
       var blocked = (k.blocks || []).some(function (x) { var f = hmToMin(x.f), t = hmToMin(x.t); return (x.d === day.dow || x.d === day.date) && f != null && t != null && m < t && m + mins > f; });
@@ -761,7 +766,7 @@
   // The driver's booking flow. opts.change = an appointment to move (service stays the same).
   async function bookFlow(b, k, opts) {
     opts = opts || {};
-    var sh = bkSheet(), host = sh.el, week = parseWeek(b.hours).week;
+    var sh = bkSheet(), host = sh.el, week = parseWeek(b.hours).week; k = Object.assign({}, k, { closed: (b.closed_days || []).map(function (x) { return x.d; }) });
     host.innerHTML = '<p class="lead">Loading open times…</p>';
     var sv = opts.change ? { data: [] } : await sb.from('business_services').select('name, price_from, minutes, bookable').eq('business_id', b.group_id || b.id).order('sort');
     var list = (sv.data || []).filter(function (x) { return x.bookable !== false; });
@@ -1873,7 +1878,7 @@
           (cur.status !== 'live' ? '<div class="hq-note">' + (cur.status === 'pending' ? 'Your page is waiting for our check. Only you can see it. We’ll call or text you at ' + esc(cur.phone || 'your number') + ' to confirm you’re the owner. Counts start when it’s live.' : 'Your page isn’t showing to drivers right now. Questions? Write to hello@carvessa.app.') + '</div>' : '') +
           '<div class="hq-kpis">' + KPI.map(function (k) { return '<button type="button" class="hq-kpi" data-kpi="' + k[0] + '"><span class="kh">' + icon(k[1], 18) + k[2] + icon('chev', 16) + '</span><b>' + k[3] + '</b><small>' + (k[0] === 'sales' ? k[4] : 'last 30 days') + '</small>' + sparkline(days.map(function (d) { return per[k[0]][d] || 0; })) + '</button>'; }).join('') + '</div>' +
           '<div id="hqKpiD"></div>' +
-          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-line" id="hqLine"></div>' : '') +
+          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-line" id="hqLine"></div>' : '') + '<div class="hq-card hq-closed" id="hqClosed"></div>' +
           '<h3 class="hq-sec">Quick actions</h3><div class="hq-qas">' +
             [['messages', 'msg', 'blue', 'Answer messages', newMsg ? newMsg + ' waiting for you' : 'All caught up', newMsg], ['posts', 'tag', 'green', 'Post a special', 'Your followers get an alert', 0], ['page:fSvcLab', 'wrench', 'orange', 'Edit services and prices', svc.count ? svc.count + ' service' + (svc.count > 1 ? 's' : '') : 'Add your first one', 0], ['reviews', 'star', 'gold', 'Reply to reviews', rvs.count ? rvs.count + ' need' + (rvs.count > 1 ? '' : 's') + ' a reply' : 'All replied', rvs.count]].map(function (q) {
               return '<button type="button" class="hq-qa" data-go="' + q[0] + '"><span class="qi ' + q[2] + '">' + icon(q[1], 22) + '</span><b>' + q[3] + '</b><small>' + q[4] + '</small>' + (q[5] ? '<em>' + q[5] + '</em>' : '') + '</button>';
@@ -1886,6 +1891,7 @@
         el.querySelector('#hqShare').onclick = sharePage;
         var wbox = el.querySelector('#hqWait'); if (wbox) waitCard(wbox);
         var lbox = el.querySelector('#hqLine'); if (lbox) lineCard(lbox);
+        closedCard(el.querySelector('#hqClosed'));
         el.onclick = function (e) {
           var c = e.target.closest('[data-chat]'); if (c) { go('messages', c.getAttribute('data-chat')); return; }
           var k = e.target.closest('[data-kpi]');
@@ -2136,11 +2142,40 @@
           m2.className = 'bz-msg good'; m2.textContent = a === 'here' ? 'Checked in. Find them in Appointments › In the shop today to move the tracker along.' : a === 'call' ? (y.data && y.data.ok === false ? 'They turned off messages from you.' : 'Sent: “We’re ready for you. Come on in!”') : 'Taken off the line.';
         };
       }
+      // Closed days card on Home (picture 430 idea 4, FREE): 'Closed today' in one tap, or pick future days with a short note.
+      function closedCard(box) {
+        var list = (cur.closed_days || []).filter(function (x) { return x.d >= today(); }), t = today(), shut = !!closedOn(cur, t);
+        box.innerHTML = '<div class="hq-ch"><b>' + icon('cal', 18) + ' Closed days</b>' + (shut ? '<span class="hq-c wait">Closed today</span>' : '') + '</div>' +
+          '<p class="hq-fine" style="margin:4px 0 8px">Holiday, family day or bad weather? Your page says “Closed”, booking skips the day' + (WAIT_KINDS.indexOf(cur.kind) >= 0 ? ', and the wait time and line turn off' : '') + '.</p>' +
+          '<div class="bz-row"><button type="button" class="bz-btn ' + (shut ? 'soft ' : '') + 'bz-small" data-cd="today">' + (shut ? 'We’re open today after all' : 'We’re closed today') + '</button><button type="button" class="linkish" data-cd="add">＋ Add a closed day</button></div>' +
+          '<div class="cd-add" hidden><div class="bz-two"><label class="bz-f"><span>Day</span><input type="date" id="cdDay" min="' + t + '" max="' + addDays(400) + '"></label><label class="bz-f"><span>Note (optional)</span><input id="cdNote" maxlength="60" placeholder="Christmas"></label></div><button type="button" class="bz-btn bz-small" data-cd="save">Save closed day</button></div>' +
+          (list.length ? '<div class="cd-list">' + list.map(function (x) { return '<div class="cd-it"><span><b>' + esc(x.d === t ? 'Today' : shortDay(x.d)) + '</b>' + (x.n ? ' · ' + esc(x.n) : '') + '</span><button type="button" class="qr-x" data-cdx="' + x.d + '" aria-label="Open again on ' + esc(shortDay(x.d)) + '">✕</button></div>'; }).join('') + '</div>' : '') +
+          '<div class="bz-msg" role="status"></div>';
+        var save = async function (days, said) {
+          var m = box.querySelector('.bz-msg'), x = await sb.rpc('biz_set_closed', { b: cur.id, days: days });
+          if (x.error) { m.className = 'bz-msg bad'; m.textContent = (x.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t save. Please try again.'; return; }
+          cur.closed_days = x.data || []; closedCard(box); var m2 = box.querySelector('.bz-msg'); m2.className = 'bz-msg good'; m2.textContent = said;
+          var wb = document.getElementById('hqWait'); if (wb) waitCard(wb); var lb = document.getElementById('hqLine'); if (lb) lineCard(lb);
+        };
+        box.onclick = function (e) {
+          var b2 = e.target.closest('[data-cd],[data-cdx]'); if (!b2) return;
+          var a = b2.getAttribute('data-cd'), dx = b2.getAttribute('data-cdx');
+          if (dx) { save(list.filter(function (x) { return x.d !== dx; }), 'Open again on ' + (dx === t ? 'today' : shortDay(dx)) + '.'); return; }
+          if (a === 'add') { var f = box.querySelector('.cd-add'); f.hidden = !f.hidden; if (!f.hidden) box.querySelector('#cdDay').focus(); return; }
+          if (a === 'today') { save(shut ? list.filter(function (x) { return x.d !== t; }) : list.concat([{ d: t }]), shut ? 'You’re open today. Your page shows your hours again.' : 'Done. Your page says “Closed today”.'); return; }
+          if (a === 'save') {
+            var d = box.querySelector('#cdDay').value, n = box.querySelector('#cdNote').value.trim(), m = box.querySelector('.bz-msg');
+            if (!d || d < t) { m.className = 'bz-msg bad'; m.textContent = 'Pick a day from today on.'; return; }
+            save(list.filter(function (x) { return x.d !== d; }).concat([{ d: d, n: n }]), 'Saved. Closed ' + (d === t ? 'today' : shortDay(d)) + '.');
+          }
+        };
+      }
       // Live wait time card on Home (picture 428 idea 4, FREE): one tap; drivers see it for 2 hours.
       function waitCard(box) {
         var W = [[0, 'No wait'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '60+ min'], [-1, 'No walk-ins']];
         var draw = function () {
           var w = waitOf(cur);
+          if (closedToday(cur)) { box.innerHTML = '<div class="hq-ch"><b>Wait right now</b></div><p class="hq-fine" style="margin:4px 0 0">You marked today as closed, so drivers don’t see a wait time or a line. Tap “We’re open today after all” below to turn them back on.</p>'; return; }
           box.innerHTML = '<div class="hq-ch"><b>Wait right now</b>' + (w ? '<span class="hq-wnow ' + w.cls + '">' + esc(w.text.replace('Wait now: ', '')) + '</span>' : '') + '</div>' +
             '<p class="hq-fine" style="margin:2px 0 8px">' + (w ? esc(w.ago) + '. It hides by itself after 2 hours, so tap again when it changes.' : 'Tap the wait for walk-ins. Drivers see it on your page for 2 hours.') + '</p>' +
             '<div class="bz-chips hq-wchips" role="group" aria-label="Wait right now">' + W.map(function (x) { var on = w && cur.wait_min === x[0]; return '<button type="button" data-w="' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + x[1] + '</button>'; }).join('') +
@@ -3716,7 +3751,7 @@
       };
       // Following a location follows the whole business (its main page), where deals are posted.
       if (user && !isOwner) myFollow = (await sb.from('business_follows').select('*').eq('business_id', G).eq('user_id', user.id).maybeSingle()).data;
-      var info = KINFO[b.kind] || KINFO.other, hv = headerOf(b), openState = openNow(b.hours);
+      var info = KINFO[b.kind] || KINFO.other, hv = headerOf(b), openState = openOf(b);
       document.title = b.name + (b.city ? ' · ' + b.city : '');
       var count = function (k) { if (b.status === 'live') sb.rpc('business_count', { b: b.id, k: k }).then(function () {}, function () {}); };
       count('view');
@@ -3815,13 +3850,13 @@
       var tabsList = [(b.photos || []).length ? ['photos', 'Photos'] : null].concat(mh.tabs.filter(function (t) { return t[0] !== 'faq'; }), [deals.length ? ['deals', 'Deals · ' + deals.length] : null, svcs.length ? ['svc', 'Services'] : null, ['reviews', 'Reviews']], mh.tabs.filter(function (t) { return t[0] === 'faq'; }), [['ov', 'Hours & contact']]).filter(Boolean);
       var mainBtn = talk ? (QUOTE_KINDS[b.kind] ? '<button type="button" class="sp-btn" data-chat-kind="quote">' + icon('msg', 16) + 'Get a quote</button>' : '<button type="button" class="sp-btn" data-chat-kind="message">' + icon('msg', 16) + msgWord + '</button>') : '';
       var PARTS = { yes: 'We install parts you bring', no: 'We use our own parts', ask: 'Bringing your own parts? Ask us' };
-      var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + (waitOf(b) ? '<div class="sp-wait ' + waitOf(b).cls + '"><b>' + esc(waitOf(b).text) + '</b><small>' + esc(waitOf(b).ago) + '</small></div>' + (lineOpen(b) ? '<div class="sp-line" id="spLine"></div>' : '') : '') + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
+      var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + (waitOf(b) ? '<div class="sp-wait ' + waitOf(b).cls + '"><b>' + esc(waitOf(b).text) + '</b><small>' + esc(waitOf(b).ago) + '</small></div>' + (lineOpen(b) ? '<div class="sp-line" id="spLine"></div>' : '') : '') + (closedSoon(b).length ? '<div class="sp-closed"><b>Closed days coming up</b>' + closedSoon(b).map(function (x) { return '<span>' + esc(x.d === today() ? 'Today' : shortDay(x.d)) + (x.n ? ' · ' + esc(x.n) : '') + '</span>'; }).join('') + '</div>' : '') + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
       var contactCard = '<div class="shop-card"><h2>Find us</h2><div class="shop-kv">' + (b.address ? '<span>Address</span><div>' + esc(b.address) + (b.city ? ', ' + esc(b.city) : '') + '</div>' : b.city ? '<span>Area</span><div>' + esc(b.city) + '</div>' : '') + (b.phone ? '<span>Phone</span><div><a href="tel:' + esc(tel) + '" data-c="call">' + esc(b.phone) + '</a></div>' : '') + (web ? '<span>Website</span><div><a href="' + esc(web) + '" target="_blank" rel="noopener nofollow" data-c="website">' + esc(b.website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></div>' : '') + '</div>' +
         socialRow(b.social) + '<a class="sp-btn soft sp-wide" style="margin-top:10px" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a></div>';
       // "Our locations" (picture 427 A): this one first, then the others, each with open now, call, directions and its page.
       var locsCard = LOCS.length ? '<div class="shop-card sp-locs" id="locations"><h2>' + icon('pin', 18) + ' Our ' + LOCS.length + ' locations</h2>' +
         LOCS.slice().sort(function (x, y) { return (y.id === b.id) - (x.id === b.id); }).map(function (x) {
-          var os = openNow(x.hours), xt = String(x.phone || '').replace(/[^\d+]/g, ''), here = x.id === b.id;
+          var os = openOf(x), xt = String(x.phone || '').replace(/[^\d+]/g, ''), here = x.id === b.id;
           var dir = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent([x.address, x.city].filter(Boolean).join(', '));
           return '<div class="lc-row' + (here ? ' here' : '') + '"><div><b>' + esc(locLabel(x)) + (here ? ' <em>You’re here</em>' : '') + '</b><small>' + esc([x.address, x.city].filter(Boolean).join(', ')) + '</small>' + (os ? '<small class="' + (os.open ? 'open' : 'closed') + '">' + esc(os.text) + '</small>' : '') + '</div>' +
             '<div class="lc-acts">' + (xt ? '<a class="sp-btn soft" href="tel:' + esc(xt) + '"' + (here ? ' data-c="call"' : '') + ' aria-label="Call ' + esc(locLabel(x)) + '">' + icon('phone', 15) + 'Call</a>' : '') + '<a class="sp-btn soft" href="' + dir + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(locLabel(x)) + '">' + icon('pin', 15) + 'Directions</a>' + (here ? '' : '<a class="sp-btn" href="/shops/?b=' + encodeURIComponent(x.slug) + '" aria-label="Open the ' + esc(locLabel(x)) + ' page">Open</a>') + '</div></div>';

@@ -968,3 +968,8 @@ html.bz-hqfull .hq{border-radius:0!important;box-shadow:none!important;min-heigh
 .cc-one .est{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed #D6DDE8;font-size:14px}.cc-one .est b{white-space:nowrap}
 .cc-one .cc-tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin:2px 2px 0 0}.cc-tag.r{background:#FDE7E3;color:#A12A12}.cc-tag.y{background:#FFF3D6;color:#6B4E12}
 .hq[data-look=dark] .cust-row small,.hq[data-look=dark] .cc-top small,.hq[data-look=dark] .ln-row small{color:#B8C0CC}.hq[data-look=dark] .cust-row,.hq[data-look=dark] .ln-row{border-color:#2C3038}
+/* Closed days (picture 430 idea 4) */
+.hq-closed .hq-ch b{display:inline-flex;align-items:center;gap:6px}.cd-add{margin-top:10px}.cd-add .bz-two{margin-bottom:8px}
+.cd-list{margin-top:10px;border-top:1px solid #EEF1F6}.cd-it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EEF1F6;font-size:14px}
+.hq[data-look=dark] .cd-list,.hq[data-look=dark] .cd-it{border-color:#2C3038}
+.sp-closed{display:flex;flex-direction:column;gap:2px;background:#FDECEA;color:#8A2318;border-radius:12px;padding:10px 12px;margin:0 0 10px}.sp-closed b{font-size:14px}.sp-closed span{font-size:13.5px}
