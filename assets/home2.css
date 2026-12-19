@@ -688,6 +688,8 @@ body:has(.fnight.b2) .fcta{display:none}
 .pc-who{margin-top:5px}.pc-fine{color:#5B6575;font-size:13px;margin-top:12px}
 @media(max-width:860px){.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.pc-grid{grid-template-columns:1fr}}
 .pc-img img.cut{object-fit:contain;padding:10px;box-sizing:border-box}
+/* 'For businesses' stands out in the menu (Dec 19, 2026) */
+.navbiz .navfree{margin-left:6px;vertical-align:1px}.navfree{background:#1F5FBF;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;letter-spacing:.02em}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}

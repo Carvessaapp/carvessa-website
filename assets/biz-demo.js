@@ -116,6 +116,7 @@
     customer_note_save: function (a) { (DB.notes = DB.notes || {})[a.d] = a.txt; return null; },
     appt_busy: function () { return []; },
     biz_set_google_review: function (a) { var u = (a.url || '').trim() || null; if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (u && !/^https:\/\/((www\.)?google\.[a-z.]+\/(maps|search)|search\.google\.com\/local\/writereview|g\.page\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|g\.co\/kgs\/)/i.test(u)) return bad('That doesn’t look like a Google review link. Copy it from your Google Business Profile › Ask for reviews.'); DB.businesses[0].google_review = u; return u; },
+    biz_pro_trial: function () { var b = DB.businesses[0]; if (b.pro_trial_at) return bad('You already used your free Pro week.'); var u = new Date(Date.now() + 7 * 864e5).toISOString(); b.plan = 'pro'; b.pro_until = u; b.pro_trial_at = now(); return u; },
     biz_set_closed: function (a) { var t = new Date(), td = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'), seen = {};
       var out = (a.days || []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.d >= td && !seen[x.d] && (seen[x.d] = 1); }).map(function (x) { return { d: x.d, n: (x.n || '').trim().slice(0, 60) || null }; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; });
       DB.businesses.forEach(function (b) { if (b.id === a.b) b.closed_days = out; }); return out; },
@@ -204,6 +205,11 @@
   var WQ = /[?&]wait=(-1|0|15|30|45|60)/.exec(location.search); if (WQ) { DB.businesses[0].wait_min = +WQ[1]; DB.businesses[0].wait_at = new Date(Date.now() - 8 * 60e3).toISOString(); }
   if (/[?&]as=driver/.test(location.search)) USER.user_metadata.my_cars = [{ year: 2019, make: 'Honda', model: 'Accord', miles: 61000 }];
   if (/[?&]as=driver/.test(location.search) && SHOP) { DB.businesses[0].owner = 'someone-else'; DB.businesses[0].plan = 'pro'; DB.biz_chats[0].driver = USER.id; DB.biz_messages.forEach(function (m) { if (m.chat_id === DB.biz_chats[0].id && !m.from_business) m.sender = USER.id; }); }
+  // Sample site (Dec 19, 2026, Loudjier: 'add a better and fuller site… they need to see why they need us'): &src=sample from the
+  // home page and /business/ shows what CUSTOMERS see (no owner notes, no Edit), open, with a live wait and a line.
+  var SAMPLE = /[?&]src=sample/.test(location.search);
+  if (SAMPLE) { var SB = DB.businesses[0]; SB.owner = 'someone-else'; SB.plan = 'pro'; SB.status = 'live'; SB.hours = 'Mon–Sat 8 AM–7 PM · Sun 10 AM–5 PM'; SB.google_review = 'https://g.page/r/demo-example/review';
+    if (SHOP && DK !== 'lender' && DK !== 'insurance') { SB.wait_min = 15; SB.wait_at = new Date(Date.now() - 6 * 60e3).toISOString(); } }
   // More than one location (picture 427 A): &locs=1 adds two sample locations to the main page.
   if (/[?&]locs=1/.test(location.search)) {
     var M = DB.businesses[0]; M.loc_name = 'Marietta'; M.plan = 'pro';
@@ -310,7 +316,10 @@
     b.setAttribute('role', 'note');
     b.style.cssText = 'position:relative;z-index:60;background:#B4500C;color:#fff;font:700 14px/1.35 Manrope,system-ui,sans-serif;padding:9px 16px;text-align:center';
     if (PREVIEW) { b.style.background = '#1F5FBF'; b.innerHTML = 'PREVIEW · how your site could look. Photos, reviews and prices are samples until you add yours. Nothing is public.'; document.body.insertBefore(b, document.body.firstChild); return; }
-    b.innerHTML = 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.' + (SHOP ? '' : ' <small>Sample car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>');
+    var sd = (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || '', sk = { shop: 'repair', lender: 'credit_union', insurance: 'insurance' }[DK] || 'dealer';
+    b.innerHTML = SAMPLE ? '<span class="dm-s"><b>SAMPLE SITE</b> · This is what your customers see. Sample business, nothing is saved.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '">Make one like this, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
+      : 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.' + (SHOP ? '' : ' <small>Sample car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>');
+    if (SAMPLE) b.className += ' dm-sample';
     document.body.insertBefore(b, document.body.firstChild);
   });
 })();

@@ -377,7 +377,7 @@ select.hq-pick{background:var(--top);color:var(--topInk)}
 .of-t{display:block;font-size:15px;margin:4px 0}
 .of-l{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #E3E7EE;font-size:13.5px}
 .of-tot{font-weight:800;font-size:15px;border:0;padding-top:6px}
-.of-n{margin:4px 0;font-size:13px;color:#3b4350}.of-f{display:block;color:#5b6472;font-size:11.5px;margin-top:4px}
+.of-n{margin:4px 0;font-size:13px;color:#3b4350}.of-f{display:block;color:#4A5568;font-size:11.5px;margin-top:4px}
 .of-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.of-b .bz-btn{flex:1;min-width:92px;padding:9px 10px}
 .bz-btn.green{background:#167443;color:#fff}
 .of-build{margin:8px 0}.of-ed{border:1px solid #E3E7EE;border-radius:14px;padding:12px;background:#F7F9FC}
@@ -993,3 +993,25 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 .pr-grid input{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid #D6DDE8;border-radius:9px;padding:7px 8px;min-height:38px}
 @media (max-width:420px){.pr-grid{grid-template-columns:minmax(0,1fr) 74px 74px}}
 .hq[data-look=dark] .pr-svc{border-color:#2C3038}.hq[data-look=dark] .pr-svc summary span,.hq[data-look=dark] .pr-grid small,.hq[data-look=dark] .pr-grid em,.hq[data-look=dark] .pr-ed h4 small{color:#B8C0CC}
+/* Front desk Today screen (picture 434 idea 1) */
+.td-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}.td-col{display:flex;flex-direction:column;gap:14px}.td-col>.hq-card{margin:0}
+@media (max-width:900px){.td-grid{grid-template-columns:minmax(0,1fr)}}
+.td-row{border-top:1px solid #EEF1F6;padding:10px 0}.td-row:first-of-type{border-top:0}.td-who b{display:block;font-weight:800}.td-who small{color:#4A5568;font-size:13px}.td-row .ap-trk{margin-top:8px}
+.hq-today-lk{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;background:#E3ECFA;color:#123A78;border:0;border-radius:14px;padding:12px 14px;margin:0 0 12px;cursor:pointer}
+.hq-today-lk span{flex:1}.hq-today-lk b{display:block;font-weight:800}.hq-today-lk small{font-size:13px}
+.hq[data-look=dark] .td-row{border-color:#2C3038}.hq[data-look=dark] .td-who small{color:#B8C0CC}.hq[data-look=dark] .hq-today-lk{background:#1E3150;color:#DCE8FB}
+/* Window sign: scan to get in line (picture 434 idea 2) */
+.lnc .fy-band h1{font-size:54px;line-height:1.02;margin:4px 0 12px}.lnc .fy-band p{font-size:20px;margin:0;max-width:30ch}.lnc .fy-band .lnc-k{font-weight:800;font-size:14px;letter-spacing:.16em;opacity:.9;margin-bottom:4px}
+.lnc .fy-b{flex-wrap:wrap;gap:24px;align-items:center;justify-content:flex-start}.lnc .lnc-qr{width:230px}.lnc .lnc-qr svg{width:220px;height:220px}.lnc .fy-who{flex:1 1 220px;min-width:220px}
+.lnc-steps{margin:12px 0 0;padding-left:22px;font-size:18px;font-weight:700;line-height:1.6}
+.ln-top{display:inline-flex;gap:12px;align-items:center}.ln-top a{display:inline-flex;gap:4px;align-items:center}
+/* Holidays in one tap (picture 434 idea 3) */
+.cd-hol{margin-top:12px;padding-top:10px;border-top:1px solid #EEF1F6}.cd-hol>b{display:block;font-size:14px}.cd-hol .hq-fine{display:block;margin:2px 0 6px}
+.hq[data-look=dark] .cd-hol{border-color:#2C3038}
+/* Save a quote as your price range (picture 434 idea 5) */
+.bz-msg.pr-ask{display:flex;flex-direction:column;gap:6px;background:#E3ECFA;color:#123A78;border-radius:12px;padding:10px 12px}.bz-msg.pr-ask small{font-size:12.5px}
+.hq[data-look=dark] .bz-msg.pr-ask{background:#1E3150;color:#DCE8FB}
+/* Long price labels wrap instead of pushing the page wider (Dec 19, 2026) */
+.shop-svc>span{min-width:0}.shop-svc b{white-space:normal;text-align:right;max-width:60%;overflow-wrap:anywhere}
+/* Sample site strip (src=sample) */
+.dm-sample{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;background:#1F5FBF !important}.dm-sample .dm-go{background:#fff;color:#123A78;border-radius:99px;padding:6px 14px;font-weight:800;text-decoration:none;white-space:nowrap}.dm-sample small{flex-basis:100%;font-weight:600;opacity:.9}

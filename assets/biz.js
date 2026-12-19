@@ -33,7 +33,7 @@
   var FREE = {
     repair: ['Ivan Radic', 'https://www.flickr.com/photos/26344495@N05/51316529244'],
     tires: ['MSVG', 'https://www.flickr.com/photos/13907834@N00/4491986605'],
-    dealer: ['bradywahl', 'https://www.flickr.com/photos/66192446@N00/4445373875'],
+    dealer: ['Pexels', 'https://www.pexels.com/photo/aerial-photo-of-building-395537/'], // Dec 19, 2026: replaced the old fence photo (cropped so no sign is readable)
     credit_union: ['free pictures of money', 'https://www.flickr.com/photos/126278138@N03/17309004521'],
     insurance: ['Dimitry B', 'https://www.flickr.com/photos/61533954@N00/15001243695'],
     body: ['blastpaintrestore', 'https://www.flickr.com/photos/123973741@N03/14042802437'],
@@ -79,7 +79,7 @@
     return d && d[4] && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
   };
   var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, google_review, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
-  var MINE = PUB + ', hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
+  var MINE = PUB + ', pro_trial_at, hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
   var PHOTO_MAX = 30;
   var proOf = function (b) { return !!b && b.plan === 'pro' && (!b.pro_until || new Date(b.pro_until) > new Date()); };
@@ -172,6 +172,15 @@
   // Closed days (picture 430 idea 4): [{d: 'YYYY-MM-DD', n: 'note'}], the shop's own calendar days.
   var closedOn = function (b, d) { return ((b && b.closed_days) || []).filter(function (x) { return x.d === d; })[0] || null; };
   var closedToday = function (b) { return closedOn(b, today()); };
+  // U.S. federal holidays (picture 434 idea 3), from the official rules (fixed dates or 'nth weekday of the month').
+  var usHolidays = function (y) {
+    var ymd = function (m, d) { return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+    var nth = function (m, wd, n) { var first = new Date(y, m - 1, 1).getDay(), d = 1 + ((wd - first + 7) % 7) + (n - 1) * 7; return ymd(m, d); };
+    var last = function (m, wd) { var dl = new Date(y, m, 0).getDate(), w = new Date(y, m - 1, dl).getDay(); return ymd(m, dl - ((w - wd + 7) % 7)); };
+    return [[ymd(1, 1), 'New Year’s Day'], [nth(1, 1, 3), 'Martin Luther King Jr. Day'], [nth(2, 1, 3), 'Presidents’ Day'], [last(5, 1), 'Memorial Day'], [ymd(6, 19), 'Juneteenth'], [ymd(7, 4), 'Independence Day'],
+      [nth(9, 1, 1), 'Labor Day'], [nth(10, 1, 2), 'Columbus Day'], [ymd(11, 11), 'Veterans Day'], [nth(11, 4, 4), 'Thanksgiving'], [ymd(12, 25), 'Christmas']];
+  };
+  var holidaysSoon = function (days) { var t = today(), z = addDays(days || 120), y = +t.slice(0, 4); return usHolidays(y).concat(usHolidays(y + 1)).filter(function (h) { return h[0] >= t && h[0] <= z; }); };
   var closedSoon = function (b) { var t = today(), z = addDays(30); return ((b && b.closed_days) || []).filter(function (x) { return x.d >= t && x.d <= z; }); };
   var openOf = function (b) { var c = closedToday(b); return c ? { open: false, text: 'Closed today' + (c.n ? ' · ' + c.n : '') } : openNow(b.hours); };
   var waitOf = function (b) {
@@ -1015,7 +1024,7 @@
       $('fHpanel').innerHTML = p;
       var hv = headerOf({ header: hs, kind: st.kind, wallpaper: b.wallpaper });
       $('fHprev').style.background = hv.css;
-      $('fHprev').innerHTML = (st.logo ? '<span class="lg"><img src="' + photoUrl(st.logo) + '" alt=""></span>' : '<span class="lg">' + esc(initials($('fName').value || b.name || 'Your Shop')) + '</span>') + (hv.credit ? '<em>Photo: ' + esc(hv.credit[0]) + ' · CC BY</em>' : '');
+      $('fHprev').innerHTML = (st.logo ? '<span class="lg"><img src="' + photoUrl(st.logo) + '" alt=""></span>' : '<span class="lg">' + esc(initials($('fName').value || b.name || 'Your Shop')) + '</span>') + (hv.credit ? '<em>Photo: ' + esc(hv.credit[0]) + (hv.credit[0] === 'Pexels' ? '' : ' · CC BY') + '</em>' : '');
     }
     function drawLogo() {
       $('fLogo').innerHTML = (st.logo ? '<span class="bz-logo"><img src="' + photoUrl(st.logo) + '" alt="Your logo"></span><button type="button" class="bz-btn soft bz-small" id="fLogoRm">Remove</button>' : '<span class="bz-logo">' + esc(initials($('fName').value || b.name || '?')) + '</span>') +
@@ -1465,9 +1474,38 @@
       b.hidden = false; offerBuilder(b, async function (offer) {
         var x = await sb.from('biz_messages').insert({ chat_id: chat.id, body: $('#chT').value.trim() || null, offer: offer });
         if (x.error) return /stopped/.test(x.error.message) ? 'This driver stopped messages from your business.' : /60 days/.test(x.error.message) ? 'Good until must be within the next 60 days.' : 'That didn’t send. Check the prices and try again.';
-        $('#chT').value = ''; b.hidden = true; b.innerHTML = ''; st.seen = 0; load(); return null;
+        $('#chT').value = ''; b.hidden = true; b.innerHTML = ''; st.seen = 0; load();
+        var cm = $('#chM'); if (cm) { cm.className = 'bz-msg'; cm.innerHTML = ''; cm.onclick = null; }
+        if (opts.prOk && opts.bizId) prFromOffer(offer); return null;
       });
     };
+    // Save a quote as your price range (picture 434 idea 5): after an offer, one tap widens that service's range.
+    async function prFromOffer(offer) {
+      var total = (offer.lines || []).reduce(function (a, l) { return a + (+l.p || 0); }, 0); if (!(total > 0)) return;
+      var sv = (await sb.from('business_services').select('name').eq('business_id', opts.bizId).order('sort')).data || [];
+      var t = String(offer.title || '').toLowerCase(), svc = sv.filter(function (x) { var n = x.name.toLowerCase(); return n && (t.indexOf(n) >= 0 || n.indexOf(t) >= 0); })[0];
+      if (!svc) return;
+      var cw = String(chat.car || '').trim().split(/\s+/), carObj = /^\d{4}$/.test(cw[0] || '') ? { make: cw[1], model: cw.slice(2).join(' ') } : null;
+      var cur0 = (await sb.from('business_price_ranges').select('*').eq('business_id', opts.bizId).eq('service', svc.name).maybeSingle()).data;
+      var pick = sizeOf(carObj) || 'car', m = $('#chM');
+      var draw = function () {
+        var lo = cur0 && cur0[pick + '_lo'] != null ? +cur0[pick + '_lo'] : null, hi = cur0 && cur0[pick + '_hi'] != null ? +cur0[pick + '_hi'] : null;
+        var nlo = lo == null ? total : Math.min(lo, total), nhi = hi == null ? total : Math.max(hi, total), same = lo != null && nlo === lo && nhi === hi;
+        m.className = 'bz-msg pr-ask'; m.innerHTML = '<b>Add this price to your page?</b><span>' + esc(svc.name) + ' · ' + money(total) + (lo == null ? ' · no range yet' : ' · now ' + prText(lo, hi)) + '</span>' +
+          '<div class="bz-chips" role="group" aria-label="Car size">' + PR_SIZES.map(function (z) { return '<button type="button" data-prz="' + z[0] + '" class="' + (z[0] === pick ? 'on' : '') + '" aria-pressed="' + (z[0] === pick) + '">' + esc(z[1]) + '</button>'; }).join('') + '</div>' +
+          (same ? '<span>Already inside your range. Nothing to change.</span><button type="button" class="linkish" data-pra2="no">OK</button>' : '<div class="bz-row"><button type="button" class="bz-btn bz-small" data-pra2="yes">Yes, make it ' + prText(nlo, nhi) + '</button><button type="button" class="linkish" data-pra2="no">No thanks</button></div>') +
+          '<small>Your page shows it as “Estimate from this shop”.</small>';
+        m.onclick = async function (e) {
+          var z = e.target.closest('[data-prz]'); if (z) { pick = z.getAttribute('data-prz'); draw(); return; }
+          var a = e.target.closest('[data-pra2]'); if (!a) return;
+          if (a.getAttribute('data-pra2') === 'no') { m.className = 'bz-msg'; m.innerHTML = ''; m.onclick = null; return; }
+          a.disabled = true; var row = {}; row[pick + '_lo'] = nlo; row[pick + '_hi'] = nhi; row.updated_at = new Date().toISOString();
+          var x = cur0 ? await sb.from('business_price_ranges').update(row).eq('business_id', opts.bizId).eq('service', svc.name) : await sb.from('business_price_ranges').insert(Object.assign({ business_id: opts.bizId, service: svc.name }, row));
+          m.onclick = null; m.className = x.error ? 'bz-msg bad' : 'bz-msg good'; m.textContent = x.error ? 'That didn’t save. You can set prices in My page › Price ranges.' : 'Saved. ' + svc.name + ' now shows ' + prText(nlo, nhi) + ' for ' + PR_SIZES.filter(function (zz) { return zz[0] === pick; })[0][1] + ' on your page.';
+        };
+      };
+      draw();
+    }
     function drawPics() { var b = $('.ch-pics'); if (b) b.innerHTML = st.photos.map(function (p, i) { return '<span class="p"><img src="' + photoUrl(p) + '" alt=""><button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></span>'; }).join(''); }
     load();
     st.timer = setInterval(function () { if (!document.body.contains(host.querySelector('.ch'))) { clearInterval(st.timer); return; } if (!document.hidden) load(); }, 12000);
@@ -1650,7 +1688,7 @@
     };
     var GROUP = { repair: 'shop', tires: 'shop', body: 'shop', tow: 'shop', detail: 'shop', other: 'shop', dealer: 'dealer', credit_union: 'lender', insurance: 'insurance' };
     var GROUP_KIND = { shop: 'repair', dealer: 'dealer', lender: 'credit_union', insurance: 'insurance' };
-    var qk = q.get('kind'), jk = GROUP[qk] || (PRICES[qk] ? qk : 'shop'), cap = 100;
+    var qk = q.get('kind'), jk = GROUP[qk] || (PRICES[qk] ? qk : 'shop'), cap = 100, capOther = false;
     var drawPrice = function () {
       var k = PRICES[jk];
       root.querySelector('#jKind').innerHTML = Object.keys(PRICES).map(function (x) { return '<button type="button" data-k="' + x + '" aria-pressed="' + (x === jk) + '">' + esc(PRICES[x].name) + '</button>'; }).join('');
@@ -1658,11 +1696,15 @@
         '<ul>' + k.pays.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
         '<p class="bz-fine">Pilot price, planned. We agree on the exact amount with you before you pay anything.' + (k.legal ? ' We start charging lenders and insurance only after a lawyer checks the Georgia rules.' : '') + '</p>' +
         '<p class="bz-fine"><b>' + esc(k.other) + '</b></p>';
-      root.querySelector('#jCap').innerHTML = [[50, '$50'], [100, '$100'], [200, '$200'], [0, 'No limit']].map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (c[0] === cap) + '">' + c[1] + '</button>'; }).join('');
+      var std = [50, 100, 200, 0].indexOf(cap) >= 0 && !capOther;
+      root.querySelector('#jCap').innerHTML = [[50, '$50'], [100, '$100'], [200, '$200'], [0, 'No limit']].map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (std && c[0] === cap) + '">' + c[1] + '</button>'; }).join('') +
+        '<button type="button" data-c="other" aria-pressed="' + !std + '">Other amount</button>' +
+        (!std ? '<label class="bz-f j-capo"><span>Your monthly limit ($10 to $10,000)</span><input id="jCapIn" inputmode="numeric" maxlength="6" value="' + (cap || '') + '" placeholder="75"></label>' : '');
+      var ci = root.querySelector('#jCapIn'); if (ci) ci.oninput = function () { var v = Math.round(+this.value.replace(/[^\d]/g, '')); if (v >= 10 && v <= 10000) { cap = v; root.querySelector('#jCapNote').textContent = 'You never pay more than $' + cap + ' a month. When you reach it, your card still shows, just without the Sponsored spot, until next month. Pause any time in Business HQ.'; } else root.querySelector('#jCapNote').textContent = 'Type a whole amount from $10 to $10,000.'; };
       root.querySelector('#jCapNote').textContent = (cap ? 'You never pay more than $' + cap + ' a month. When you reach it, your card still shows, just without the Sponsored spot, until next month.' : 'No limit: your Sponsored spot stays on all month.') + ' Pause any time in Business HQ.';
     };
     root.querySelector('#jKind').onclick = function (e) { var b = e.target.closest('button'); if (b) { jk = b.dataset.k; drawPrice(); } };
-    root.querySelector('#jCap').onclick = function (e) { var b = e.target.closest('button'); if (b) { cap = +b.dataset.c; drawPrice(); } };
+    root.querySelector('#jCap').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.c === 'other') { capOther = true; if ([50, 100, 200, 0].indexOf(cap) >= 0) cap = 75; drawPrice(); var i2 = root.querySelector('#jCapIn'); if (i2) { i2.focus(); i2.select(); } return; } capOther = false; cap = +b.dataset.c; drawPrice(); };
     drawPrice();
     var c1 = root.querySelector('#ck1'), c2 = root.querySelector('#ck2'), go1 = root.querySelector('#go1');
     var upd = function () { go1.disabled = !(c1.checked && c2.checked); };
@@ -1702,6 +1744,7 @@
           var r = await sb.from('businesses').insert(row).select('id, slug').single(); if (r.error) throw r.error;
           await saveServices(r.data.id, svcs);
           root.querySelector('#bzDoneLink').href = '/shops/?b=' + encodeURIComponent(r.data.slug);
+          if (q.get('trial') === '1') { var dh = root.querySelector('#bzDoneHq'); if (dh) { dh.href = '/business/edit/?trial=1'; dh.textContent = 'Start my free Pro week →'; dh.className = 'bz-btn'; } } // from the Pro card on /business/
           try { localStorage.removeItem('carvessa:pagedraft:more'); localStorage.removeItem('carvessa:trypage:v1'); } catch (err) { /* fine */ }
           show(3);
         });
@@ -1717,9 +1760,9 @@
     var HIDE = { front: ['page', 'cars', 'posts', 'report', 'plan', 'team', 'locations'], manager: ['plan', 'team', 'locations'] };
     var HIDE_LOC = ['team', 'plan', 'posts'];
     var allowed = function (b, t) { if (b && b.group_id && HIDE_LOC.indexOf(t) >= 0) return false; return !b || !HIDE[b.role] || HIDE[b.role].indexOf(t) < 0; };
-    var navFor = function (b) { var out = []; NAV.forEach(function (n) { out.push(n); if (n[0] === 'page' && b && b.kind === 'dealer') out.push(['cars', 'Your cars', 'car']); }); return out.filter(function (n) { return allowed(b, n[0]); }); };
+    var navFor = function (b) { var out = []; NAV.forEach(function (n) { out.push(n); if (n[0] === 'page' && b && b.kind === 'dealer') out.push(['cars', 'Your cars', 'car']); }); return out.filter(function (n) { return allowed(b, n[0]) && (n[0] !== 'today' || (b && WAIT_KINDS.indexOf(b.kind) >= 0)); }); };
     var ROLE_NAME = { owner: 'Owner', manager: 'Manager', front: 'Front desk' };
-    var NAV = [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['appointments', 'Appointments', 'cal'], ['page', 'My page', 'wrench'], ['posts', 'Deals and posts', 'tag'], ['sales', 'Sales', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear']];
+    var NAV = [['overview', 'Home', 'home'], ['today', 'Today', 'bell'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['appointments', 'Appointments', 'cal'], ['page', 'My page', 'wrench'], ['posts', 'Deals and posts', 'tag'], ['sales', 'Sales', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear']];
     var pageName = function (p) { return p.name + (p.loc_name ? ' · ' + p.loc_name : ''); };
     account(async function (u) {
       root.querySelector('#bzAcct').hidden = true;
@@ -1757,7 +1800,7 @@
       if (!pages.length) { root.querySelector('#bzAcct').hidden = false; root.querySelector('#bzAcct').innerHTML = '<div class="bz-sec">Signed in as <b>' + esc(u.email) + '</b>. You don’t have a business page yet. <a href="/business/join/">Create your free page</a></div>'; return; }
       var cur = pages[0];
       if (joinMsg) cur = pages.filter(function (p) { return p.role !== 'owner'; }).slice(-1)[0] || cur;
-      var tab = navFor(cur).some(function (n) { return n[0] === q.get('tab'); }) ? q.get('tab') : 'overview';
+      var tab = navFor(cur).some(function (n) { return n[0] === q.get('tab'); }) ? q.get('tab') : q.get('trial') === '1' && allowed(cur, 'plan') ? 'plan' : 'overview';
       var team = [], teamFor = null;
       // Names for "who answered" on messages: the owner, each team member, or "You".
       async function loadTeam() { if (teamFor === cur.id) return team; var x = proOf(cur) ? await sb.rpc('team_list', { b: cur.id }) : { data: [] }; team = x.data || []; teamFor = cur.id; return team; }
@@ -1824,8 +1867,8 @@
           '<div class="hq-status"><span class="hq-st ' + esc(cur.status) + '">' + (STATUS[cur.status] || cur.status) + '</span><small>' + esc(kindName(cur.kind)) + '</small>' + (cur.role !== 'owner' ? '<small class="hq-role">You’re ' + (cur.role === 'manager' ? 'a Manager' : 'on the Front desk') + '</small>' : '') + '</div>' +
           '</aside>' +
           '<main class="hq-main" id="hqBody"></main></div>' +
-          '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].filter(function (n) { return allowed(cur, n[0]); }).map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['cars', 'page', 'sales', 'account', 'reviews', 'customers', 'appointments', 'report', 'team', 'plan', 'locations'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
-          '<div class="hq-more" id="hqMore" hidden>' + (cur.kind === 'dealer' ? [['cars', 'Your cars', 'car']] : []).concat([['appointments', 'Appointments', 'cal'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['page', 'My page', 'wrench'], ['sales', 'Sales', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear'], ['account:hqIdea', 'Send us an idea', 'msg']]).filter(function (n) { return allowed(cur, n[0].split(':')[0]); }).map(function (n) { return '<button type="button" data-tab="' + n[0] + '">' + icon(n[2], 18) + n[1] + '</button>'; }).join('') + '<a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a></div>';
+          '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].filter(function (n) { return allowed(cur, n[0]); }).map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['today', 'cars', 'page', 'sales', 'account', 'reviews', 'customers', 'appointments', 'report', 'team', 'plan', 'locations'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
+          '<div class="hq-more" id="hqMore" hidden>' + (cur.kind === 'dealer' ? [['cars', 'Your cars', 'car']] : WAIT_KINDS.indexOf(cur.kind) >= 0 ? [['today', 'Today (front desk)', 'bell']] : []).concat([['appointments', 'Appointments', 'cal'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['page', 'My page', 'wrench'], ['sales', 'Sales', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear'], ['account:hqIdea', 'Send us an idea', 'msg']]).filter(function (n) { return allowed(cur, n[0].split(':')[0]); }).map(function (n) { return '<button type="button" data-tab="' + n[0] + '">' + icon(n[2], 18) + n[1] + '</button>'; }).join('') + '<a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a></div>';
         var navClick = function (e) {
           var b = e.target.closest('[data-tab],[data-go]'); if (!b) return;
           var t = b.getAttribute('data-tab') || b.getAttribute('data-go');
@@ -1843,7 +1886,7 @@
         var body = shell.querySelector('#hqBody');
         // Team members: hide buttons that lead to screens their role can't open.
         var hideBlocked = function () { if (cur.role === 'owner') return; [].forEach.call(body.querySelectorAll('[data-go],[data-tab]'), function (b) { var t = (b.getAttribute('data-go') || b.getAttribute('data-tab')).split(':')[0]; if (!allowed(cur, t)) b.style.display = 'none'; }); };
-        if (tab === 'messages') messages(body, extra); else Promise.resolve(({ overview: overview, page: myPage, cars: hqCars, report: hqReport, team: hqTeam, locations: hqLocations, plan: hqPlan, posts: posts, sales: sales, reviews: reviews, account: settings, requests: requests, customers: customers, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra)).then(hideBlocked);
+        if (tab === 'messages') messages(body, extra); else Promise.resolve(({ overview: overview, page: myPage, cars: hqCars, report: hqReport, team: hqTeam, locations: hqLocations, plan: hqPlan, posts: posts, sales: sales, reviews: reviews, account: settings, requests: requests, customers: customers, today: todayScreen, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra)).then(hideBlocked);
         var y = shell.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
       }
       function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h2 class="hq-h">' + title + (badge ? ' <em>' + badge + '</em>' : '') + '</h2>'; }
@@ -1886,7 +1929,7 @@
           (cur.status !== 'live' ? '<div class="hq-note">' + (cur.status === 'pending' ? 'Your page is waiting for our check. Only you can see it. We’ll call or text you at ' + esc(cur.phone || 'your number') + ' to confirm you’re the owner. Counts start when it’s live.' : 'Your page isn’t showing to drivers right now. Questions? Write to hello@carvessa.app.') + '</div>' : '') +
           '<div class="hq-kpis">' + KPI.map(function (k) { return '<button type="button" class="hq-kpi" data-kpi="' + k[0] + '"><span class="kh">' + icon(k[1], 18) + k[2] + icon('chev', 16) + '</span><b>' + k[3] + '</b><small>' + (k[0] === 'sales' ? k[4] : 'last 30 days') + '</small>' + sparkline(days.map(function (d) { return per[k[0]][d] || 0; })) + '</button>'; }).join('') + '</div>' +
           '<div id="hqKpiD"></div>' +
-          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-line" id="hqLine"></div>' : '') + '<div class="hq-card hq-closed" id="hqClosed"></div>' +
+          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<button type="button" class="hq-today-lk" data-go="today">' + icon('bell', 18) + '<span><b>Open the Today screen</b><small>Line, today’s cars, wait and closed in one place. Good on a tablet by the counter.</small></span>' + icon('chev', 16) + '</button><div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-line" id="hqLine"></div>' : '') + '<div class="hq-card hq-closed" id="hqClosed"></div>' +
           '<h3 class="hq-sec">Quick actions</h3><div class="hq-qas">' +
             [['messages', 'msg', 'blue', 'Answer messages', newMsg ? newMsg + ' waiting for you' : 'All caught up', newMsg], ['posts', 'tag', 'green', 'Post a special', 'Your followers get an alert', 0], ['page:fSvcLab', 'wrench', 'orange', 'Edit services and prices', svc.count ? svc.count + ' service' + (svc.count > 1 ? 's' : '') : 'Add your first one', 0], ['reviews', 'star', 'gold', 'Reply to reviews', rvs.count ? rvs.count + ' need' + (rvs.count > 1 ? '' : 's') + ' a reply' : 'All replied', rvs.count]].map(function (q) {
               return '<button type="button" class="hq-qa" data-go="' + q[0] + '"><span class="qi ' + q[2] + '">' + icon(q[1], 22) + '</span><b>' + q[3] + '</b><small>' + q[4] + '</small>' + (q[5] ? '<em>' + q[5] + '</em>' : '') + '</button>';
@@ -2137,7 +2180,7 @@
         var r = await sb.from('business_line').select('id, driver_name, car, created_at').eq('business_id', cur.id).eq('status', 'waiting').gte('created_at', new Date(Date.now() - 12 * 3600e3).toISOString()).order('created_at');
         var list = r.data || [], t = function (iso) { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
         var on = lineOpen(Object.assign({}, cur, { status: cur.status }));
-        box.innerHTML = '<div class="hq-ch"><b>Line today' + (list.length ? ' · ' + list.length : '') + '</b><button type="button" class="linkish" data-ln="refresh">Refresh</button></div>' +
+        box.innerHTML = '<div class="hq-ch"><b>Line today' + (list.length ? ' · ' + list.length : '') + '</b><span class="ln-top"><a class="linkish" href="/business/flyer/?line=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 14) + ' Window sign</a><button type="button" class="linkish" data-ln="refresh">Refresh</button></span></div>' +
           (list.length ? list.map(function (x, i) { return '<div class="ln-row" data-l="' + x.id + '"><span class="ln-n">' + (i + 1) + '</span><div><b>' + esc(x.driver_name) + (x.car ? ' · ' + esc(x.car) : '') + '</b><small>Held a spot at ' + t(x.created_at) + '</small></div><div class="ln-b"><button type="button" class="bz-btn bz-small" data-ln="here">Here · check in</button><button type="button" class="bz-btn soft bz-small" data-ln="call">Tell them to come in</button><button type="button" class="linkish" data-ln="remove" aria-label="Take ' + esc(x.driver_name) + ' off the line">Remove</button></div></div>'; }).join('')
             : '<p class="hq-fine" style="margin:4px 0 0">' + (on ? 'No one in line. Drivers see “Get in line” on your page while your wait time shows.' : 'Set a wait time above and drivers can hold a spot from your page. “No walk-ins” turns the line off.') + '</p>') +
           '<div class="bz-msg" role="status"></div>';
@@ -2149,8 +2192,8 @@
           bt.disabled = true;
           var y = await sb.rpc('line_shop', { l: row.getAttribute('data-l'), action: a });
           if (y.error) { bt.disabled = false; m.className = 'bz-msg bad'; m.textContent = (y.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t work.'; return; }
-          await lineCard(box); var m2 = box.querySelector('.bz-msg');
-          m2.className = 'bz-msg good'; m2.textContent = a === 'here' ? 'Checked in. Find them in Appointments › In the shop today to move the tracker along.' : a === 'call' ? (y.data && y.data.ok === false ? 'They turned off messages from you.' : 'Sent: “We’re ready for you. Come on in!”') : 'Taken off the line.';
+          await lineCard(box); if (document.getElementById('tdAppts')) todayAppts(document.getElementById('tdAppts')); var m2 = box.querySelector('.bz-msg');
+          m2.className = 'bz-msg good'; m2.textContent = a === 'here' ? (document.getElementById('tdAppts') ? 'Checked in. They’re in Today’s cars: tap each step as you go.' : 'Checked in. Find them in Today (or Appointments) to move the tracker along.') : a === 'call' ? (y.data && y.data.ok === false ? 'They turned off messages from you.' : 'Sent: “We’re ready for you. Come on in!”') : 'Taken off the line.';
         };
       }
       // Price ranges editor (picture 431 A): low–high per service and size, plus 'What changes the price?'.
@@ -2192,12 +2235,46 @@
           await priceRanges(box, G, svcList); var m2 = box.querySelector('.bz-msg'); m2.className = 'bz-msg good'; m2.textContent = rows.length ? 'Saved. ' + rows.length + ' price range' + (rows.length === 1 ? '' : 's') + ' show on your page.' : 'Saved. No price ranges show on your page.';
         };
       }
+      // Front desk 'Today' screen (picture 434 idea 1, FREE): line, today's cars with the tracker, wait and closed in one place.
+      async function todayScreen(el) {
+        el.innerHTML = head('FRONT DESK', 'Today', new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })) +
+          '<div class="td-grid"><div class="td-col"><div class="hq-card hq-line" id="hqLine"></div><div class="hq-card td-appts" id="tdAppts"></div></div>' +
+          '<div class="td-col"><div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-closed" id="hqClosed"></div></div></div>' +
+          '<p class="hq-fine">Updates by itself every minute. Leave it open on a tablet or computer by the counter.</p>';
+        waitCard(el.querySelector('#hqWait')); closedCard(el.querySelector('#hqClosed')); lineCard(el.querySelector('#hqLine')); todayAppts(el.querySelector('#tdAppts'));
+        var tick = setInterval(function () {
+          if (!el.isConnected || !el.querySelector('#tdAppts')) { clearInterval(tick); return; }
+          if (el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; // don't redraw while typing
+          lineCard(el.querySelector('#hqLine')); todayAppts(el.querySelector('#tdAppts'));
+        }, 60000);
+      }
+      async function todayAppts(box) {
+        var bk = (await sb.from('business_booking').select('tz').eq('business_id', cur.id).maybeSingle()).data, tz = (bk && bk.tz) || 'America/New_York';
+        var dayOf = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: tz }); }, todayTz = dayOf(new Date().toISOString());
+        var r = await sb.from('appointments').select(APCOLS).eq('business_id', cur.id).in('status', ['confirmed', 'came']).gte('starts_at', new Date(Date.now() - 20 * 3600e3).toISOString()).lte('starts_at', new Date(Date.now() + 20 * 3600e3).toISOString()).order('starts_at');
+        var list = (r.data || []).filter(function (a) { return dayOf(a.starts_at) === todayTz; }), time = function (iso) { return new Date(iso).toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }); };
+        var waiting = list.filter(function (a) { return a.stage !== 'ready'; }).length;
+        box.innerHTML = '<div class="hq-ch"><b>Today’s cars' + (list.length ? ' · ' + list.length : '') + '</b>' + (list.length ? '<span class="hq-fine" style="margin:0">' + (waiting ? waiting + ' not ready yet' : 'All ready') + '</span>' : '') + '</div>' +
+          (list.length ? list.map(function (a) { var at = STAGES.map(function (x) { return x[0]; }).indexOf(a.stage);
+            return '<div class="td-row" data-a="' + a.id + '"><div class="td-who"><b>' + esc(time(a.starts_at)) + ' · ' + esc(a.driver_name) + '</b><small>' + esc(a.service) + (a.car ? ' · ' + esc(a.car) : '') + '</small></div>' +
+              '<div class="ap-trk" role="group" aria-label="Tell ' + esc(a.driver_name) + ' where their car is">' + STAGES.map(function (x, i) { return '<button type="button" class="ap-st' + (i <= at ? ' done' : '') + (i === at ? ' now' : '') + '" data-tst="' + x[0] + '" aria-pressed="' + (i === at) + '">' + x[1] + '</button>'; }).join('') + '</div><div class="bz-msg" role="status"></div></div>'; }).join('')
+            : '<p class="hq-fine" style="margin:4px 0 0">No booked cars today. Walk-ins you check in from the line show up here.</p>');
+        box.onclick = async function (e) {
+          var bt = e.target.closest('[data-tst]'); if (!bt) return;
+          var row = bt.closest('[data-a]'), m = row.querySelector('.bz-msg'), a = list.filter(function (x) { return x.id === row.getAttribute('data-a'); })[0];
+          bt.disabled = true; m.className = 'bz-msg'; m.textContent = 'Telling ' + a.driver_name + '…';
+          var x = await sb.rpc('appt_stage', { a: a.id, st: bt.getAttribute('data-tst') });
+          if (x.error) { bt.disabled = false; m.className = 'bz-msg bad'; m.textContent = (x.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t save.'; return; }
+          await todayAppts(box); var r2 = box.querySelector('[data-a="' + a.id + '"] .bz-msg'); if (r2) { r2.className = 'bz-msg good'; r2.textContent = 'Sent to ' + a.driver_name + '.'; }
+        };
+      }
       // Closed days card on Home (picture 430 idea 4, FREE): 'Closed today' in one tap, or pick future days with a short note.
       function closedCard(box) {
         var list = (cur.closed_days || []).filter(function (x) { return x.d >= today(); }), t = today(), shut = !!closedOn(cur, t);
         box.innerHTML = '<div class="hq-ch"><b>' + icon('cal', 18) + ' Closed days</b>' + (shut ? '<span class="hq-c wait">Closed today</span>' : '') + '</div>' +
           '<p class="hq-fine" style="margin:4px 0 8px">Holiday, family day or bad weather? Your page says “Closed”, booking skips the day' + (WAIT_KINDS.indexOf(cur.kind) >= 0 ? ', and the wait time and line turn off' : '') + '.</p>' +
           '<div class="bz-row"><button type="button" class="bz-btn ' + (shut ? 'soft ' : '') + 'bz-small" data-cd="today">' + (shut ? 'We’re open today after all' : 'We’re closed today') + '</button><button type="button" class="linkish" data-cd="add">＋ Add a closed day</button></div>' +
+          (function () { var hs = holidaysSoon(120).filter(function (h) { return !closedOn(cur, h[0]); }).slice(0, 5); return hs.length ? '<div class="cd-hol"><b>Holidays coming up</b><span class="hq-fine">Tap the ones you close for.</span><div class="bz-chips">' + hs.map(function (h) { return '<button type="button" data-hol="' + h[0] + '" data-holn="' + esc(h[1]) + '">' + esc(h[1]) + ' · ' + esc(shortDay(h[0])) + '</button>'; }).join('') + '</div></div>' : ''; })() +
           '<div class="cd-add" hidden><div class="bz-two"><label class="bz-f"><span>Day</span><input type="date" id="cdDay" min="' + t + '" max="' + addDays(400) + '"></label><label class="bz-f"><span>Note (optional)</span><input id="cdNote" maxlength="60" placeholder="Christmas"></label></div><button type="button" class="bz-btn bz-small" data-cd="save">Save closed day</button></div>' +
           (list.length ? '<div class="cd-list">' + list.map(function (x) { return '<div class="cd-it"><span><b>' + esc(x.d === t ? 'Today' : shortDay(x.d)) + '</b>' + (x.n ? ' · ' + esc(x.n) : '') + '</span><button type="button" class="qr-x" data-cdx="' + x.d + '" aria-label="Open again on ' + esc(shortDay(x.d)) + '">✕</button></div>'; }).join('') + '</div>' : '') +
           '<div class="bz-msg" role="status"></div>';
@@ -2208,8 +2285,9 @@
           var wb = document.getElementById('hqWait'); if (wb) waitCard(wb); var lb = document.getElementById('hqLine'); if (lb) lineCard(lb);
         };
         box.onclick = function (e) {
-          var b2 = e.target.closest('[data-cd],[data-cdx]'); if (!b2) return;
+          var b2 = e.target.closest('[data-cd],[data-cdx],[data-hol]'); if (!b2) return;
           var a = b2.getAttribute('data-cd'), dx = b2.getAttribute('data-cdx');
+          if (b2.hasAttribute('data-hol')) { var hd = b2.getAttribute('data-hol'), hn = b2.getAttribute('data-holn'); save(list.filter(function (x) { return x.d !== hd; }).concat([{ d: hd, n: hn }]), 'Saved. Closed ' + shortDay(hd) + ' · ' + hn + '.'); return; }
           if (dx) { save(list.filter(function (x) { return x.d !== dx; }), 'Open again on ' + (dx === t ? 'today' : shortDay(dx)) + '.'); return; }
           if (a === 'add') { var f = box.querySelector('.cd-add'); f.hidden = !f.hidden; if (!f.hidden) box.querySelector('#cdDay').focus(); return; }
           if (a === 'today') { save(shut ? list.filter(function (x) { return x.d !== t; }) : list.concat([{ d: t }]), shut ? 'You’re open today. Your page shows your hours again.' : 'Done. Your page says “Closed today”.'); return; }
@@ -2457,10 +2535,18 @@
         el.innerHTML = head('YOUR PLAN', pro ? 'You’re on Pro' : 'You’re on Free', pro ? (cur.pro_until ? 'until ' + new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pro') : 'Free') +
           '<div class="pl-g"><div class="pl-c' + (pro ? '' : ' on') + '"><h3>Free</h3><div class="pl-p">$0 <small>forever</small></div><ul>' + FREE.map(li).join('') + '</ul>' + (pro ? '' : '<span class="pl-now">Your plan</span>') + '</div>' +
           '<div class="pl-c pro' + (pro ? ' on' : '') + '"><h3>Pro</h3><div class="pl-p">$49.99 <small>a year</small></div><p class="hq-fine">Everything in Free, plus:</p><ul>' + PRO.map(li).join('') + '</ul>' +
-          (pro ? '<span class="pl-now">Your plan</span>' : '<button type="button" class="bz-btn" id="plGo">Go Pro · $49.99/year</button><div class="bz-msg" id="plM" role="status"></div>') + '</div></div>' +
+          (pro ? '<span class="pl-now">Your plan</span>' + (cur.pro_trial_at && cur.pro_until ? '<p class="pl-trial">Free week · ends ' + esc(new Date(cur.pro_until).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) + '. Nothing is charged; you go back to Free by yourself and keep what you built.</p>' : '')
+            : (cur.role === 'owner' && !cur.pro_trial_at && !cur.group_id ? '<button type="button" class="bz-btn" id="plTry">Try Pro free for 7 days</button><p class="hq-fine" style="margin:6px 0 0">No card needed. Nothing is charged. After 7 days you go back to Free by yourself.</p>' : '') +
+              '<button type="button" class="bz-btn' + (cur.role === 'owner' && !cur.pro_trial_at && !cur.group_id ? ' soft' : '') + '" id="plGo">Go Pro · $49.99/year</button><div class="bz-msg" id="plM" role="status"></div>') + '</div></div>' +
           '<p class="hq-fine">Every plan: no business pays to rank higher. “Page on Carvessa” stays in your footer. Cancel anytime.</p>' +
           (team ? '<div class="hq-card"><b>Team only</b><p class="hq-fine">Turn Pro on by hand (founding shops, trials) until payments open.</p><div class="bz-row"><button type="button" class="bz-btn soft bz-small" data-pl="pro">Pro for 1 year</button><button type="button" class="bz-btn soft bz-small" data-pl="free">Back to Free</button></div></div>' : '');
         var plGo = el.querySelector('#plGo');
+        var plTry = el.querySelector('#plTry');
+        if (plTry) { if (q.get('trial') === '1') setTimeout(function () { plTry.scrollIntoView({ block: 'center' }); plTry.focus(); }, 200);
+          plTry.onclick = async function () { var m = el.querySelector('#plM'); plTry.disabled = true; var r = await sb.rpc('biz_pro_trial', { b: cur.id });
+            if (r.error) { plTry.disabled = false; m.className = 'bz-msg bad'; m.textContent = (r.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t work. Please try again.'; return; }
+            cur.plan = 'pro'; cur.pro_until = r.data; cur.pro_trial_at = new Date().toISOString(); PHOTO_MAX = 200; await hqPlan(el);
+            var m2 = el.querySelector('#plM') || el.querySelector('.pl-trial'); if (m2) { m2.className = (m2.className || '') + ' good'; } }; }
         if (plGo) plGo.onclick = function () { var m = el.querySelector('#plM'); m.className = 'bz-msg'; m.textContent = 'Pro opens soon. We’ll email you the day it does, and you keep everything you built.'; };
         el.onclick = async function (e) {
           var b2 = e.target.closest('[data-pl]'); if (!b2) return;
@@ -2990,7 +3076,7 @@
           var left = el.querySelectorAll('[data-chat].new').length, bd = shell.querySelector('#hqMsgN'), hm = el.querySelector('.hq-h em');
           if (bd) { bd.hidden = !left; bd.textContent = left; } if (hm) hm.textContent = left ? left + ' new' : 'all read';
           var main = el.querySelector('#chMain'); main.innerHTML = '<div id="chT1"></div><div class="bz-row">' + (c.status === 'open' ? '<button type="button" class="bz-btn soft bz-small" data-st="closed">Mark done</button>' : '<button type="button" class="bz-btn soft bz-small" data-st="open">Reopen</button>') + (c.status !== 'blocked' ? '<button type="button" class="bz-btn red bz-small" data-st="blocked">Block this driver</button>' : '') + '</div>';
-          loadTeam().then(function () { chatThread(main.querySelector('#chT1'), c, true, c.driver_name + (c.car ? ' · ' + c.car : ''), team.length ? whoSent : null, { bizId: cur.group_id || cur.id, pro: proOf(cur), goPlan: cur.role === 'owner' ? function () { go('plan'); } : null }); });
+          loadTeam().then(function () { chatThread(main.querySelector('#chT1'), c, true, c.driver_name + (c.car ? ' · ' + c.car : ''), team.length ? whoSent : null, { bizId: cur.group_id || cur.id, prOk: PR_KINDS.indexOf(cur.kind) >= 0 && cur.role !== 'front' && !cur.group_id, pro: proOf(cur), goPlan: cur.role === 'owner' ? function () { go('plan'); } : null }); });
           main.onclick = async function (e) {
             var v = e.target.getAttribute('data-st'); if (!v) return;
             if (v === 'blocked' && !confirm('Block this driver? They won’t be able to message you.')) return;
@@ -3738,6 +3824,22 @@
   }
 
   // ---------- Printable flyer with a QR code (share kit, picture 284) ----------
+  if (mode === 'flyer' && q.get('line')) {
+    // 'Scan to get in line' window sign (picture 434 idea 2): print, tape it to the door. The QR opens the line form.
+    (async function () {
+      var b = (await sb.from('businesses').select(PUB).eq('slug', q.get('line')).maybeSingle()).data;
+      if (!b) { root.innerHTML = '<div class="bz"><h1>This sign isn’t available</h1><p class="lead">Your page must be live first.</p><a class="bz-btn" href="/business/edit/">Open Business HQ</a></div>'; return; }
+      var url = 'https://carvessa.app/shops/?b=' + encodeURIComponent(b.slug) + '&line=1&src=qr', qr = window.qrcode ? window.qrcode(0, 'M') : null;
+      if (qr) { qr.addData(url); qr.make(); }
+      var br = brandOf(b), b1 = shade(br, 0.3), b2 = shade(br, 0.55), fg = onColor(b1);
+      root.innerHTML = '<div class="fy-tools"><button type="button" class="bz-btn" onclick="window.print()">' + icon('print', 18) + 'Print</button><a class="bz-btn soft" href="/business/edit/?tab=today">Back to Business HQ</a></div>' +
+        '<div class="fy lnc"><div class="fy-band" style="background:linear-gradient(150deg,' + b1 + ',' + b2 + ');color:' + fg + '"><p class="lnc-k">WALK-INS WELCOME</p><h1>Scan to get in line.</h1><p>See the wait, hold your spot, and wait in your car. We’ll message you when it’s your turn.</p></div>' +
+        '<div class="fy-b"><div class="fy-qr lnc-qr">' + (qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '') + '<b>Scan with your phone camera</b></div>' +
+        '<div class="fy-who"><b>' + esc(b.name) + '</b><span>' + esc([b.address, b.city].filter(Boolean).join(', ')) + '</span><ol class="lnc-steps"><li>Scan the code</li><li>Tap “Get in line”</li><li>Come in when we message you</li></ol></div></div>' +
+        '<div class="fy-foot"><span class="fy-logo">CAR<i>V</i>essa</span><span>Free. Only your first name shows.</span><span>carvessa.app/b/' + esc(b.slug) + '</span></div></div>';
+    })();
+    return;
+  }
   if (mode === 'flyer' && q.get('rv')) {
     // Review counter card (picture 428 idea 5): print, put it by the register. The QR opens the review form.
     (async function () {
@@ -3937,7 +4039,7 @@
           '<p class="s2-line">' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</p>' +
           '<div class="s2-chips">' + (waitOf(b) ? '<a href="#ov" class="wt ' + waitOf(b).cls + '">' + esc(waitOf(b).text) + '</a>' : '') + (openState ? '<a href="#ov" class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</a>' : '') + (reviews.length ? '<a href="#reviews">★ ' + avg.toFixed(1) + ' (' + reviews.length + ')</a>' : '') + (live ? '<span class="v">' + icon('check', 13) + 'Verified by Carvessa</span>' : '') + mh.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
           '<div class="s2-acts">' + mainBtn + (tel ? '<a class="sp-btn s2-glass" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 16) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + '<a class="sp-btn s2-glass" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a>' + (talk ? followBtn() : '') + '<button type="button" class="sp-btn s2-glass" id="spShare" aria-label="Share this page">' + icon('share', 16) + '<span class="s2-sh">Share</span></button></div>' +
-        '</div></div>' + (hv.credit ? '<a class="shop-credit" href="' + esc(hv.credit[1]) + '" target="_blank" rel="noopener nofollow">Photo: ' + esc(hv.credit[0]) + ' · CC BY</a>' : '') + '</section>' +
+        '</div></div>' + (hv.credit ? '<a class="shop-credit" href="' + esc(hv.credit[1]) + '" target="_blank" rel="noopener nofollow">Photo: ' + esc(hv.credit[0]) + (hv.credit[0] === 'Pexels' ? '' : ' · CC BY') + '</a>' : '') + '</section>' +
         '<div class="s2-in s2-body">' +
           (!live ? '<div class="shop-pre">Preview: only you can see this page. It goes live after we confirm you’re the owner (we’ll call or text you).</div>' : '') +
           (isOwner ? '<p class="sp-own">This is your page. Drivers also see Follow, Message and Get a quote. Add photos, posts and prices in <a href="/business/edit/?tab=page">Business HQ</a>.</p>' : '') +
@@ -4115,8 +4217,10 @@
           var lv = lineBox.querySelector('#lnLeave');
           if (lv) lv.onclick = async function () { if (!confirm('Leave the line?')) return; await sb.rpc('line_leave', { b: b.id }); drawLine(); };
         };
-        drawLine();
+        await drawLine();
+        if (q.get('line') === '1') setTimeout(function () { lineBox.scrollIntoView({ block: 'center' }); var g = lineBox.querySelector('#lnGo'); if (g) g.click(); }, 300);
       })();
+      else if (q.get('line') === '1') setTimeout(function () { var h = root.querySelector('#hours'); if (h) h.scrollIntoView({ block: 'start' }); }, 300); // line closed: show hours, wait or 'Closed today'
       var wr = root.querySelector('#rvWrite');
       // Get more reviews kit (picture 428 idea 5): the shop's review link / QR card opens the form right away.
       if (wr && q.get('review') === '1') setTimeout(function () { var sec = root.querySelector('#reviews'); if (sec) sec.scrollIntoView({ block: 'start' }); wr.click(); }, 400);
@@ -4156,7 +4260,7 @@
       async function drawBooked() {
         var old = root.querySelector('.bk-strip'); if (old) old.remove();
         var uu = user || (await sb.auth.getUser()).data.user; if (!uu || isOwner) return;
-        var r2 = await sb.from('appointments').select(APCOLS).eq('business_id', b.id).in('status', ['requested', 'confirmed', 'offered']).gte('starts_at', new Date(Date.now() - 3600e3).toISOString()).order('starts_at').limit(1);
+        var r2 = await sb.from('appointments').select(APCOLS).eq('business_id', b.id).eq('driver', uu.id).in('status', ['requested', 'confirmed', 'offered']).gte('starts_at', new Date(Date.now() - 3600e3).toISOString()).order('starts_at').limit(1);
         var a = (r2.data || [])[0]; if (!a) return;
         var tz = (bk && bk.tz) || 'America/New_York';
         var txt = a.status === 'confirmed' ? 'You’re booked: ' + whenText(a.starts_at, tz) : a.status === 'offered' ? b.name + ' offered a new time. Tap to answer.' : 'Waiting for ' + b.name + ' to confirm: ' + whenText(a.starts_at, tz);

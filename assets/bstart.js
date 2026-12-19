@@ -15,6 +15,8 @@
   var COLORS = [['#1F5FBF', 'Blue'], ['#B91C1C', 'Red'], ['#0F766E', 'Teal'], ['#14213D', 'Navy'], ['#B4500C', 'Orange'], ['#6D28D9', 'Purple'], ['#1A7F4B', 'Green'], ['#10151B', 'Black']];
   var S = load() || { step: 0, name: '', kind: 'repair', design: '', color: '#1F5FBF', theme: 'bold', logo: '', city: '', address: '', phone: '', hours: '', website: '' };
   if (KN[q.get('kind')]) S.kind = q.get('kind');
+  if (q.get('pro') === '1') S.pro = 1; // from the Pro card: sign-up ends on 'Start my free Pro week'
+  if (q.get('name') && q.get('name').trim().length >= 2) { S.name = q.get('name').trim().slice(0, 60); S.step = 0; } // from the 'Your address' box on the home and business pages
   if (DOF[q.get('design')]) { S.design = q.get('design'); if (S.step > 1) S.step = 1; }
   if (!DOF[S.design]) S.design = freeFor(S.kind);
   var view = 'desktop', found = [], timer = null;
@@ -128,7 +130,7 @@
       localStorage.setItem('carvessa:pagedraft:more', JSON.stringify({ at: Date.now(), extra: {}, photos: [], logo: S.logo || null }));
     } catch (er) { /* private mode: the sign-up still works, they type it again */ }
     var d = DOF[S.design], live = d && d[3] ? S.design : freeFor(S.kind);
-    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme;
+    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '');
   }
   draw();
 })();
