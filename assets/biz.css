@@ -981,3 +981,15 @@ html.bz-hqfull .hq{border-radius:0!important;box-shadow:none!important;min-heigh
 .rv-g{display:flex;flex-direction:column;gap:4px;margin-top:10px;background:#F4F6FA;border-radius:12px;padding:12px}.rv-g span{font-size:14px;color:#4A5568}
 .fy-qr.two{width:auto;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.fy-qr.two>div{width:130px}.fy-qr.two>div span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}.fy-qr.two svg{width:126px;height:126px}.fy-qr.two b{width:100%}
 .rvc .fy-b{flex-wrap:wrap}.rvc .fy-who{flex:1 1 200px;min-width:200px}
+/* Instant price range (picture 431 A) */
+button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line,#EEF1F6);text-align:left;cursor:pointer;padding-left:0;padding-right:0}
+.shop-svc.pr-row b{color:#1F5FBF;white-space:nowrap}.shop-svc.pr-row small{font-weight:600;color:#4A5568;font-size:12px}
+.pr-sz{margin:6px 0 4px}.pr-big{font-weight:800;font-size:32px;margin:8px 0 4px;letter-spacing:-.01em}
+.pr-tag{display:inline-block;background:#E3ECFA;color:#123A78;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px}
+.pr-why{background:#FFF7E6;color:#6B4E12;border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px}.pr-acts{margin-top:12px}
+.pr-ed h4 small{font-weight:600;letter-spacing:0;text-transform:none;color:#4A5568}
+.pr-svc{border-top:1px solid #EEF1F6;padding:8px 0}.pr-svc summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;min-height:32px;align-items:center}.pr-svc summary span{color:#4A5568;font-size:14px}
+.pr-grid{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:6px 8px;align-items:center;margin-top:8px;font-size:14px}.pr-grid small{font-size:12px;color:#4A5568;font-weight:700}.pr-grid em{font-style:normal;color:#4A5568;font-size:12px}
+.pr-grid input{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid #D6DDE8;border-radius:9px;padding:7px 8px;min-height:38px}
+@media (max-width:420px){.pr-grid{grid-template-columns:minmax(0,1fr) 74px 74px}}
+.hq[data-look=dark] .pr-svc{border-color:#2C3038}.hq[data-look=dark] .pr-svc summary span,.hq[data-look=dark] .pr-grid small,.hq[data-look=dark] .pr-grid em,.hq[data-look=dark] .pr-ed h4 small{color:#B8C0CC}

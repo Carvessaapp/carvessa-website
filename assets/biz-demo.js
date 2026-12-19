@@ -71,6 +71,9 @@
       { id: uid(), business_id: BIZ, amount: SHOP ? 69 : 15200, note: SHOP ? 'Oil change' : '2017 Escape', day: ago(13).slice(0, 10), created_at: ago(13) }],
     business_stats: (function () { var o = []; for (var d = 0; d < 30; d++) { var day = ago(d).slice(0, 10); o.push({ business_id: BIZ, day: day, kind: 'view', n: 3 + ((d * 7) % 9) }); if (d % 3 === 0) o.push({ business_id: BIZ, day: day, kind: 'call', n: 1 + (d % 2) }); if (d % 4 === 0) o.push({ business_id: BIZ, day: day, kind: 'directions', n: 1 }); } return o; })(),
     business_replies: [],
+    business_price_ranges: SHOP && !DK.match(/lender|insurance/) ? [
+      { business_id: BIZ, service: 'Front brake pads', car_lo: 149, car_hi: 189, big_lo: 179, big_hi: 229, lux_lo: 219, lux_hi: 289, extra: 'Rotors, if they’re worn: +$90–$140', updated_at: new Date().toISOString() },
+      { business_id: BIZ, service: 'Oil change (synthetic)', car_lo: 69, car_hi: 89, big_lo: 89, big_hi: 109, lux_lo: null, lux_hi: null, extra: 'Some cars need more oil', updated_at: new Date().toISOString() }] : [],
     business_line: SHOP ? [{ id: 'demo-line-1', business_id: BIZ, driver: D3, driver_name: 'Ana', car: '2016 Nissan Altima', status: 'waiting', created_at: new Date(Date.now() - 12 * 60e3).toISOString() }, { id: 'demo-line-2', business_id: BIZ, driver: 'demo-dee', driver_name: 'Dee', car: '2019 Honda Accord', status: 'waiting', created_at: new Date(Date.now() - 4 * 60e3).toISOString() }] : [],
     service_reminders: SHOP ? [{ id: uid(), business_id: BIZ, driver: D2, service: 'Oil change', car: '2019 Honda Accord', due_on: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), status: 'waiting', created_at: ago(140) },
       { id: uid(), business_id: BIZ, driver: D3, service: 'Tire rotation', car: '2016 Nissan Altima', due_on: new Date(Date.now() + 95 * 864e5).toISOString().slice(0, 10), status: 'waiting', created_at: ago(85) }] : [],
@@ -199,6 +202,7 @@
   if (/[?&]greview=1/.test(location.search)) DB.businesses[0].google_review = 'https://g.page/r/demo-example/review';
   if (/[?&]closed=1/.test(location.search)) { var cdT = new Date(), cdD = cdT.getFullYear() + '-' + String(cdT.getMonth() + 1).padStart(2, '0') + '-' + String(cdT.getDate()).padStart(2, '0'); DB.businesses[0].closed_days = [{ d: cdD, n: 'Family day' }, { d: cdT.getFullYear() + '-12-31', n: 'New Year’s Eve' }].filter(function (x) { return x.d >= cdD; }); }
   var WQ = /[?&]wait=(-1|0|15|30|45|60)/.exec(location.search); if (WQ) { DB.businesses[0].wait_min = +WQ[1]; DB.businesses[0].wait_at = new Date(Date.now() - 8 * 60e3).toISOString(); }
+  if (/[?&]as=driver/.test(location.search)) USER.user_metadata.my_cars = [{ year: 2019, make: 'Honda', model: 'Accord', miles: 61000 }];
   if (/[?&]as=driver/.test(location.search) && SHOP) { DB.businesses[0].owner = 'someone-else'; DB.businesses[0].plan = 'pro'; DB.biz_chats[0].driver = USER.id; DB.biz_messages.forEach(function (m) { if (m.chat_id === DB.biz_chats[0].id && !m.from_business) m.sender = USER.id; }); }
   // More than one location (picture 427 A): &locs=1 adds two sample locations to the main page.
   if (/[?&]locs=1/.test(location.search)) {

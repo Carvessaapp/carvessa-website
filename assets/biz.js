@@ -161,6 +161,14 @@
   // ---------- Brand color (picture 288 color A: match my logo) ----------
   // Live wait time (picture 428 idea 4): shown only while it's under 2 hours old, so it's never stale.
   var WAIT_KINDS = ['repair', 'tires', 'body', 'detail', 'tow', 'other'];
+  // Instant price range (picture 431 A): the shop's own low–high prices, by size. Never our numbers.
+  var PR_KINDS = ['repair', 'tires', 'body', 'detail'];
+  var PR_SIZES = [['car', 'Car or small SUV'], ['big', 'Big SUV or truck'], ['lux', 'Luxury or European']];
+  var LUX_MAKES = /^(bmw|mercedes|mercedesbenz|audi|lexus|acura|infiniti|volvo|porsche|landrover|rangerover|jaguar|genesis|cadillac|lincoln|tesla|mini|volkswagen|vw|alfaromeo|maserati|fiat|saab)$/;
+  var BIG_MODELS = /(f150|f250|f350|silverado|sierra|ram|tundra|tacoma|tahoe|suburban|yukon|expedition|explorer|highlander|pilot|4runner|sequoia|durango|traverse|telluride|palisade|pathfinder|armada|grandcherokee|wrangler|colorado|canyon|ranger|frontier|ridgeline|titan|gladiator|odyssey|sienna|pacifica|carnival|atlas|ascent|bronco|acadia|enclave|blazer|passport|santacruz|maverick|transit|promaster|sprinter)/;
+  var sizeOf = function (c) { if (!c) return null; var mk = normCar(c.make), md = normCar(c.model); if (!mk) return null; if (LUX_MAKES.test(mk)) return 'lux'; if (BIG_MODELS.test(md)) return 'big'; return md ? 'car' : null; };
+  var prSpan = function (r) { var lo = null, hi = null; PR_SIZES.forEach(function (z) { var a = r[z[0] + '_lo'], b2 = r[z[0] + '_hi']; if (a != null) { lo = lo == null ? +a : Math.min(lo, +a); hi = hi == null ? +b2 : Math.max(hi, +b2); } }); return lo == null ? null : [lo, hi]; };
+  var prText = function (lo, hi) { return lo === hi ? money(lo) : money(lo) + '–' + money(hi); };
   // Closed days (picture 430 idea 4): [{d: 'YYYY-MM-DD', n: 'note'}], the shop's own calendar days.
   var closedOn = function (b, d) { return ((b && b.closed_days) || []).filter(function (x) { return x.d === d; })[0] || null; };
   var closedToday = function (b) { return closedOn(b, today()); };
@@ -2104,6 +2112,7 @@
         form(cur, s.data || [], async function (row, svcs) {
           var x = await sb.from('businesses').update(row).eq('id', cur.id).select(MINE).single(); if (x.error) throw x.error;
           await saveServices(svcBiz, svcs);
+          if (prBox) priceRanges(prBox, svcBiz, svcs);
           var was = cur.status; Object.assign(cur, x.data);
           var m = el.querySelector('#fMsg'); m.className = 'bz-msg good';
           m.textContent = cur.status === 'pending' && was === 'live' ? 'Saved. You changed your name, address or phone, so we’ll check it again before it shows.' : 'Saved.';
@@ -2111,6 +2120,8 @@
           var pkEl = shell.querySelector('a.hq-pick'); if (pkEl) pkEl.firstChild.textContent = cur.name;
         }, el.querySelector('#hqForm'));
         moreEditor(el.querySelector('#hqMoreBox'), cur);
+        var prBox = null;
+        if (PR_KINDS.indexOf(cur.kind) >= 0 && el.querySelector('#hqMoreBox')) { prBox = document.createElement('div'); prBox.id = 'hqPr'; prBox.className = 'hq-card pr-ed'; el.querySelector('#hqMoreBox').insertAdjacentElement('beforebegin', prBox); priceRanges(prBox, svcBiz, s.data || []); }
         if (cur.group_id) { var fn = el.querySelector('#fName'); if (fn) { fn.readOnly = true; fn.title = 'Change the name on your main location.'; } }
         if (focus) setTimeout(function () { var fh = el.querySelector('#hqForm'), f = (focus !== 'hqXtra' && fh && fh._go ? fh._go(focus === 'fHours' ? 'fWeek' : focus) : null) || el.querySelector('#' + focus); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (f.focus && /INPUT|TEXTAREA/.test(f.tagName)) f.focus(); } }, 200);
       }
@@ -2140,6 +2151,45 @@
           if (y.error) { bt.disabled = false; m.className = 'bz-msg bad'; m.textContent = (y.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t work.'; return; }
           await lineCard(box); var m2 = box.querySelector('.bz-msg');
           m2.className = 'bz-msg good'; m2.textContent = a === 'here' ? 'Checked in. Find them in Appointments › In the shop today to move the tracker along.' : a === 'call' ? (y.data && y.data.ok === false ? 'They turned off messages from you.' : 'Sent: “We’re ready for you. Come on in!”') : 'Taken off the line.';
+        };
+      }
+      // Price ranges editor (picture 431 A): low–high per service and size, plus 'What changes the price?'.
+      async function priceRanges(box, G, svcList) {
+        var names = (svcList || []).map(function (x) { return String(x.name || '').trim(); }).filter(Boolean);
+        var can = cur.role !== 'front' && !cur.group_id;
+        var r = await sb.from('business_price_ranges').select('*').eq('business_id', G), have = {};
+        (r.data || []).forEach(function (x) { have[x.service.toLowerCase()] = x; });
+        var num = function (v) { return v == null ? '' : String(+v); };
+        box.innerHTML = '<h4>' + icon('tag', 16) + ' PRICE RANGES <small>optional · free</small></h4>' +
+          '<p class="hq-fine" style="margin-top:0">Drivers want a number before they call. Add your own low–high price; add sizes if the price changes with the car. Your page shows it as “Estimate from this shop” and “final price at the shop”. Carvessa never makes up prices.</p>' +
+          (!names.length ? '<p class="hq-fine">Add your services above first, then come back here.</p>' :
+          (cur.group_id ? '<p class="hq-fine">Prices are shared by all your locations. Change them on your main location.</p>' : '') +
+          names.map(function (n, i) { var h = have[n.toLowerCase()] || {}, any = prSpan(h);
+            return '<details class="pr-svc"' + (any ? '' : '') + '><summary><b>' + esc(n) + '</b><span>' + (any ? prText(any[0], any[1]) : 'No range yet') + '</span></summary>' +
+              '<div class="pr-grid"><span></span><small>Low $</small><small>High $</small>' + PR_SIZES.map(function (z) { return '<span>' + z[1] + (z[0] === 'car' ? '' : ' <em>(optional)</em>') + '</span><input inputmode="decimal" data-pi="' + i + '" data-pk="' + z[0] + '_lo" value="' + num(h[z[0] + '_lo']) + '" aria-label="' + esc(n) + ', ' + z[1] + ', low price"' + (can ? '' : ' disabled') + '><input inputmode="decimal" data-pi="' + i + '" data-pk="' + z[0] + '_hi" value="' + num(h[z[0] + '_hi']) + '" aria-label="' + esc(n) + ', ' + z[1] + ', high price"' + (can ? '' : ' disabled') + '>'; }).join('') + '</div>' +
+              '<label class="bz-f" style="margin:8px 0 0"><span>What changes the price? (optional)</span><input data-pi="' + i + '" data-pk="extra" maxlength="120" placeholder="Rotors, if they’re worn: +$90–$140" value="' + esc(h.extra || '') + '"' + (can ? '' : ' disabled') + '></label></details>'; }).join('') +
+          (can ? '<div class="bz-row"><button type="button" class="bz-btn bz-small" id="prSave">Save price ranges</button></div>' : (cur.group_id ? '' : '<p class="hq-fine">Only the owner or a manager can change prices.</p>'))) +
+          '<div class="bz-msg" role="status"></div>';
+        var sv = box.querySelector('#prSave'); if (!sv) return;
+        sv.onclick = async function () {
+          var m = box.querySelector('.bz-msg'), rows = [], bad = '';
+          names.forEach(function (n, i) {
+            var row = { business_id: G, service: n }, get = function (k) { var v = box.querySelector('[data-pi="' + i + '"][data-pk="' + k + '"]').value.replace(/[$,\s]/g, ''); return v === '' ? null : Number(v); };
+            PR_SIZES.forEach(function (z) { var lo = get(z[0] + '_lo'), hi = get(z[0] + '_hi');
+              if (lo != null && hi == null) hi = lo; if (hi != null && lo == null) lo = hi;
+              if ((lo != null && (isNaN(lo) || lo < 0 || lo >= 100000)) || (hi != null && (isNaN(hi) || hi >= 100000))) bad = bad || n + ': use plain numbers, like 149.';
+              else if (lo != null && lo > hi) bad = bad || n + ': the low price is higher than the high price.';
+              row[z[0] + '_lo'] = lo; row[z[0] + '_hi'] = hi; });
+            row.extra = box.querySelector('[data-pi="' + i + '"][data-pk="extra"]').value.trim().slice(0, 120) || null;
+            if (prSpan(row)) rows.push(row);
+          });
+          m.className = 'bz-msg bad'; if (bad) { m.textContent = bad; return; }
+          sv.disabled = true;
+          var d = await sb.from('business_price_ranges').delete().eq('business_id', G);
+          var y = d.error ? d : rows.length ? await sb.from('business_price_ranges').insert(rows) : { error: null };
+          sv.disabled = false;
+          if (y.error) { m.textContent = 'That didn’t save. Please try again.'; return; }
+          await priceRanges(box, G, svcList); var m2 = box.querySelector('.bz-msg'); m2.className = 'bz-msg good'; m2.textContent = rows.length ? 'Saved. ' + rows.length + ' price range' + (rows.length === 1 ? '' : 's') + ' show on your page.' : 'Saved. No price ranges show on your page.';
         };
       }
       // Closed days card on Home (picture 430 idea 4, FREE): 'Closed today' in one tap, or pick future days with a short note.
@@ -3736,7 +3786,7 @@
       if (!b) { root.innerHTML = '<div class="bz"><h1>This page isn’t available</h1><p class="lead">It may be waiting for our check, or the link is wrong.</p><a class="bz-btn" href="/partners/">For businesses</a></div>'; return; }
       // More than one location (picture 427 A): services, prices and deals live on the main page; each location has its own page.
       var G = b.group_id || b.id;
-      var [s, ps, rv, me, fc, ly, lg, lm] = await Promise.all([
+      var [s, ps, rv, me, fc, ly, lg, lm, prr] = await Promise.all([
         sb.from('business_services').select('name, price_from, note').eq('business_id', G).order('sort'),
         sb.from('business_posts').select('id, kind, template, title, body, price, fine, who, until, codes, created_at').eq('business_id', G).order('created_at', { ascending: false }).limit(20),
         sb.rpc('business_reviews_public', { b: b.id }),
@@ -3744,8 +3794,10 @@
         sb.rpc('business_followers', { b: G }),
         sb.from('business_loyalty').select('active, stamps, reward').eq('business_id', b.id).maybeSingle(),
         sb.from('businesses').select('id, slug, loc_name, address, city, phone, hours, status').eq('group_id', G).eq('status', 'live'),
-        b.group_id ? sb.from('businesses').select('id, slug, loc_name, address, city, phone, hours, status').eq('id', G).eq('status', 'live') : { data: [b] }
+        b.group_id ? sb.from('businesses').select('id, slug, loc_name, address, city, phone, hours, status').eq('id', G).eq('status', 'live') : { data: [b] },
+        PR_KINDS.indexOf(b.kind) >= 0 ? sb.from('business_price_ranges').select('*').eq('business_id', G) : { data: [] }
       ]);
+      var PRM = {}; (prr.data || []).forEach(function (r) { if (prSpan(r)) PRM[r.service.toLowerCase()] = r; });
       var LOCS = (lm.data || []).concat(lg.data || []).filter(function (x, i, a) { return a.findIndex(function (y) { return y.id === x.id; }) === i; });
       if (LOCS.length < 2) LOCS = [];
       var locLabel = function (x) { return x.loc_name || x.city || 'Main location'; };
@@ -3809,12 +3861,13 @@
       var mh = moreHtml(b, talk);
       // Design top section (picture 420: 1 Clean Shop, 2 Lot, 3 Trust).
       var leadHtml = '';
-      var svcTile = function (x, cls, big) { return '<a class="shop-card sd-tile' + (cls ? ' ' + cls : '') + '" href="#svc"><b>' + esc(x.name) + '</b>' + (big ? '<span class="sd-big">' + (x.price_from != null ? money(x.price_from) : 'Ask') + '</span><small>' + (x.price_from != null ? 'from, estimate' : 'for a price') + '</small>' : '<small>' + (x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : 'Ask for a price') + '</small>') + '</a>'; };
+      var rgOf = function (x) { var p = PRM[x.name.toLowerCase()]; return p ? prSpan(p) : null; };
+      var svcTile = function (x, cls, big) { var rg = rgOf(x); return '<a class="shop-card sd-tile' + (cls ? ' ' + cls : '') + '" href="#svc"><b>' + esc(x.name) + '</b>' + (big ? '<span class="sd-big">' + (rg ? prText(rg[0], rg[1]) : x.price_from != null ? money(x.price_from) : 'Ask') + '</span><small>' + (rg ? 'estimate' : x.price_from != null ? 'from, estimate' : 'for a price') + '</small>' : '<small>' + (rg ? prText(rg[0], rg[1]) + ' est.' : x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : 'Ask for a price') + '</small>') + '</a>'; };
       var bestReview = reviews.slice().sort(function (a2, b2) { return b2.stars - a2.stars || (a2.created_at < b2.created_at ? 1 : -1); }).filter(function (x) { return x.body; })[0];
       var quoteBtn = function (label, cls) { return talk ? '<button type="button" class="sp-btn' + (cls ? ' ' + cls : '') + '" data-chat-kind="quote">' + icon('msg', 16) + label + '</button>' : ''; };
       var ph = (b.photos || []).filter(Boolean);
       if (design === 'clean_shop') {
-        var tiles = svcs.slice(0, 3).map(function (x) { return '<a class="shop-card sd-tile" href="#svc"><b>' + esc(x.name) + '</b><small>' + (x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : 'Ask for a price') + '</small></a>'; }).join('');
+        var tiles = svcs.slice(0, 3).map(function (x) { return '<a class="shop-card sd-tile" href="#svc"><b>' + esc(x.name) + '</b><small>' + (rgOf(x) ? prText(rgOf(x)[0], rgOf(x)[1]) + ' est.' : x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : 'Ask for a price') + '</small></a>'; }).join('');
         var top = reviews.slice().sort(function (a2, b2) { return b2.stars - a2.stars || (a2.created_at < b2.created_at ? 1 : -1); }).filter(function (x) { return x.body; })[0];
         leadHtml = (tiles || reviews.length || openState) ? '<section class="sd-lead">' + (tiles ? '<div class="sd-tiles">' + tiles + '</div>' : '') +
           (reviews.length ? '<a class="shop-card sd-rate" href="#reviews"><span class="sd-stars">' + '★★★★★'.slice(0, Math.round(avg)) + '</span> <b>' + avg.toFixed(1) + '</b> · ' + reviews.length + ' review' + (reviews.length === 1 ? '' : 's') + (top ? '<small>“' + esc(top.body.length > 90 ? top.body.slice(0, 88) + '…' : top.body) + '” · ' + esc(top.first_name) + '</small>' : '') + '</a>' : '') +
@@ -3846,7 +3899,7 @@
           (deals[0] ? '<a class="sd-note sd-deal" href="#deals">🏷 <b>Deal:</b> ' + esc(deals[0].title) + '</a>' : '') + (LY ? '<a class="sd-note" href="#loyalty">⭐ <b>Loyalty:</b> ' + LY.stamps + ' visits = ' + esc(LY.reward) + '</a>' : '') + '</section>';
       } else if (design === 'street') {
         leadHtml = '<section class="sd-lead sd-street"><h2>' + esc(b.offer || 'See our work.') + '</h2>' + (ph.length ? '<div class="sd-wall">' + ph.slice(0, 6).map(function (p2, i) { return '<a href="#photos" class="w' + (i % 6) + '"><img src="' + photoUrl(p2) + '" alt="Work photo ' + (i + 1) + '" loading="lazy"></a>'; }).join('') + '</div>' : '') +
-          (svcs.length ? '<div class="sd-chips">' + svcs.slice(0, 4).map(function (x) { return '<a href="#svc">' + esc(x.name) + (x.price_from != null ? ' · from ' + money(x.price_from) : '') + '</a>'; }).join('') + '</div>' : '') + '<div class="sd-row">' + quoteBtn('Get a quote', 'sd-loud') + '</div></section>';
+          (svcs.length ? '<div class="sd-chips">' + svcs.slice(0, 4).map(function (x) { return '<a href="#svc">' + esc(x.name) + (rgOf(x) ? ' · ' + prText(rgOf(x)[0], rgOf(x)[1]) : x.price_from != null ? ' · from ' + money(x.price_from) : '') + '</a>'; }).join('') + '</div>' : '') + '<div class="sd-row">' + quoteBtn('Get a quote', 'sd-loud') + '</div></section>';
       } else if (design === 'open247') {
         leadHtml = '<section class="sd-lead">' + (tel ? '<a class="sd-call" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 22) + 'Call now · ' + esc(b.phone) + '</a>' : '') +
           (svcs.length ? '<div class="sd-tiles sd-four">' + svcs.slice(0, 4).map(function (x) { return svcTile(x); }).join('') + '</div>' : '') +
@@ -3905,7 +3958,7 @@
                   '<button type="button" class="rv-flag" data-flag="' + x.id + '">Report</button><div class="rv-rep-box"></div></div>';
               }).join('') : '<p>' + (live ? 'No reviews yet. Been here? Be the first.' : 'Reviews start when the page is live.') + '</p>') + '</div></section>' + mh.end +
           '</div><aside class="s2-side">' +
-            (svcs.length || b.customer_parts ? '<section id="svc" class="s2-o4"><div class="shop-card"><h2>' + info.svc + '</h2>' + svcs.map(function (x) { return '<div class="shop-svc"><span>' + esc(x.name) + '</span><b>' + (x.price_from != null ? 'from ' + money(x.price_from) : 'Ask') + '</b></div>'; }).join('') + (b.customer_parts ? '<div class="shop-svc"><span>Customer parts</span><b>' + PARTS[b.customer_parts] + '</b></div>' : '') + '<div class="shop-note">' + (b.kind === 'credit_union' ? 'Set by the credit union. Not an offer from Carvessa.' : 'Prices set by the business. Ask for a written quote.') + '</div></div></section>' : '') +
+            (svcs.length || b.customer_parts ? '<section id="svc" class="s2-o4"><div class="shop-card"><h2>' + info.svc + '</h2>' + svcs.map(function (x, i) { var pr = PRM[x.name.toLowerCase()], sp = pr && prSpan(pr); return sp ? '<button type="button" class="shop-svc pr-row" data-pr="' + i + '"><span>' + esc(x.name) + '</span><b>' + prText(sp[0], sp[1]) + ' <small>est.</small> ›</b></button>' : '<div class="shop-svc"><span>' + esc(x.name) + '</span><b>' + (x.price_from != null ? 'from ' + money(x.price_from) : 'Ask') + '</b></div>'; }).join('') + (b.customer_parts ? '<div class="shop-svc"><span>Customer parts</span><b>' + PARTS[b.customer_parts] + '</b></div>' : '') + '<div class="shop-note">' + (b.kind === 'credit_union' ? 'Set by the credit union. Not an offer from Carvessa.' : 'Prices set by the business. Ask for a written quote.') + '</div></div></section>' : '') +
             '<section id="ov" class="s2-o7">' + hoursCard + contactCard + locsCard + (b.about ? '<div class="shop-card"><h2>About</h2>' + esc(b.about) + '</div>' : '') + '</section>' + mh.side +
             '<div class="s2-o5">' + lyHtml() + '</div>' +
             (info.tip ? '<div class="shop-card shop-tip s2-o8"><h2>' + info.tip[0] + '</h2>' + info.tip[1] + '</div>' : '') +
@@ -3998,6 +4051,7 @@
         var PRE = { tires: { car: car0, body: 'Price for 4 tires' + (size0 ? ', size ' + size0 : '') + ', installed and balanced, please.' }, dealer: { body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for ' }, credit_union: { body: 'Hi! I’d like a free car loan check-up. My current payment is about $' }, body: { body: 'Estimate please. I added photos: close, middle and far away.' }, insurance: { body: 'Hi! Could I get a quote for this car? ' }, detail: { body: 'Hi! I’d like to book a detail for my ' } };
         var pre = preKey ? PRE[preKey] : null, carName = kEl.getAttribute('data-car');
         if (pre && carName) pre = { body: pre.body + carName + '?' };
+        if (kEl.hasAttribute('data-svc-ask')) pre = { car: kEl.getAttribute('data-car') || '', body: 'How much for ' + kEl.getAttribute('data-svc-ask').toLowerCase() + '? ' };
         if (k === 'buyer') pre = { carId: kEl.getAttribute('data-car-id'), car: kEl.getAttribute('data-car'), body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for the ' + kEl.getAttribute('data-car') + '?' };
         var box = chatDock(b);
         signedIn(box, async function (u) {
@@ -4007,6 +4061,35 @@
           if (open && open.length && k === 'message' && !pre) show(open[0]); else startChat(box, b, k, show, pre);
 
         }, 'Message ' + b.name + ' with a free account. Only your first name shows; your phone and email stay private.');
+      });
+      // Instant price range (picture 431 A): tap a service with a range → the shop's own estimate for your car's size.
+      root.addEventListener('click', function (e) {
+        var pb = e.target.closest('[data-pr]'); if (!pb) return;
+        var x = svcs[+pb.getAttribute('data-pr')], pr = x && PRM[x.name.toLowerCase()]; if (!pr) return;
+        var uu = me && me.data && me.data.session && me.data.session.user, md = (uu && uu.user_metadata) || {}, cars = md.my_cars || (md.my_car ? [md.my_car] : []), car = cars[0] || null;
+        var carTxt = car ? [car.year, car.make, car.model].filter(Boolean).join(' ') : '';
+        var have = PR_SIZES.filter(function (z) { return pr[z[0] + '_lo'] != null; }), guess = sizeOf(car);
+        var pick = have.filter(function (z) { return z[0] === guess; }).length ? guess : have[0][0];
+        var sh = bkSheet(), host = sh.el;
+        var draw = function () {
+          var lo = pr[pick + '_lo'], hi = pr[pick + '_hi'], nm = PR_SIZES.filter(function (z) { return z[0] === pick; })[0][1];
+          host.innerHTML = '<p class="bk-k">PRICE ESTIMATE</p><h2 class="bk-h">' + esc(x.name) + '</h2>' +
+            '<p class="bk-sub">' + (car && pick === guess ? 'For your ' + esc(carTxt) + ' · size: ' + esc(nm) : 'Size: ' + esc(nm)) + '</p>' +
+            (have.length > 1 ? '<div class="bz-chips pr-sz" role="group" aria-label="Car size">' + have.map(function (z) { return '<button type="button" data-sz="' + z[0] + '" class="' + (z[0] === pick ? 'on' : '') + '" aria-pressed="' + (z[0] === pick) + '">' + esc(z[1]) + '</button>'; }).join('') + '</div>' : '') +
+            '<div class="pr-big">' + prText(+lo, +hi) + '</div><span class="pr-tag">Estimate from this shop</span>' +
+            '<div class="pr-why">' + (pr.extra ? esc(pr.extra) + '. ' : '') + 'Final price at the shop after they look at your car.</div>' +
+            '<div class="bz-row pr-acts">' + (root.querySelector('[data-book]') ? '<button type="button" class="bz-btn" data-pra="book">Book a time</button>' : '') + (talk ? '<button type="button" class="bz-btn soft" data-pra="ask">Get my exact price</button>' : '') + '</div>' +
+            '<p class="rv-fine">Prices come from ' + esc(b.name) + ', not Carvessa. No payment on Carvessa.</p>';
+        };
+        draw();
+        host.onclick = function (ev) {
+          var z = ev.target.closest('[data-sz]'); if (z) { pick = z.getAttribute('data-sz'); draw(); return; }
+          var a = ev.target.closest('[data-pra]'); if (!a) return; var act = a.getAttribute('data-pra');
+          sh.close();
+          var t = document.createElement('button'); t.type = 'button'; t.hidden = true;
+          if (act === 'book') t.setAttribute('data-book', '1'); else { t.setAttribute('data-chat-kind', 'quote'); t.setAttribute('data-svc-ask', x.name); t.setAttribute('data-car', carTxt); }
+          root.appendChild(t); t.click(); t.remove();
+        };
       });
       // Get in line (picture 430 idea 1, FREE): hold a spot for a walk-in while the shop shows a fresh wait.
       var lineBox = root.querySelector('#spLine');
