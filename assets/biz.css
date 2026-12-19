@@ -935,3 +935,8 @@ html.bz-hqfull .hq{border-radius:0!important;box-shadow:none!important;min-heigh
 .ch-m.me>small{opacity:.92}
 .cc-it>.cc-ph{grid-column:1;grid-row:1/span 2}.cc-it>.cc-tx{grid-column:2;grid-row:1}.cc-it>.cc-tag{grid-column:3;grid-row:1}.cc-it>.cc-pick,.cc-it>.cc-yes{grid-column:2/-1;grid-row:2}
 .cc-ph.none{background:#EEF1F6}
+/* Get more reviews kit (picture 428 idea 5) */
+.rvc .fy-band h1{font-size:46px;line-height:1.05;margin:6px 0 10px}.rvc .fy-band p{font-size:19px;margin:0;max-width:30ch}
+.rvc-stars{font-size:30px;letter-spacing:6px;color:#F5B700}
+.rv-kit .lk-show{flex-wrap:wrap}.rv-kit .lk-show b{overflow-wrap:anywhere}
+.rv-kit .lk-show b small{display:block;font-weight:600;font-size:12.5px;color:#4A5568}

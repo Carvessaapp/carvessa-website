@@ -840,7 +840,7 @@
       (kk.active && !hasHours ? '<div class="bz-msg bad">Set your hours first (My page › Hours). Without hours, drivers can’t see open times.</div>' : '') +
       (reqs.length ? '<h3 class="ap-h">New requests</h3>' + reqs.map(function (a) { return card(a, B('confirm', 'Confirm') + B('offer', 'Offer another time', 'soft') + B('decline', 'Decline', 'soft')); }).join('') : '') +
       (offered.length ? '<h3 class="ap-h">Waiting for the driver</h3>' + offered.map(function (a) { return card(a, B('decline', 'Cancel it', 'soft')); }).join('') : '') +
-      (inShop.length ? '<h3 class="ap-h">In the shop today</h3><p class="hq-fine" style="margin-top:-4px">Tap where each car is. The driver gets a message each time, so they don’t have to call.</p>' + inShop.map(function (a) { return card(a, trackerBtns(a) + remindBtn(a)); }).join('') : '') +
+      (inShop.length ? '<h3 class="ap-h">In the shop today</h3><p class="hq-fine" style="margin-top:-4px">Tap where each car is. The driver gets a message each time, so they don’t have to call.</p>' + inShop.map(function (a) { return card(a, trackerBtns(a) + remindBtn(a) + (a.status === 'came' || a.stage === 'ready' ? B('askrv', 'Ask for a review', 'soft') : '')); }).join('') : '') +
       (unmarked.length ? '<h3 class="ap-h">Did they come in?</h3>' + unmarked.map(function (a) { return card(a, B('came', 'Came in') + B('noshow', 'No-show', 'soft')); }).join('') : '') +
       (kk.active ? '<h3 class="ap-h">Coming up</h3>' + (coming.length ? Object.keys(byDay).map(function (d) { return '<p class="ap-d">' + esc(d) + '</p>' + byDay[d].map(function (a) { return card(a, (new Date(a.starts_at).getTime() < now + 12 * 3600e3 ? B('came', 'Came in') + B('noshow', 'No-show', 'soft') : '') + B('offer', 'Move it', 'soft') + B('decline', 'Cancel it', 'soft')); }).join(''); }).join('') : '<p class="hq-fine">Nothing booked yet. Share your page link so drivers can book.</p>') : '') +
       '<h3 class="ap-h">Booking settings</h3><div class="hq-card ap-set">' +
@@ -879,6 +879,15 @@
         var st2 = STAGES.filter(function (x) { return x[0] === a.stage; })[0][1];
         await hqAppts(el, cur, head, go);
         var c2 = el.querySelector('.ap-c[data-a="' + id + '"] .bz-msg'); if (c2) { c2.className = 'bz-msg good'; c2.textContent = sx.data && sx.data.told === false ? 'Saved. ' + a.driver_name + ' turned off messages from you, so we didn’t tell them.' : '“' + st2 + '” sent to ' + a.driver_name + '.'; }
+        return;
+      }
+      if (act === 'askrv') {
+        if (cur.status !== 'live') { m.className = 'bz-msg bad'; m.textContent = 'Your page must be live to get reviews.'; return; }
+        bt.disabled = true; m.className = 'bz-msg'; m.textContent = 'Sending…';
+        var ck = await sb.rpc('appt_chat', { a: id });
+        var sx2 = ck.error ? ck : await sb.from('biz_messages').insert({ chat_id: ck.data, body: reviewAsk(cur) });
+        if (sx2.error) { bt.disabled = false; m.className = 'bz-msg bad'; m.textContent = /stopped messages/.test(sx2.error.message || '') ? a.driver_name + ' turned off messages from you.' : 'That didn’t send. Please try again.'; return; }
+        bt.textContent = '✓ Review asked'; m.className = 'bz-msg good'; m.textContent = 'Sent to ' + a.driver_name + ' in their Carvessa messages.';
         return;
       }
       if (act === 'remind') {
@@ -1248,6 +1257,9 @@
     }
     return '';
   }
+  // The link a business shares to ask for reviews (opens their page with the review form open).
+  var reviewUrl = function (b, src) { return 'https://carvessa.app/shops/?b=' + encodeURIComponent(b.slug) + '&review=1&src=' + (src || 'direct'); };
+  var reviewAsk = function (b) { return 'Thanks for choosing ' + b.name + '! Would you leave us a quick review on Carvessa? It helps other drivers find an honest shop. ' + reviewUrl(b, 'direct'); };
   function offerCard(m, asBusiness) {
     var o = m.offer || {}, ended = o.until && o.until < today(), stt = m.offer_status || 'open';
     var tag = stt === 'accepted' ? '<span class="of-tag ok">✓ Accepted</span>' : stt === 'declined' ? '<span class="of-tag">No thanks</span>' : ended ? '<span class="of-tag">Ended</span>' : '<span class="of-tag new">Good until ' + new Date(o.until + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span>';
@@ -2705,9 +2717,18 @@
         var all = r.data || [], vis = all.filter(function (x) { return x.status === 'visible'; });
         var avg = vis.length ? (vis.reduce(function (a, x) { return a + x.stars; }, 0) / vis.length) : 0;
         var need = vis.filter(function (x) { return !x.reply; });
+        setTimeout(function () {
+          var k = el.querySelector('#rvKit'); if (!k) return;
+          k.querySelector('#rkCopy').onclick = async function () { var m = k.querySelector('#rkM'); try { await navigator.clipboard.writeText(reviewAsk(cur)); m.className = 'bz-msg good'; m.textContent = 'Copied the message with your link. Paste it in a text or email.'; } catch (e) { prompt('Copy this message:', reviewAsk(cur)); } };
+          var sh = k.querySelector('#rkShare'); if (sh) sh.onclick = function () { navigator.share({ title: 'Review ' + cur.name, text: reviewAsk(cur) }).catch(function () {}); };
+        }, 0);
         var list = filter === 'need' ? need : filter === 'low' ? vis.filter(function (x) { return x.stars <= 3; }) : all;
         el.innerHTML = head('FROM THE STANDS', 'Reviews', vis.length ? '★ ' + avg.toFixed(1) + ' · ' + vis.length : 'none yet') +
           '<p class="hq-fine">From Carvessa members. You can reply in public and report a review that breaks our <a href="/business/review-rules/" target="_blank">Review Rules</a>. Nobody can edit, hide or buy reviews.</p>' +
+          (cur.status === 'live' ? '<div class="hq-card rv-kit" id="rvKit"><h4>GET MORE REVIEWS</h4><p class="hq-fine" style="margin-top:0">Most happy customers forget to write one. Ask every customer after a visit, not only the happy ones. Never offer a discount or gift for a review.</p>' +
+            '<div class="lk-show"><b>Your review link <small>opens your page with the review form</small></b><button type="button" class="bz-btn bz-small" id="rkCopy">' + icon('copy', 16) + 'Copy link</button>' + (navigator.share ? '<button type="button" class="bz-btn soft bz-small" id="rkShare">' + icon('share', 16) + 'Share</button>' : '') + '<a class="bz-btn soft bz-small" id="rkSms" href="sms:?&body=' + encodeURIComponent(reviewAsk(cur)) + '">Text it</a></div>' +
+            '<div class="bz-row"><a class="bz-btn soft bz-small" href="/business/flyer/?rv=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 16) + 'Print a counter card with a QR code</a></div>' +
+            '<p class="hq-fine">Booked customers: tap “Ask for a review” in Appointments when their car is ready. It goes to their Carvessa messages.</p><div class="bz-msg" id="rkM" role="status"></div></div>' : '') +
           '<div class="bz-chips" id="rvF">' + [['all', 'All ' + all.length], ['need', 'Need a reply · ' + need.length], ['low', '1–3 stars · ' + vis.filter(function (x) { return x.stars <= 3; }).length]].map(function (f) { return '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
           (list.length ? list.map(function (x) {
             var pics = (x.photos || []);
@@ -3492,6 +3513,22 @@
   }
 
   // ---------- Printable flyer with a QR code (share kit, picture 284) ----------
+  if (mode === 'flyer' && q.get('rv')) {
+    // Review counter card (picture 428 idea 5): print, put it by the register. The QR opens the review form.
+    (async function () {
+      var b = (await sb.from('businesses').select(PUB).eq('slug', q.get('rv')).maybeSingle()).data;
+      if (!b) { root.innerHTML = '<div class="bz"><h1>This card isn’t available</h1><p class="lead">Your page must be live first.</p><a class="bz-btn" href="/business/edit/">Open Business HQ</a></div>'; return; }
+      var url = reviewUrl(b, 'qr'), qr = window.qrcode ? window.qrcode(0, 'M') : null;
+      if (qr) { qr.addData(url); qr.make(); }
+      var br = brandOf(b), b1 = shade(br, 0.3), b2 = shade(br, 0.55), fg = onColor(b1);
+      root.innerHTML = '<div class="fy-tools"><button type="button" class="bz-btn" onclick="window.print()">' + icon('print', 18) + 'Print</button><a class="bz-btn soft" href="/business/edit/?tab=reviews">Back to Business HQ</a></div>' +
+        '<div class="fy rvc"><div class="fy-band" style="background:linear-gradient(150deg,' + b1 + ',' + b2 + ');color:' + fg + '"><div class="rvc-stars" aria-hidden="true">★★★★★</div><h1>How did we do?</h1><p>Scan to leave a quick review on Carvessa. It takes a minute and helps other drivers.</p></div>' +
+        '<div class="fy-b"><div class="fy-who"><b>' + esc(b.name) + '</b><span>' + esc([b.address, b.city].filter(Boolean).join(', ')) + '</span><span>Thank you for choosing us!</span></div>' +
+        '<div class="fy-qr">' + (qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '') + '<b>Scan with your phone camera</b></div></div>' +
+        '<div class="fy-foot"><span class="fy-logo">CAR<i>V</i>essa</span><span>Honest reviews from real visits.</span><span>carvessa.app/b/' + esc(b.slug) + '</span></div></div>';
+    })();
+    return;
+  }
   if (mode === 'flyer') {
     (async function () {
       var p = (await sb.from('business_posts').select('*').eq('id', q.get('p') || '').maybeSingle()).data;
@@ -3796,6 +3833,8 @@
         }, 'Message ' + b.name + ' with a free account. Only your first name shows; your phone and email stay private.');
       });
       var wr = root.querySelector('#rvWrite');
+      // Get more reviews kit (picture 428 idea 5): the shop's review link / QR card opens the form right away.
+      if (wr && q.get('review') === '1') setTimeout(function () { var sec = root.querySelector('#reviews'); if (sec) sec.scrollIntoView({ block: 'start' }); wr.click(); }, 400);
       if (wr) wr.onclick = function () {
         var box = root.querySelector('#rvBox');
         signedIn(box, async function (u) {
