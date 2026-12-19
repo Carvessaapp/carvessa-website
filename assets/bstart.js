@@ -1,0 +1,134 @@
+// Carvessa for Business builder (picture 424 B, Dec 18, 2026). 4 steps: find your business → pick a design →
+// color and logo → live preview of the REAL site page (biz-demo.js preview mode reads carvessa:bstart:v1).
+// Everything stays in this browser until "Make it mine, free": then it goes into the sign-up draft (same keys as try.js).
+(function () {
+  'use strict';
+  var root = document.getElementById('bt'); if (!root) return;
+  var D = JSON.parse(root.getAttribute('data-designs') || '[]');  // [id, name, for, free]
+  var DOF = {}; D.forEach(function (d) { DOF[d[0]] = d; });
+  var KEY = 'carvessa:bstart:v1', q = new URLSearchParams(location.search);
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var KINDS = [['repair', 'Repair shop'], ['tires', 'Tire shop'], ['dealer', 'Car dealer'], ['credit_union', 'Credit union'], ['insurance', 'Insurance'], ['body', 'Body shop'], ['detail', 'Detailing'], ['tow', 'Towing']];
+  var KN = {}; KINDS.forEach(function (k) { KN[k[0]] = k[1]; });
+  var REC = { repair: ['clean_shop', 'family', 'garage_night', 'mobile'], tires: ['clean_shop', 'street', 'family'], dealer: ['lot', 'showroom'], credit_union: ['trust'], insurance: ['trust'], body: ['before_after', 'clean_shop'], detail: ['shine', 'street'], tow: ['open247', 'clean_shop'] };
+  var freeFor = function (k) { return k === 'dealer' ? 'lot' : k === 'credit_union' || k === 'insurance' ? 'trust' : 'clean_shop'; };
+  var COLORS = [['#1F5FBF', 'Blue'], ['#B91C1C', 'Red'], ['#0F766E', 'Teal'], ['#14213D', 'Navy'], ['#B4500C', 'Orange'], ['#6D28D9', 'Purple'], ['#1A7F4B', 'Green'], ['#10151B', 'Black']];
+  var S = load() || { step: 0, name: '', kind: 'repair', design: '', color: '#1F5FBF', theme: 'bold', logo: '', city: '', address: '', phone: '', hours: '', website: '' };
+  if (KN[q.get('kind')]) S.kind = q.get('kind');
+  if (DOF[q.get('design')]) { S.design = q.get('design'); if (S.step > 1) S.step = 1; }
+  if (!DOF[S.design]) S.design = freeFor(S.kind);
+  var view = 'desktop', found = [], timer = null;
+
+  function load() { try { var x = JSON.parse(localStorage.getItem(KEY) || 'null'); return x && Date.now() - (x.at || 0) < 30 * 864e5 ? x : null; } catch (e) { return null; } }
+  function save() { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: preview falls back to samples */ } }
+  function go(n) { S.step = Math.max(0, Math.min(3, n)); save(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function bar() { return '<div class="bt-bar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="' + (S.step + 1) + '" aria-label="Step ' + (S.step + 1) + ' of 4">' + [0, 1, 2, 3].map(function (i) { return '<i class="' + (i <= S.step ? 'on' : '') + '"></i>'; }).join('') + '</div>'; }
+  function nav(next, label) {
+    return '<div class="bt-nav">' + (S.step ? '<button type="button" class="bt-btn soft" data-go="' + (S.step - 1) + '">‹ Back</button>' : '<span></span>') +
+      (next != null ? '<button type="button" class="bt-btn" data-go="' + next + '"' + (S.step === 0 && S.name.trim().length < 2 ? ' disabled' : '') + '>' + label + '</button>' : '') + '</div>';
+  }
+  function proNote() {
+    var d = DOF[S.design]; if (!d || d[3]) return '';
+    return '<p class="bt-pro"><b>' + esc(d[1]) + ' is a Pro design.</b> Try it here. It goes live with Pro ($49.99 a year, opens after Carvessa LLC is set up). Until then your site uses ' + esc(DOF[freeFor(S.kind)][1]) + ', and you can switch any time.</p>';
+  }
+  function card(d) {
+    return '<button type="button" class="bt-dz' + (S.design === d[0] ? ' on' : '') + '" data-d="' + d[0] + '" aria-pressed="' + (S.design === d[0]) + '"><img src="/assets/designs/' + d[0] + '.jpg" alt="" loading="lazy"><span class="bt-tag' + (d[3] ? ' f' : '') + '">' + (d[3] ? 'FREE' : 'PRO') + '</span><b>' + esc(d[1]) + '</b><small>' + esc(d[2]) + '</small></button>';
+  }
+  function frameUrl() {
+    var k = S.kind, demo = k === 'dealer' ? '1' : k === 'credit_union' ? 'lender' : k === 'insurance' ? 'insurance' : 'shop';
+    return '/shops/?b=' + (k === 'dealer' ? 'demo-motors' : 'demo-auto-repair') + '&demo=' + demo + '&pro=1&preview=1&design=' + S.design + '&t=' + Date.now();
+  }
+
+  function draw() {
+    var h = bar();
+    if (S.step === 0) {
+      h += '<h1>What’s your business called?</h1><p class="bt-lead">We look it up on the map and fill in the rest. Nothing is public until you sign up.</p>' +
+        '<label class="bt-f"><span>Business name</span><input id="btName" maxlength="80" autocomplete="off" value="' + esc(S.name) + '" placeholder="Peach Street Auto"></label><div class="bt-sug" id="btSug" hidden></div>' +
+        '<span class="bt-l">What kind of business?</span><div class="bt-chips" id="btKind">' + KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="' + (S.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="bt-two"><label class="bt-f"><span>City (optional)</span><input id="btCity" maxlength="60" value="' + esc(S.city) + '" placeholder="Marietta, GA"></label><label class="bt-f"><span>Phone (optional)</span><input id="btPhone" maxlength="30" inputmode="tel" value="' + esc(S.phone) + '" placeholder="(404) 555-0123"></label></div>' +
+        nav(1, 'Next: pick a design ›');
+    } else if (S.step === 1) {
+      var rec = REC[S.kind] || [], first = rec.map(function (id) { return DOF[id]; }).filter(Boolean), rest = D.filter(function (d) { return rec.indexOf(d[0]) < 0; });
+      h += '<h1>Pick a design</h1><p class="bt-lead">Made for a ' + esc((KN[S.kind] || 'business').toLowerCase()) + ' first. You’ll see it with your name in step 4, and you can switch any time.</p>' +
+        '<span class="bt-l">Made for you</span><div class="bt-grid">' + first.map(card).join('') + '</div><span class="bt-l">More designs</span><div class="bt-grid">' + rest.map(card).join('') + '</div>' + proNote() + nav(2, 'Next: color and logo ›');
+    } else if (S.step === 2) {
+      h += '<h1>Your color and logo</h1><p class="bt-lead">One color for your buttons and header. We keep the words easy to read.</p>' +
+        '<span class="bt-l">Color</span><div class="bt-sw" id="btSw">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c[0] + '" style="background:' + c[0] + '" aria-label="' + c[1] + '" class="' + (S.color.toLowerCase() === c[0].toLowerCase() ? 'on' : '') + '"></button>'; }).join('') + '<label class="bt-any">Any color <input type="color" id="btAny" value="' + esc(S.color) + '"></label></div>' +
+        '<span class="bt-l">Logo (optional)</span><div class="bt-logo">' + (S.logo ? '<img src="' + S.logo + '" alt="Your logo"><button type="button" class="bt-btn soft" id="btLogoX">Remove</button>' : '<label class="bt-up">＋ Add your logo<input type="file" accept="image/*" id="btLogo" hidden></label>') + '</div>' +
+        '<span class="bt-l">Look</span><div class="bt-chips" id="btTheme">' + [['bold', 'Bold'], ['clean', 'Clean'], ['night', 'Night']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.theme === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        '<p class="bt-fine">Some designs have their own dark look (Garage Night, Showroom, Street).</p>' + nav(3, 'See my site ›');
+    } else {
+      h += '<h1>Your site</h1><p class="bt-lead">' + esc(S.name || 'Your business') + ' · <b>' + esc((S.name || 'yourshop').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30) || 'yourshop') + '.carvessa.app</b> (your address after sign-up)</p>' +
+        '<div class="bt-tools"><div class="bt-chips" id="btView"><button type="button" data-v="desktop" class="' + (view === 'desktop' ? 'on' : '') + '">Computer</button><button type="button" data-v="phone" class="' + (view === 'phone' ? 'on' : '') + '">Phone</button></div>' +
+        '<div class="bt-chips bt-dsw" id="btDsw">' + D.map(function (d) { return '<button type="button" data-d="' + d[0] + '" class="' + (S.design === d[0] ? 'on' : '') + '">' + esc(d[1]) + (d[3] ? '' : ' <em>PRO</em>') + '</button>'; }).join('') + '</div></div>' +
+        proNote() + '<div class="bt-frame ' + view + '" id="btFrame"><iframe title="Preview of your site" src="' + frameUrl() + '" loading="lazy"></iframe></div>' +
+        '<div class="bt-keep"><div><b>Like it? Make it yours.</b><span>Free · sign up in a minute · we confirm you’re the owner, then it goes live.</span></div><button type="button" class="bt-btn" id="btKeep">Make it mine, free →</button></div>' +
+        '<div class="bt-nav"><button type="button" class="bt-btn soft" data-go="2">‹ Back</button><span></span></div>';
+    }
+    root.innerHTML = '<div class="bt">' + h + '</div>';
+    if (S.step === 3) fit();
+  }
+  // Computer view: draw the site at 1280 px wide and scale it down to fit.
+  function fit() {
+    var f = root.querySelector('#btFrame'); if (!f) return; var ifr = f.querySelector('iframe');
+    if (view === 'phone') { ifr.style.transform = ''; ifr.style.width = ''; ifr.style.height = ''; return; }
+    var s = Math.min(1, f.clientWidth / 1280); ifr.style.width = '1280px'; ifr.style.height = Math.round(f.clientHeight / s) + 'px'; ifr.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-go')) { if (!t.disabled) go(+t.getAttribute('data-go')); return; }
+    if (t.hasAttribute('data-k')) { var old = S.kind; S.kind = t.getAttribute('data-k'); if (DOF[S.design] && DOF[S.design][3] && S.design === freeFor(old)) S.design = freeFor(S.kind); save(); draw(); return; }
+    if (t.hasAttribute('data-d')) { S.design = t.getAttribute('data-d'); save(); draw(); return; }
+    if (t.hasAttribute('data-c')) { S.color = t.getAttribute('data-c'); save(); draw(); return; }
+    if (t.hasAttribute('data-t')) { S.theme = t.getAttribute('data-t'); save(); draw(); return; }
+    if (t.hasAttribute('data-v')) { view = t.getAttribute('data-v'); draw(); return; }
+    if (t.hasAttribute('data-pick')) { pick(+t.getAttribute('data-pick')); return; }
+    if (t.id === 'btLogoX') { S.logo = ''; save(); draw(); return; }
+    if (t.id === 'btKeep') keep();
+  });
+  root.addEventListener('input', function (e) {
+    var id = e.target.id;
+    if (id === 'btName') { S.name = e.target.value; save(); var nx = root.querySelector('[data-go="1"]'); if (nx) nx.disabled = S.name.trim().length < 2; clearTimeout(timer); timer = setTimeout(suggest, 500); }
+    if (id === 'btCity') { S.city = e.target.value; save(); }
+    if (id === 'btPhone') { S.phone = e.target.value; save(); }
+  });
+  root.addEventListener('change', function (e) {
+    if (e.target.id === 'btAny') { S.color = e.target.value; save(); draw(); }
+    if (e.target.id === 'btLogo' && e.target.files && e.target.files[0]) logo(e.target.files[0]);
+  });
+  // Logo: shrunk to 256 px (PNG keeps a see-through background) so it fits in the browser's storage.
+  function logo(f) {
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () { var s = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); S.logo = c.toDataURL('image/png'); save(); draw(); };
+    img.src = url;
+  }
+  // Name search: OpenStreetMap (free), around Atlanta first.
+  async function suggest() {
+    var box = root.querySelector('#btSug'), qv = (S.name || '').trim(); if (!box) return; if (qv.length < 3) { box.hidden = true; return; }
+    try { var r = await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&extratags=1&limit=5&countrycodes=us&viewbox=-84.75,34.1,-84.0,33.5&q=' + encodeURIComponent(qv)); found = (await r.json()).filter(function (x) { return x.name; }); } catch (er) { found = []; }
+    box = root.querySelector('#btSug'); if (!box) return;
+    if (!found.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<small>Is this your business? Tap it to fill in the rest.</small>' + found.map(function (x, i) { var a = x.address || {}; return '<button type="button" data-pick="' + i + '"><b>' + esc(x.name) + '</b><span>' + esc([[a.house_number, a.road].filter(Boolean).join(' '), a.city || a.town || a.suburb || a.county].filter(Boolean).join(', ')) + '</span></button>'; }).join('') + '<small>Not listed? Just keep typing and tap Next.</small>';
+  }
+  function pick(i) {
+    var x = found[i]; if (!x) return; var a = x.address || {}, t = x.extratags || {};
+    S.name = x.name; S.address = [a.house_number, a.road].filter(Boolean).join(' '); S.city = [a.city || a.town || a.suburb || a.county, a.state === 'Georgia' ? 'GA' : a.state].filter(Boolean).join(', ');
+    S.phone = t.phone || t['contact:phone'] || S.phone; S.website = t.website || t['contact:website'] || S.website;
+    save(); draw();
+  }
+  // Make it mine: hand everything to the sign-up form's own draft (like the older builder), then open the sign-up.
+  function keep() {
+    var v = { fName: S.name || '', fAddr: S.address || '', fCity: S.city || '', fPhone: S.phone || '', fWeb: S.website || '', fHours: '', fAbout: '', fOffer: '' };
+    try {
+      localStorage.setItem('carvessa:pagedraft:v1', JSON.stringify({ at: Date.now(), v: v, kind: S.kind, header: null, logo: null, photos: [], svcs: null, step: 0, seen: 0 }));
+      localStorage.setItem('carvessa:pagedraft:more', JSON.stringify({ at: Date.now(), extra: {}, photos: [], logo: S.logo || null }));
+    } catch (er) { /* private mode: the sign-up still works, they type it again */ }
+    var d = DOF[S.design], live = d && d[3] ? S.design : freeFor(S.kind);
+    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme;
+  }
+  draw();
+})();

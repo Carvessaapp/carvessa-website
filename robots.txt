@@ -4,6 +4,7 @@ Disallow: /try/
 Disallow: /new/
 Disallow: /unsubscribe/
 Disallow: /partners/link/
+Allow: /business/$
 Disallow: /business/
 Disallow: /shops/
 Disallow: /messages/

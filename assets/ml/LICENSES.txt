@@ -1,0 +1,11 @@
+Photo background clean-up (Business HQ, picture 421, Dec 18, 2026). Runs only in the business owner's browser.
+
+u2net-int8.onnx
+  U^2-Net by Xuebin Qin et al., https://github.com/xuebinqin/U-2-Net
+  Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+  ONNX export from rembg (https://github.com/danielgatis/rembg, MIT). Changed by Carvessa:
+  weights quantized to 8-bit (onnxruntime quantize_dynamic) to make the file smaller.
+
+ort.wasm.min.js, ort-wasm-simd-threaded.wasm, ort-wasm-simd-threaded.mjs
+  ONNX Runtime Web 1.20.1, Copyright (c) Microsoft Corporation. MIT License.
+  https://github.com/microsoft/onnxruntime

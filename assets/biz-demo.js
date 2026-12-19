@@ -12,13 +12,13 @@
   var SHOP = !!DK; // every non-dealer demo uses the shop sample data
   var BK = { shop: 'repair', lender: 'credit_union', insurance: 'insurance' }[DK] || 'dealer';
   var hrs = function (h) { return new Date(Date.now() - h * 36e5).toISOString(); };
-  var car = function (o) { return Object.assign({ id: uid(), business_id: BIZ, vin: null, trim: null, body: null, color: null, photos: [], note: null, live: true, sold_at: null, source: 'owner', created_at: ago(3), updated_at: ago(1) }, o); };
+  var car = function (o) { return Object.assign({ id: uid(), business_id: BIZ, vin: null, trim: null, body: null, color: null, photos: [], clean: {}, note: null, live: true, sold_at: null, source: 'owner', created_at: ago(3), updated_at: ago(1) }, o); };
   var D1 = 'demo-driver-1', D2 = 'demo-driver-2', D3 = 'demo-driver-3';
   var chat = function (o) { return Object.assign({ id: uid(), business_id: BIZ, status: 'open', created_at: hrs(30), last_at: hrs(2), driver_seen_at: hrs(2), biz_seen_at: null, request_id: null, started_by_business: false, driver_stop: false, car_id: null, wants: null, miles: null }, o); };
   var msg = function (c, fromBiz, body, h, extra) { return Object.assign({ id: uid(), chat_id: c.id, sender: fromBiz ? 'demo-user' : c.driver, from_business: fromBiz, body: body, photos: [], price: null, price_note: null, created_at: hrs(h), offer: null, offer_status: null, offer_at: null }, extra || {}); };
   var cars = SHOP ? [] : [
-    car({ year: 2021, make: 'Honda', model: 'CR-V', trim: 'EX-L', miles: 48200, price: 23900, color: 'White', vin: '7FARW2H80ME000001' }),
-    car({ year: 2020, make: 'Toyota', model: 'Camry', trim: 'SE', miles: 41000, price: 20495, color: 'Silver' }),
+    car({ year: 2021, make: 'Honda', model: 'CR-V', trim: 'EX-L', miles: 48200, price: 23900, color: 'Black', vin: '7FARW2H80ME000001', photos: ['demo/crv.jpg'] }),
+    car({ year: 2020, make: 'Toyota', model: 'Camry', trim: 'SE', miles: 41000, price: 20495, color: 'Silver', photos: ['demo/camry.jpg'] }),
     car({ year: 2019, make: 'Toyota', model: 'Tacoma', trim: 'SR5', miles: 63000, price: 29900, color: 'Red' }),
     car({ year: 2022, make: 'Honda', model: 'Civic', trim: 'LX', miles: 33000, price: 21800, color: 'Red' }),
     car({ year: 2018, make: 'Nissan', model: 'Rogue', trim: 'SV', miles: 71000, price: 13900, color: 'Gray', live: false, sold_at: ago(2) })
@@ -30,6 +30,8 @@
     c3 = chat({ driver: D3, driver_name: 'Ana', kind: 'quote', car: '2016 Nissan Altima', miles: 112000, topic: 'Check this car before I buy', last_at: hrs(20), biz_seen_at: hrs(19) });
     chats = [c1, c2, c3];
     msgs = [msg(c1, false, 'Hi! My brakes squeal every time I stop. Front I think. How much for pads?', 1.2),
+      msg(c1, true, 'We’re looking at your 2017 Toyota Corolla now.', 0.35, { card: { type: 'stage', stage: 'looking', step: 2, service: 'Front brake pads', car: '2017 Toyota Corolla' } }),
+      msg(c1, true, 'Here’s your check report: 3 items.', 0.3, { card: { type: 'report', title: 'Check report', car: '2017 Toyota Corolla', items: [{ t: 'Front brake pads', s: 'now', note: '2 mm left', p: 189, photo: 'demo/w2.jpg' }, { t: 'Rear tires', s: 'soon', note: '4/32 in tread', p: 420, photo: 'demo/w4.jpg' }, { t: 'Battery', s: 'good', note: 'Tested good', p: null, photo: null }] }, card_answer: null }),
       msg(c2, false, 'Do you have time for an oil change Saturday morning?', 6), msg(c2, true, 'Yes! 9 AM or 11 AM works. Which one?', 5),
       msg(c3, false, 'I’m about to buy this Altima from a private seller. Can you check it before I pay?', 21),
       msg(c3, true, 'Sure. Our pre-purchase check is a test drive, a lift inspection and a code scan, with photos.', 20, { offer: { lines: [{ t: 'Pre-purchase inspection', p: 120 }], total: 120, warranty: null, earliest: 'Tomorrow 10 AM' }, offer_status: 'sent', offer_at: hrs(20) })];
@@ -46,7 +48,7 @@
   var DB = {
     businesses: [{ id: BIZ, owner: USER.id, slug: SHOP ? 'demo-auto-repair' : 'demo-motors', name: name, kind: BK, status: 'live', city: 'Marietta, GA', state: 'GA', address: '1 Example Way', phone: '(555) 010-0100', website: null,
       hours: 'Mon–Fri 8 AM–6 PM · Sat 9 AM–2 PM', about: DK === 'lender' ? 'A member-owned credit union. Car loans for every credit history, in English and Spanish.' : DK === 'insurance' ? 'Local agency. Car insurance quotes in English and Spanish.' : SHOP ? 'Family shop since 2009. Brakes, tires, oil changes and pre-purchase checks. Hablamos español.' : 'Hand-picked used cars, honest prices. Every car shows Carvessa’s fair-price check.',
-      offer: null, photos: [], extra: {}, founding: true, brand_color: '#1F5FBF', hq_dark: false, lat: 33.95, lon: -84.55, notify_email: true, created_at: ago(40), updated_at: ago(1), agreed_at: ago(40), since_year: 2009, customer_parts: 'ask', social: {}, header: null, logo: null, trust_score: 80, trust_checks: {} }],
+      offer: null, photos: SHOP && DK !== 'lender' ? ['demo/w1.jpg', 'demo/w2.jpg', 'demo/w3.jpg', 'demo/w4.jpg', 'demo/w5.jpg', 'demo/w6.jpg'] : [], extra: DK === 'lender' ? { rates: [{ label: 'Used car', apr: 5.49, months: 72 }, { label: 'New car', apr: 4.99, months: 84 }, { label: 'Refinance', apr: 5.25, months: 72 }], rates_on: 'Dec 2026' } : {}, founding: true, site_design: (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || null, since_year: 2009, photo_style: null, photo_which: 'first', stock_photos: true, plan: /[?&]pro=1/.test(location.search) ? 'pro' : 'free', pro_until: null, brand_color: '#1F5FBF', hq_dark: false, lat: 33.95, lon: -84.55, notify_email: true, created_at: ago(40), updated_at: ago(1), agreed_at: ago(40), since_year: 2009, customer_parts: 'ask', social: {}, header: null, logo: null, trust_score: 80, trust_checks: {} }],
     dealer_cars: cars,
     biz_chats: chats,
     biz_messages: msgs,
@@ -68,7 +70,9 @@
       { id: uid(), business_id: BIZ, amount: SHOP ? 189 : 21500, note: SHOP ? 'Brake pads · from Carvessa' : '2020 Camry · Carvessa buyer', day: ago(6).slice(0, 10), created_at: ago(6) },
       { id: uid(), business_id: BIZ, amount: SHOP ? 69 : 15200, note: SHOP ? 'Oil change' : '2017 Escape', day: ago(13).slice(0, 10), created_at: ago(13) }],
     business_stats: (function () { var o = []; for (var d = 0; d < 30; d++) { var day = ago(d).slice(0, 10); o.push({ business_id: BIZ, day: day, kind: 'view', n: 3 + ((d * 7) % 9) }); if (d % 3 === 0) o.push({ business_id: BIZ, day: day, kind: 'call', n: 1 + (d % 2) }); if (d % 4 === 0) o.push({ business_id: BIZ, day: day, kind: 'directions', n: 1 }); } return o; })(),
-    appointments: SHOP ? [{ id: uid(), business_id: BIZ, driver: D2, driver_name: 'James', service: 'Oil change (synthetic)', minutes: 30, starts_at: new Date(Date.now() + 2 * 864e5).toISOString(), car: '2019 Honda Accord', note: null, remind: true, status: 'confirmed', created_at: ago(1), updated_at: ago(1) }] : []
+    service_reminders: SHOP ? [{ id: uid(), business_id: BIZ, driver: D2, service: 'Oil change', car: '2019 Honda Accord', due_on: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), status: 'waiting', created_at: ago(140) },
+      { id: uid(), business_id: BIZ, driver: D3, service: 'Tire rotation', car: '2016 Nissan Altima', due_on: new Date(Date.now() + 95 * 864e5).toISOString().slice(0, 10), status: 'waiting', created_at: ago(85) }] : [],
+    appointments: SHOP ? [{ id: 'demo-appt-today', business_id: BIZ, driver: D1, driver_name: 'Maria', service: 'Front brake pads', minutes: 90, starts_at: new Date(Date.now() - 3600e3).toISOString(), car: '2017 Toyota Corolla', note: 'Squeals when I stop', remind: true, status: 'confirmed', stage: 'looking', stage_at: new Date(Date.now() - 20 * 60e3).toISOString(), created_at: ago(2), updated_at: ago(0) }, { id: uid(), business_id: BIZ, driver: D2, driver_name: 'James', service: 'Oil change (synthetic)', minutes: 30, starts_at: new Date(Date.now() + 2 * 864e5).toISOString(), car: '2019 Honda Accord', note: null, remind: true, status: 'confirmed', created_at: ago(1), updated_at: ago(1) }] : []
   };
   // Car Talk sample (demo only).
   var tp = function (o) { return Object.assign({ id: uid(), author: 'demo-x', author_name: 'Member', topic: 'other', body: null, car: null, status: 'visible', answers: 0, created_at: hrs(5), updated_at: hrs(5) }, o); };
@@ -83,9 +87,67 @@
   DB.talk_votes = []; DB.talk_reports = [];
   DB.app_flags = [{ key: 'talk_public', on_: false }, { key: 'find_public', on_: false }];
   // Server lookups the screens use, answered from the sample data.
+  // Team logins (picture 426, Dec 18, 2026): &role=front|manager shows Business HQ as a team member; the sample team lives in memory.
+  var ROLE = (location.search.match(/[?&]role=(front|manager)/) || [])[1] || null;
+  var TEAM = [
+    { id: uid(), email: 'marcus@example.com', role: 'manager', name: 'Marcus', user_id: 'demo-marcus', accepted_at: ago(20), expires_at: ago(13), created_at: ago(21), location_id: /[?&]locs=1/.test(location.search) ? 'demo-loc-0' : null },
+    { id: uid(), email: 'jada@example.com', role: 'front', name: 'Jada', user_id: 'demo-jada', accepted_at: ago(6), expires_at: ago(-1), created_at: ago(7) },
+    { id: uid(), email: 'new.hire@example.com', role: 'front', name: null, user_id: null, accepted_at: null, expires_at: ago(-5), created_at: ago(2) }];
+  var bad = function (m) { return { __error: m }; };
   var RPC = {
+    // &where=decatur: the member works at the Decatur sample location only (with &locs=1).
+    appt_stage: function (a) {
+      var ap = DB.appointments.filter(function (x) { return x.id === a.a; })[0]; if (!ap) return bad('Appointment not found.');
+      ap.stage = a.st; ap.stage_at = now(); var n = ['checked_in', 'looking', 'working', 'ready'].indexOf(a.st) + 1;
+      var ch = DB.biz_chats.filter(function (c) { return c.driver === ap.driver; })[0];
+      if (ch) DB.biz_messages.push({ id: uid(), chat_id: ch.id, sender: USER.id, from_business: true, body: ['', 'We checked in your ', 'We’re looking at your ', 'We’re working on your ', 'Ready for pickup: your '][n] + (ap.car || 'car') + '.', photos: [], created_at: now(), card: { type: 'stage', stage: a.st, step: n, service: ap.service, car: ap.car } });
+      return { ok: true, told: !!ch };
+    },
+    remind_for_appt: function (a) { if (DB.businesses[0].plan !== 'pro') return bad('Service reminders come with Pro.'); var ap = DB.appointments.filter(function (x) { return x.id === a.a; })[0]; var d = new Date(); d.setMonth(d.getMonth() + a.months); DB.service_reminders.push({ id: uid(), business_id: BIZ, driver: ap.driver, service: a.svc || ap.service, car: ap.car, due_on: d.toISOString().slice(0, 10), status: 'waiting', created_at: now() }); return uid(); },
+    remind_add: function (a) { if (DB.businesses[0].plan !== 'pro') return bad('Service reminders come with Pro.'); var d = new Date(); d.setMonth(d.getMonth() + a.months); DB.service_reminders.push({ id: uid(), business_id: BIZ, driver: a.d, service: a.svc, car: a.car, due_on: d.toISOString().slice(0, 10), status: 'waiting', created_at: now() }); return uid(); },
+    remind_cancel: function (a) { DB.service_reminders.forEach(function (r) { if (r.id === a.r) r.status = 'canceled'; }); return null; },
+    remind_stop: function () { return null; },
+    biz_report_answer: function (a) {
+      var m = DB.biz_messages.filter(function (x) { return x.id === a.m; })[0]; if (!m) return bad('Not your report.'); if (m.card_answer) return bad('You already answered this report.');
+      m.card_answer = { yes: a.picks, at: now() };
+      var names = a.picks.map(function (i) { var it = m.card.items[i]; return it.t + (it.p != null ? ' ($' + it.p + ')' : ''); }).join(', ');
+      DB.biz_messages.push({ id: uid(), chat_id: m.chat_id, sender: 'driver', from_business: false, body: names ? '✓ Yes, please fix: ' + names + '.' : 'Thanks for the report. Not now.', photos: [], created_at: now() });
+      return null;
+    },
+    my_teams: function () { return ROLE ? [{ business_id: BIZ, role: ROLE, location_id: /[?&]where=decatur/.test(location.search) ? 'demo-loc-0' : null }] : []; },
+    team_set_location: function (a) { TEAM.forEach(function (m) { if (m.id === a.mid) m.location_id = a.loc; }); return null; },
+    team_list: function () { var own = !ROLE; return TEAM.map(function (m) { return Object.assign({}, m, { email: own ? m.email : null }); }); },
+    team_invite: function (a) {
+      if (ROLE) return bad('Only the owner can add people.');
+      if (DB.businesses[0].plan !== 'pro') return bad('Team logins are a Pro feature.');
+      var e = String(a.mail || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return bad('Please check the email.');
+      if (e === USER.email) return bad('That’s your own email.');
+      var had = TEAM.filter(function (m) { return m.email === e; })[0];
+      if (had) { had.role = a.r; return had.id; }
+      if (TEAM.length >= 4) return bad('Pro holds up to 4 people besides you.');
+      var m = { id: uid(), email: e, role: a.r, name: null, user_id: null, accepted_at: null, expires_at: ago(-7), created_at: now() }; TEAM.push(m); return m.id;
+    },
+    team_set_role: function (a) { TEAM.forEach(function (m) { if (m.id === a.mid) m.role = a.r; }); return null; },
+    team_remove: function (a) { TEAM = TEAM.filter(function (m) { return m.id !== a.mid; }); return null; },
+    team_invite_info: function () { return { business: DB.businesses[0].name, role: 'front', expired: false, used: false, mine: true }; },
+    team_accept: function () { return BIZ; },
     feature_open: function () { return true; },
     preview_user: function () { return true; },
+    set_business_plan: function (a) { var b = DB.businesses[0]; b.plan = a.p; b.pro_until = a.until; return null; },
+    business_is_pro: function () { var b = DB.businesses[0]; return b.plan === 'pro'; },
+    business_count_src: function () { return null; },
+    // Sample monthly report (picture 425). Same shape as the database function; numbers are made up for the demo.
+    business_report: function (a) {
+      var p = String(a.m || '').split('-'), y = +p[0], mo = +p[1] - 1, today = new Date(), last = new Date(y, mo + 1, 0).getDate();
+      var cur = y === today.getFullYear() && mo === today.getMonth(), end = cur ? today.getDate() : last, f = function (n) { return y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'); };
+      var daily = []; for (var i = 1; i <= end; i++) { var wd = new Date(y, mo, i).getDay(); daily.push({ d: f(i), v: 30 + ((i * 7) % 13) + (wd === 6 ? 55 : wd === 5 ? 20 : 0) }); }
+      var views = daily.reduce(function (t, x) { return t + x.v; }, 0), k = end / 30;
+      return { from: f(1), to: f(end), full: !cur, prev_from: '', prev_to: '', now: { view: views, call: Math.round(76 * k), directions: Math.round(52 * k) }, before: { view: Math.round(views * 0.85), call: Math.round(68 * k), directions: Math.round(52 * k) },
+        chats: Math.round(36 * k), chats_before: Math.round(28 * k), bookings: Math.round(23 * k), bookings_before: Math.round(19 * k), reviews: 5, stars: 4.8, followers_new: 19, followers: 148, sales: 3420, sales_n: 9, daily: daily,
+        sources: { app: 52, google: 28, carvessa: 12, qr: 5, direct: 3 }, asked: SHOP ? [{ t: 'Front brake pads', n: 9 }, { t: 'Oil change', n: 7 }, { t: 'Check engine light', n: 5 }, { t: 'Pre-purchase check', n: 3 }] : [{ t: '2021 Honda CR-V EX-L', n: 6 }, { t: '2020 Toyota Camry SE', n: 4 }, { t: 'Trade-in', n: 3 }],
+        deals: [{ title: SHOP ? '$20 off brake pads this week' : 'Free oil change with every car this month', taken: 16, used: 12 }] };
+    },
     talk_moderate: function (a) { var t = DB[a.k === 'post' ? 'talk_posts' : 'talk_answers'].filter(function (x) { return x.id === a.t; })[0]; if (t) t.status = a.s; return null; },
     biz_customers: function () { return chats.map(function (c) { return { driver: c.driver, name: c.driver_name, car: c.car, how: 'wrote' }; }); },
     biz_requests_near: function () {
@@ -111,7 +173,37 @@
     business_followers: function () { return 14; },
     business_count: function () { return 37; }
   };
+  if (ROLE) { DB.businesses[0].owner = 'demo-owner'; DB.businesses[0].plan = 'pro'; }
+  if (/[?&]as=driver/.test(location.search) && SHOP) { DB.businesses[0].owner = 'someone-else'; DB.businesses[0].plan = 'pro'; DB.biz_chats[0].driver = USER.id; DB.biz_messages.forEach(function (m) { if (m.chat_id === DB.biz_chats[0].id && !m.from_business) m.sender = USER.id; }); }
+  // More than one location (picture 427 A): &locs=1 adds two sample locations to the main page.
+  if (/[?&]locs=1/.test(location.search)) {
+    var M = DB.businesses[0]; M.loc_name = 'Marietta'; M.plan = 'pro';
+    [['Decatur', '88 Church St', 'Decatur, GA', '(555) 010-0102', 'live'], ['Smyrna', '15 Atlanta Rd', 'Smyrna, GA', '(555) 010-0103', 'pending']].forEach(function (l, i) {
+      DB.businesses.push(Object.assign({}, M, { id: 'demo-loc-' + i, group_id: M.id, loc_name: l[0], slug: M.slug + '-' + l[0].toLowerCase(), address: l[1], city: l[2], phone: l[3], status: l[4], photos: [], created_at: ago(5 - i) }));
+    });
+  }
+  // Who answered: one reply came from Jada (front desk) so the label shows in the demo.
+  (function () { var b = DB.biz_messages.filter(function (m) { return m.from_business; }); if (b.length > 1) b[b.length - 1].sender = 'demo-jada'; })();
   var PH = window.BZ_DEMO_PH = {};
+  // Builder preview (picture 424, Dec 18, 2026): /business/try shows the real site page with what the owner typed
+  // (kept only in this browser under carvessa:bstart:v1). Sample photos, reviews and services stay until they sign up.
+  var PREVIEW = /[?&]preview=1/.test(location.search);
+  if (PREVIEW) {
+    var pv = null; try { pv = JSON.parse(localStorage.getItem('carvessa:bstart:v1') || 'null'); } catch (e) { pv = null; }
+    var bz = DB.businesses[0]; bz.owner = 'someone-else';
+    if (pv) {
+      if (pv.name) bz.name = String(pv.name).slice(0, 80);
+      if (pv.city) bz.city = String(pv.city).slice(0, 60);
+      if (pv.address) bz.address = String(pv.address).slice(0, 120);
+      if (pv.phone) bz.phone = String(pv.phone).slice(0, 30);
+      if (pv.hours) bz.hours = String(pv.hours).slice(0, 200);
+      if (/^#[0-9A-Fa-f]{6}$/.test(pv.color || '')) bz.brand_color = pv.color;
+      if (/^(bold|clean|night)$/.test(pv.theme || '')) bz.page_theme = pv.theme;
+      if (/^(repair|tires|body|detail|tow)$/.test(pv.kind || '') && SHOP) bz.kind = pv.kind;
+      if (/^data:image\//.test(pv.logo || '')) { PH['preview/logo'] = pv.logo; bz.logo = 'preview/logo'; }
+    }
+  }
+  PH['demo/crv.jpg'] = '/assets/biz-photos/demo-crv.jpg'; ['brake-disc', 'brake-rotor', 'engine-bay', 'open-hood', 'under-car', 'mechanic-engine'].forEach(function (f, i) { PH['demo/w' + (i + 1) + '.jpg'] = '/assets/photos/' + f + '.jpg'; }); PH['demo/camry.jpg'] = '/assets/biz-photos/demo-camry.jpg';  // sample lot photos (credits in the banner)
   function Q(table) {
     this.t = table; this.f = []; this.op = 'select'; this.val = null; this.one = 0; this.cnt = false; this.head = false; this.ord = []; this.lim = null;
   }
@@ -166,7 +258,7 @@
   var chan = { on: function () { return chan; }, subscribe: function () { return chan; }, unsubscribe: function () {} };
   var mock = {
     from: function (t) { return new Q(t); },
-    rpc: function (n, a) { var f = RPC[n]; return Promise.resolve({ data: f ? f(a) : [], error: null }); },
+    rpc: function (n, a) { var f = RPC[n], v = f ? f(a) : []; return Promise.resolve(v && v.__error ? { data: null, error: { message: v.__error } } : { data: v, error: null }); },
     channel: function () { return chan; }, removeChannel: function () {},
     functions: { invoke: function () { return Promise.resolve({ data: null, error: { message: 'Not in the demo' } }); } },
     storage: { from: function () { return {
@@ -175,8 +267,8 @@
       remove: function () { return Promise.resolve({ data: [], error: null }); }
     }; } },
     auth: {
-      getSession: function () { return Promise.resolve({ data: { session: session }, error: null }); },
-      getUser: function () { return Promise.resolve({ data: { user: USER }, error: null }); },
+      getSession: function () { return Promise.resolve({ data: { session: PREVIEW ? null : session }, error: null }); },
+      getUser: function () { return Promise.resolve({ data: { user: PREVIEW ? null : USER }, error: null }); },
       onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; },
       signOut: function () { location.href = '/business/'; return Promise.resolve({ error: null }); },
       updateUser: function () { return Promise.resolve({ data: { user: USER }, error: null }); }
@@ -188,7 +280,8 @@
     var b = document.createElement('div');
     b.setAttribute('role', 'note');
     b.style.cssText = 'position:relative;z-index:60;background:#B4500C;color:#fff;font:700 14px/1.35 Manrope,system-ui,sans-serif;padding:9px 16px;text-align:center';
-    b.innerHTML = 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.';
+    if (PREVIEW) { b.style.background = '#1F5FBF'; b.innerHTML = 'PREVIEW · how your site could look. Photos, reviews and prices are samples until you add yours. Nothing is public.'; document.body.insertBefore(b, document.body.firstChild); return; }
+    b.innerHTML = 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.' + (SHOP ? '' : ' <small>Sample car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>');
     document.body.insertBefore(b, document.body.firstChild);
   });
 })();

@@ -20,7 +20,7 @@
     return c.price < lo * 0.95 ? 'low' : c.price > hi * 1.05 ? 'high' : 'fair';
   }
   function carId(f, c) { if (!f) return null; var mk = norm(c.make), md = norm(c.model); for (var i = 0; i < f.cars.length; i++) { var x = f.cars[i]; if (norm(x.make) === mk && md.indexOf(norm(x.model)) === 0) return x.id; } return null; }
-  var q = URL + '/rest/v1/dealer_cars?select=id,year,make,model,trim,miles,price,photos,businesses(name,slug,city)&live=eq.true&order=updated_at.desc&limit=8';
+  var q = URL + '/rest/v1/dealer_cars?select=id,year,make,model,trim,miles,price,photos,businesses(name,slug,city,stock_photos)&live=eq.true&order=updated_at.desc&limit=8';
   Promise.all([
     fetch(q, { headers: { apikey: KEY } }).then(function (r) { return r.ok ? r.json() : []; }),
     fetch('/assets/fair.json').then(function (r) { return r.json(); }).catch(function () { return null; })
@@ -30,7 +30,7 @@
     box.innerHTML = '<div class="h2row"><h2 class="t">' + T.h + ' <span class="pc-pt">' + T.p + '</span></h2></div><p class="pc-sub">' + T.sub + '</p><div class="pc-grid">' + cars.map(function (c) {
       var name = [c.year, c.make, c.model, c.trim].filter(Boolean).join(' '), t = fairOf(f, c), b = c.businesses;
       var ph = c.photos && c.photos[0] ? URL + '/storage/v1/object/public/business-photos/' + c.photos[0].split('/').map(encodeURIComponent).join('/') : '';
-      return '<a class="pc-card" href="/shops/?b=' + encodeURIComponent(b.slug) + '#car-' + c.id + '"><div class="pc-img">' + (ph ? '<img src="' + ph + '" alt="" loading="lazy">' : carId(f, c) ? '<img class="cut" src="/assets/cutouts/' + carId(f, c) + '.webp" alt="" loading="lazy">' : '<span aria-hidden="true">🚗</span>') + '</div><div class="pc-b"><b>' + esc(name) + '</b>' +
+      return '<a class="pc-card" href="/shops/?b=' + encodeURIComponent(b.slug) + '#car-' + c.id + '"><div class="pc-img">' + (ph ? '<img src="' + ph + '" alt="" loading="lazy">' : carId(f, c) && b.stock_photos !== false ? '<img class="cut" src="/assets/cutouts/' + carId(f, c) + '.webp" alt="" loading="lazy">' : '<span aria-hidden="true">🚗</span>') + '</div><div class="pc-b"><b>' + esc(name) + '</b>' +
         (c.miles != null ? '<small>' + Number(c.miles).toLocaleString('en-US') + ' ' + T.mi + '</small>' : '') + '<div class="pc-p">' + money(c.price) + '</div>' +
         (t ? '<span class="pc-tag ' + t + '">' + (t === 'fair' ? '✓ ' : t === 'high' ? '↑ ' : '! ') + T[t] + '</span>' : '') + '<small class="pc-who">' + esc(b.name) + (b.city ? ' · ' + esc(b.city) : '') + '</small></div></a>';
     }).join('') + '</div><p class="pc-fine">' + T.fine + '</p>';
