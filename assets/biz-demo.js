@@ -96,6 +96,7 @@
   var bad = function (m) { return { __error: m }; };
   var RPC = {
     // &where=decatur: the member works at the Decatur sample location only (with &locs=1).
+    biz_set_wait: function (a) { var b = DB.businesses[0]; b.wait_min = a.m; b.wait_at = a.m == null ? null : now(); return b.wait_at; },
     appt_stage: function (a) {
       var ap = DB.appointments.filter(function (x) { return x.id === a.a; })[0]; if (!ap) return bad('Appointment not found.');
       ap.stage = a.st; ap.stage_at = now(); var n = ['checked_in', 'looking', 'working', 'ready'].indexOf(a.st) + 1;
@@ -174,6 +175,7 @@
     business_count: function () { return 37; }
   };
   if (ROLE) { DB.businesses[0].owner = 'demo-owner'; DB.businesses[0].plan = 'pro'; }
+  var WQ = /[?&]wait=(-1|0|15|30|45|60)/.exec(location.search); if (WQ) { DB.businesses[0].wait_min = +WQ[1]; DB.businesses[0].wait_at = new Date(Date.now() - 8 * 60e3).toISOString(); }
   if (/[?&]as=driver/.test(location.search) && SHOP) { DB.businesses[0].owner = 'someone-else'; DB.businesses[0].plan = 'pro'; DB.biz_chats[0].driver = USER.id; DB.biz_messages.forEach(function (m) { if (m.chat_id === DB.biz_chats[0].id && !m.from_business) m.sender = USER.id; }); }
   // More than one location (picture 427 A): &locs=1 adds two sample locations to the main page.
   if (/[?&]locs=1/.test(location.search)) {

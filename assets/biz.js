@@ -78,7 +78,7 @@
     var d = DESIGNS.filter(function (x) { return x[0] === b.site_design; })[0];
     return d && d[4] && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
   };
-  var PUB = 'id, owner, slug, name, group_id, loc_name, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
+  var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
   var MINE = PUB + ', hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
   var PHOTO_MAX = 30;
@@ -159,6 +159,15 @@
   };
   var icon = function (n, s) { return '<svg class="ic" width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; };
   // ---------- Brand color (picture 288 color A: match my logo) ----------
+  // Live wait time (picture 428 idea 4): shown only while it's under 2 hours old, so it's never stale.
+  var WAIT_KINDS = ['repair', 'tires', 'body', 'detail', 'tow', 'other'];
+  var waitOf = function (b) {
+    if (!b || b.wait_min == null || !b.wait_at) return null;
+    var age = (Date.now() - new Date(b.wait_at).getTime()) / 60000; if (age > 120 || age < -5) return null;
+    var ago = age < 2 ? 'just now' : Math.round(age) + ' min ago';
+    var m = b.wait_min;
+    return { text: m === -1 ? 'Not taking walk-ins right now' : m === 0 ? 'No wait right now' : m >= 60 ? 'Wait now: over an hour' : 'Wait now: about ' + m + ' min', cls: m === -1 ? 'no' : m === 0 ? 'zero' : m >= 45 ? 'long' : 'some', ago: 'Updated ' + ago + ' by the shop' };
+  };
   var KIND_COLOR = { repair: '#C0362C', tires: '#1D7A46', dealer: '#0D1B4C', credit_union: '#123B2E', insurance: '#13807A', body: '#B8560A', tow: '#D63A2F', detail: '#6E3FA8', other: '#1F5FBF' };
   var SWATCH = [['#1F5FBF', 'Blue'], ['#C0362C', 'Red'], ['#1D7A46', 'Green'], ['#0F1B33', 'Navy'], ['#E8710A', 'Orange'], ['#6E3FA8', 'Purple'], ['#13807A', 'Teal'], ['#9A7535', 'Gold'], ['#111111', 'Black'], ['#C2185B', 'Pink']];
   var rgb = function (h) { h = hex(h, '#1F5FBF'); return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
@@ -1837,6 +1846,7 @@
           (cur.status !== 'live' ? '<div class="hq-note">' + (cur.status === 'pending' ? 'Your page is waiting for our check. Only you can see it. We’ll call or text you at ' + esc(cur.phone || 'your number') + ' to confirm you’re the owner. Counts start when it’s live.' : 'Your page isn’t showing to drivers right now. Questions? Write to hello@carvessa.app.') + '</div>' : '') +
           '<div class="hq-kpis">' + KPI.map(function (k) { return '<button type="button" class="hq-kpi" data-kpi="' + k[0] + '"><span class="kh">' + icon(k[1], 18) + k[2] + icon('chev', 16) + '</span><b>' + k[3] + '</b><small>' + (k[0] === 'sales' ? k[4] : 'last 30 days') + '</small>' + sparkline(days.map(function (d) { return per[k[0]][d] || 0; })) + '</button>'; }).join('') + '</div>' +
           '<div id="hqKpiD"></div>' +
+          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<div class="hq-card hq-wait" id="hqWait"></div>' : '') +
           '<h3 class="hq-sec">Quick actions</h3><div class="hq-qas">' +
             [['messages', 'msg', 'blue', 'Answer messages', newMsg ? newMsg + ' waiting for you' : 'All caught up', newMsg], ['posts', 'tag', 'green', 'Post a special', 'Your followers get an alert', 0], ['page:fSvcLab', 'wrench', 'orange', 'Edit services and prices', svc.count ? svc.count + ' service' + (svc.count > 1 ? 's' : '') : 'Add your first one', 0], ['reviews', 'star', 'gold', 'Reply to reviews', rvs.count ? rvs.count + ' need' + (rvs.count > 1 ? '' : 's') + ' a reply' : 'All replied', rvs.count]].map(function (q) {
               return '<button type="button" class="hq-qa" data-go="' + q[0] + '"><span class="qi ' + q[2] + '">' + icon(q[1], 22) + '</span><b>' + q[3] + '</b><small>' + q[4] + '</small>' + (q[5] ? '<em>' + q[5] + '</em>' : '') + '</button>';
@@ -1847,6 +1857,7 @@
             checks.map(function (c) { return c[1] ? '<div class="hq-ck done"><i>' + icon('check', 12) + '</i>' + c[0] + '</div>' : '<button type="button" class="hq-ck" data-go="' + (c[2] === 'posts' ? 'posts' : 'page:' + c[2]) + '"><i></i>' + c[0] + icon('chev', 14) + '</button>'; }).join('') + '</div></div>' +
           '<div class="hq-card"><b>Your plan</b><p class="hq-fine" style="margin:4px 0 0">Free during our launch. Your page, deals, reviews and messages stay free. We’ll tell you in writing before any paid option, and you can always say no.</p></div>';
         el.querySelector('#hqShare').onclick = sharePage;
+        var wbox = el.querySelector('#hqWait'); if (wbox) waitCard(wbox);
         el.onclick = function (e) {
           var c = e.target.closest('[data-chat]'); if (c) { go('messages', c.getAttribute('data-chat')); return; }
           var k = e.target.closest('[data-kpi]');
@@ -2030,6 +2041,27 @@
       function proLock(why, list) {
         return '<div class="pro-lock"><span class="pro-tag">PRO</span><p>' + why + '</p>' + (list ? '<ul>' + list.map(function (x) { return '<li>✓ ' + x + '</li>'; }).join('') + '</ul>' : '') +
           (cur.role === 'owner' ? '<button type="button" class="bz-btn" data-tab="plan">See Pro · $49.99 a year</button>' : '<p class="hq-fine">Only the page owner can turn on Pro.</p>') + '</div>';
+      }
+      // Live wait time card on Home (picture 428 idea 4, FREE): one tap; drivers see it for 2 hours.
+      function waitCard(box) {
+        var W = [[0, 'No wait'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '60+ min'], [-1, 'No walk-ins']];
+        var draw = function () {
+          var w = waitOf(cur);
+          box.innerHTML = '<div class="hq-ch"><b>Wait right now</b>' + (w ? '<span class="hq-wnow ' + w.cls + '">' + esc(w.text.replace('Wait now: ', '')) + '</span>' : '') + '</div>' +
+            '<p class="hq-fine" style="margin:2px 0 8px">' + (w ? esc(w.ago) + '. It hides by itself after 2 hours, so tap again when it changes.' : 'Tap the wait for walk-ins. Drivers see it on your page for 2 hours.') + '</p>' +
+            '<div class="bz-chips hq-wchips" role="group" aria-label="Wait right now">' + W.map(function (x) { var on = w && cur.wait_min === x[0]; return '<button type="button" data-w="' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + x[1] + '</button>'; }).join('') +
+            (w ? '<button type="button" data-w="clear" class="hq-wclr">Hide it</button>' : '') + '</div><div class="bz-msg" role="status"></div>';
+        };
+        draw();
+        box.onclick = async function (e) {
+          var t = e.target.closest('[data-w]'); if (!t) return;
+          var v = t.getAttribute('data-w'), m = v === 'clear' ? null : +v, msg = box.querySelector('.bz-msg');
+          t.disabled = true;
+          var x = await sb.rpc('biz_set_wait', { b: cur.id, m: m });
+          if (x.error) { t.disabled = false; msg.className = 'bz-msg bad'; msg.textContent = 'That didn’t save. Please try again.'; return; }
+          cur.wait_min = m; cur.wait_at = x.data || null; draw();
+          var m2 = box.querySelector('.bz-msg'); m2.className = 'bz-msg good'; m2.textContent = m === null ? 'Hidden from your page.' : 'Saved. Drivers see it now.';
+        };
       }
       // ---------- Locations (picture 427 A, Dec 18, 2026): Pro pages add up to 4 more locations ----------
       async function hqLocations(el) {
@@ -3688,7 +3720,7 @@
       var tabsList = [(b.photos || []).length ? ['photos', 'Photos'] : null].concat(mh.tabs.filter(function (t) { return t[0] !== 'faq'; }), [deals.length ? ['deals', 'Deals · ' + deals.length] : null, svcs.length ? ['svc', 'Services'] : null, ['reviews', 'Reviews']], mh.tabs.filter(function (t) { return t[0] === 'faq'; }), [['ov', 'Hours & contact']]).filter(Boolean);
       var mainBtn = talk ? (QUOTE_KINDS[b.kind] ? '<button type="button" class="sp-btn" data-chat-kind="quote">' + icon('msg', 16) + 'Get a quote</button>' : '<button type="button" class="sp-btn" data-chat-kind="message">' + icon('msg', 16) + msgWord + '</button>') : '';
       var PARTS = { yes: 'We install parts you bring', no: 'We use our own parts', ask: 'Bringing your own parts? Ask us' };
-      var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
+      var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + (waitOf(b) ? '<div class="sp-wait ' + waitOf(b).cls + '"><b>' + esc(waitOf(b).text) + '</b><small>' + esc(waitOf(b).ago) + '</small></div>' : '') + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
       var contactCard = '<div class="shop-card"><h2>Find us</h2><div class="shop-kv">' + (b.address ? '<span>Address</span><div>' + esc(b.address) + (b.city ? ', ' + esc(b.city) : '') + '</div>' : b.city ? '<span>Area</span><div>' + esc(b.city) + '</div>' : '') + (b.phone ? '<span>Phone</span><div><a href="tel:' + esc(tel) + '" data-c="call">' + esc(b.phone) + '</a></div>' : '') + (web ? '<span>Website</span><div><a href="' + esc(web) + '" target="_blank" rel="noopener nofollow" data-c="website">' + esc(b.website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></div>' : '') + '</div>' +
         socialRow(b.social) + '<a class="sp-btn soft sp-wide" style="margin-top:10px" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a></div>';
       // "Our locations" (picture 427 A): this one first, then the others, each with open now, call, directions and its page.
@@ -3702,11 +3734,11 @@
       root.innerHTML =
         '<header class="s2-top"><div class="s2-in"><a class="s2-brand" href="#top">' + logoHtml(b, 's2-lo') + '<b>' + esc(b.name) + '</b></a>' +
           '<nav class="s2-menu" aria-label="Sections">' + tabsList.map(function (t) { return '<a href="#' + t[0] + '">' + t[1].replace(/ · \d+$/, '') + '</a>'; }).join('') + '</nav>' +
-          '<div class="s2-cta">' + (tel ? '<a class="sp-btn soft s2-call" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 16) + '<span>' + esc(b.phone) + '</span></a>' : '') + mainBtn + (isOwner ? '<a class="sp-btn" href="/business/edit/">' + icon('wrench', 16) + 'Edit</a>' : '') + '</div></div></header>' +
+          '<div class="s2-cta">' + (tel ? '<a class="sp-btn soft s2-call" href="tel:' + esc(tel) + '" data-c="call" aria-label="Call ' + esc(b.phone) + '">' + icon('phone', 16) + '<span>' + esc(b.phone) + '</span></a>' : '') + mainBtn + (isOwner ? '<a class="sp-btn" href="/business/edit/">' + icon('wrench', 16) + 'Edit</a>' : '') + '</div></div></header>' +
         '<section class="s2-hero" id="top" style="background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 70%),' + hv.css.replace(/"/g, "'") + '"><div class="s2-in"><div class="s2-hid">' +
           logoHtml(b, 's2-hlo') + '<h1>' + esc(b.name) + '</h1>' +
           '<p class="s2-line">' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</p>' +
-          '<div class="s2-chips">' + (openState ? '<a href="#ov" class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</a>' : '') + (reviews.length ? '<a href="#reviews">★ ' + avg.toFixed(1) + ' (' + reviews.length + ')</a>' : '') + (live ? '<span class="v">' + icon('check', 13) + 'Verified by Carvessa</span>' : '') + mh.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
+          '<div class="s2-chips">' + (waitOf(b) ? '<a href="#ov" class="wt ' + waitOf(b).cls + '">' + esc(waitOf(b).text) + '</a>' : '') + (openState ? '<a href="#ov" class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</a>' : '') + (reviews.length ? '<a href="#reviews">★ ' + avg.toFixed(1) + ' (' + reviews.length + ')</a>' : '') + (live ? '<span class="v">' + icon('check', 13) + 'Verified by Carvessa</span>' : '') + mh.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
           '<div class="s2-acts">' + mainBtn + (tel ? '<a class="sp-btn s2-glass" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 16) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + '<a class="sp-btn s2-glass" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a>' + (talk ? followBtn() : '') + '<button type="button" class="sp-btn s2-glass" id="spShare" aria-label="Share this page">' + icon('share', 16) + '<span class="s2-sh">Share</span></button></div>' +
         '</div></div>' + (hv.credit ? '<a class="shop-credit" href="' + esc(hv.credit[1]) + '" target="_blank" rel="noopener nofollow">Photo: ' + esc(hv.credit[0]) + ' · CC BY</a>' : '') + '</section>' +
         '<div class="s2-in s2-body">' +
