@@ -168,6 +168,7 @@
     var m = b.wait_min;
     return { text: m === -1 ? 'Not taking walk-ins right now' : m === 0 ? 'No wait right now' : m >= 60 ? 'Wait now: over an hour' : 'Wait now: about ' + m + ' min', cls: m === -1 ? 'no' : m === 0 ? 'zero' : m >= 45 ? 'long' : 'some', ago: 'Updated ' + ago + ' by the shop' };
   };
+  var lineOpen = function (b) { var w = waitOf(b); return !!w && b.wait_min !== -1 && WAIT_KINDS.indexOf(b.kind) >= 0 && b.status === 'live'; };
   var KIND_COLOR = { repair: '#C0362C', tires: '#1D7A46', dealer: '#0D1B4C', credit_union: '#123B2E', insurance: '#13807A', body: '#B8560A', tow: '#D63A2F', detail: '#6E3FA8', other: '#1F5FBF' };
   var SWATCH = [['#1F5FBF', 'Blue'], ['#C0362C', 'Red'], ['#1D7A46', 'Green'], ['#0F1B33', 'Navy'], ['#E8710A', 'Orange'], ['#6E3FA8', 'Purple'], ['#13807A', 'Teal'], ['#9A7535', 'Gold'], ['#111111', 'Black'], ['#C2185B', 'Pink']];
   var rgb = function (h) { h = hex(h, '#1F5FBF'); return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
@@ -1325,6 +1326,7 @@
       (chat.status === 'blocked' && !asBusiness ? '<div class="bz-msg bad">This business isn’t taking messages from you.</div>' :
       '<div class="ch-pics"></div><div class="of-build" hidden></div>' + (asBusiness && chat.kind === 'quote' ? '<div class="ch-price"><label>Price $<input id="chP" inputmode="decimal" placeholder="129"></label><input id="chPN" maxlength="120" placeholder="What it covers / when (e.g. Today before 4 PM)"></div>' : '') +
       '<div class="ch-box"><label class="ch-add" aria-label="Add a photo">+<input type="file" accept="image/*" id="chF" hidden></label><textarea id="chT" maxlength="1000" rows="2" placeholder="' + (asBusiness ? 'Write a reply…' : 'Write a message…') + '"></textarea><button type="button" class="bz-btn" id="chGo">Send</button></div>' +
+      (asBusiness && opts.bizId ? '<div class="qr-box"><button type="button" class="linkish qr-tg" id="chQr" aria-expanded="false">Quick replies ⌄</button><div class="qr-list" id="chQrL" hidden></div></div>' : '') +
       (asBusiness ? '<div class="bz-row"><button type="button" class="bz-btn soft bz-small" id="chOf">＋ Offer with a price</button><button type="button" class="bz-btn soft bz-small" id="chRp">＋ Photo check report' + (opts.pro ? '' : ' · Pro') + '</button></div><div class="rp-build" hidden></div>' : '') +
       (asBusiness && chat.driver_stop ? '<div class="bz-msg bad">This driver stopped messages from your business. They can still write to you.</div>' : '') +
       '<p class="rv-fine">' + (asBusiness ? 'The driver’s phone and email stay private unless they share them.' : 'Only your first name shows. Don’t share card numbers or passwords.') + '</p>' +
@@ -1378,6 +1380,31 @@
       await sb.from('feedback').insert({ mood: 'confused', message: ('[Chat report] chat=' + chat.id + ' | ' + why).slice(0, 1000), screen: 'messages' });
       $('#chM').className = 'bz-msg good'; $('#chM').textContent = 'Thanks. A person on our team will look at it. You can also stop messages from this business.';
     };
+    // Quick replies (picture 430 idea 3, FREE): tap a saved answer to put it in the box; save what you wrote for next time.
+    var QR_START = ['Thanks for reaching out! We’ll get back to you shortly.', 'We’re open today. Bring it in, no appointment needed.', 'The price depends on your car. Can you share the year, make and model (or the VIN)?', 'Your car is ready for pickup.', 'Can you send a photo of the problem?'];
+    if ($('#chQr')) {
+      var qrList = [];
+      var qrDraw = function () {
+        var L = $('#chQrL'), mine = qrList.length;
+        L.innerHTML = (mine ? qrList.map(function (r) { return '<span class="qr-it"><button type="button" class="bz-chip" data-qr="' + esc(r.body) + '">' + esc(r.body.length > 60 ? r.body.slice(0, 58) + '…' : r.body) + '</button><button type="button" class="qr-x" data-qrx="' + r.id + '" aria-label="Delete this quick reply">✕</button></span>'; }).join('')
+            : '<p class="rv-fine" style="margin:0 0 6px">Ideas to start. Tap one, change it, send. Save your own below.</p>' + QR_START.map(function (t) { return '<button type="button" class="bz-chip" data-qr="' + esc(t) + '">' + esc(t.length > 60 ? t.slice(0, 58) + '…' : t) + '</button>'; }).join('')) +
+          '<div class="qr-acts"><button type="button" class="linkish" id="chQrSave">＋ Save what I wrote as a quick reply</button></div>';
+      };
+      var qrLoad = async function () { var r = await sb.from('business_replies').select('id, body').eq('business_id', opts.bizId).order('created_at'); qrList = r.data || []; qrDraw(); };
+      $('#chQr').onclick = function () { var L = $('#chQrL'); L.hidden = !L.hidden; this.setAttribute('aria-expanded', String(!L.hidden)); this.textContent = L.hidden ? 'Quick replies ⌄' : 'Quick replies ⌃'; if (!L.hidden) qrLoad(); };
+      $('#chQrL').onclick = async function (e) {
+        var t = e.target.closest('[data-qr]'), x = e.target.closest('[data-qrx]'), m = $('#chM');
+        if (t) { var ta = $('#chT'); ta.value = t.getAttribute('data-qr'); ta.focus(); return; }
+        if (x) { await sb.from('business_replies').delete().eq('id', x.getAttribute('data-qrx')); qrLoad(); return; }
+        if (e.target.id === 'chQrSave') {
+          var v = $('#chT').value.trim(); m.className = 'bz-msg bad';
+          if (v.length < 2) { m.textContent = 'Write the answer in the box first, then save it.'; return; }
+          var y = await sb.from('business_replies').insert({ business_id: opts.bizId, body: v.slice(0, 500) });
+          if (y.error) { m.textContent = qrList.length >= 20 ? 'You have 20 quick replies. Delete one first.' : 'That didn’t save. Please try again.'; return; }
+          m.className = 'bz-msg good'; m.textContent = 'Saved as a quick reply.'; qrLoad();
+        }
+      };
+    }
     // Photo check report builder (picture 428 idea 2, Pro): items with Fix now / Soon / Good, a photo, a note and a price.
     if ($('#chRp')) $('#chRp').onclick = function () {
       var b = $('.rp-build');
@@ -1846,7 +1873,7 @@
           (cur.status !== 'live' ? '<div class="hq-note">' + (cur.status === 'pending' ? 'Your page is waiting for our check. Only you can see it. We’ll call or text you at ' + esc(cur.phone || 'your number') + ' to confirm you’re the owner. Counts start when it’s live.' : 'Your page isn’t showing to drivers right now. Questions? Write to hello@carvessa.app.') + '</div>' : '') +
           '<div class="hq-kpis">' + KPI.map(function (k) { return '<button type="button" class="hq-kpi" data-kpi="' + k[0] + '"><span class="kh">' + icon(k[1], 18) + k[2] + icon('chev', 16) + '</span><b>' + k[3] + '</b><small>' + (k[0] === 'sales' ? k[4] : 'last 30 days') + '</small>' + sparkline(days.map(function (d) { return per[k[0]][d] || 0; })) + '</button>'; }).join('') + '</div>' +
           '<div id="hqKpiD"></div>' +
-          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<div class="hq-card hq-wait" id="hqWait"></div>' : '') +
+          (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-line" id="hqLine"></div>' : '') +
           '<h3 class="hq-sec">Quick actions</h3><div class="hq-qas">' +
             [['messages', 'msg', 'blue', 'Answer messages', newMsg ? newMsg + ' waiting for you' : 'All caught up', newMsg], ['posts', 'tag', 'green', 'Post a special', 'Your followers get an alert', 0], ['page:fSvcLab', 'wrench', 'orange', 'Edit services and prices', svc.count ? svc.count + ' service' + (svc.count > 1 ? 's' : '') : 'Add your first one', 0], ['reviews', 'star', 'gold', 'Reply to reviews', rvs.count ? rvs.count + ' need' + (rvs.count > 1 ? '' : 's') + ' a reply' : 'All replied', rvs.count]].map(function (q) {
               return '<button type="button" class="hq-qa" data-go="' + q[0] + '"><span class="qi ' + q[2] + '">' + icon(q[1], 22) + '</span><b>' + q[3] + '</b><small>' + q[4] + '</small>' + (q[5] ? '<em>' + q[5] + '</em>' : '') + '</button>';
@@ -1858,6 +1885,7 @@
           '<div class="hq-card"><b>Your plan</b><p class="hq-fine" style="margin:4px 0 0">Free during our launch. Your page, deals, reviews and messages stay free. We’ll tell you in writing before any paid option, and you can always say no.</p></div>';
         el.querySelector('#hqShare').onclick = sharePage;
         var wbox = el.querySelector('#hqWait'); if (wbox) waitCard(wbox);
+        var lbox = el.querySelector('#hqLine'); if (lbox) lineCard(lbox);
         el.onclick = function (e) {
           var c = e.target.closest('[data-chat]'); if (c) { go('messages', c.getAttribute('data-chat')); return; }
           var k = e.target.closest('[data-kpi]');
@@ -1910,7 +1938,7 @@
         var month = Date.now() - 30 * 864e5, ok = cards.filter(function (c) { return c.remind && (!c.last_reminded || new Date(c.last_reminded).getTime() < month); });
         var due = function (c) { return c.last_visit && Date.now() - new Date(c.last_visit).getTime() > 90 * 864e5; };
         el.innerHTML = head('CUSTOMERS', 'Bring them back', cards.length ? cards.length + ' card' + (cards.length > 1 ? 's' : '') : '') +
-          codeBox('cuCode') +
+          '<div id="ccBox"></div>' + codeBox('cuCode') +
           '<div class="hq-card"><h4>LOYALTY CARD</h4><label class="bz-ck" style="margin:4px 0"><input type="checkbox" id="lyOn"' + (L.active ? ' checked' : '') + '><span>Give drivers a stamp card on my page</span></label>' +
             '<div class="bz-two"><label class="bz-f"><span>Visits to fill the card</span><select id="lyN">' + [3, 4, 5, 6, 8, 10, 12].map(function (n) { return '<option' + (n === L.stamps ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label class="bz-f"><span>The reward</span><input id="lyR" maxlength="80" value="' + esc(L.reward) + '"></label></div>' +
             '<div class="ly-prev">' + Array.from({ length: L.stamps }, function (_, i) { return '<i class="' + (i < 2 ? 'f' : '') + '">' + (i < 2 ? icon('check', 14) : i + 1) + '</i>'; }).join('') + '<span>' + esc(L.reward) + '</span></div>' +
@@ -1925,6 +1953,7 @@
           }).join('') + '</div>' : '<p class="hq-fine">No cards yet. Turn on the loyalty card; drivers get one on your page.</p>');
         wireCode(el.querySelector('#cuCode'));
         serviceReminders(el.querySelector('#srBox'));
+        customerCards(el.querySelector('#ccBox'));
         var what = 'an oil change';
         el.querySelector('#rmW').onclick = function (e) { var w = e.target.getAttribute('data-w'); if (w) { what = w; [].forEach.call(this.children, function (b) { b.className = b.getAttribute('data-w') === w ? 'on' : ''; }); } };
         el.querySelector('#lyGo').onclick = async function () {
@@ -1942,6 +1971,50 @@
           m.className = 'bz-msg good'; m.textContent = 'Sent to ' + x.data + ' customer' + (x.data === 1 ? '' : 's') + ' (at night they wait until 8 AM).';
           this.disabled = true;
         };
+      }
+      // Customer cards (picture 430 idea 2, PRO): every customer, and one page each with visits, reports,
+      // reminders, offers and the shop's private note. Built on the server; drivers' emails never reach the page.
+      async function customerCards(box, openD) {
+        if (!proOf(cur)) { box.innerHTML = '<div class="hq-card"><h4>CUSTOMER CARDS <span class="pro-tag">PRO</span></h4><p class="hq-fine" style="margin-top:0">One page per customer: their car, visits, photo reports, reminders and your own private notes. Your front desk knows who’s calling.</p>' + (cur.role === 'owner' ? '<button type="button" class="bz-btn soft bz-small rp-go" data-tab="plan">See Pro</button>' : '') + '</div>'; return; }
+        box.innerHTML = '<div class="hq-card"><div class="hq-load">Loading your customers…</div></div>';
+        var r = await sb.rpc('customer_list', { b: cur.id });
+        var all = r.data || [], day = function (iso) { return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
+        var listView = function (qtext) {
+          var q2 = (qtext || '').toLowerCase(), shown = all.filter(function (c) { return !q2 || (c.name + ' ' + (c.car || '')).toLowerCase().indexOf(q2) >= 0; });
+          box.innerHTML = '<div class="hq-card cc-card"><h4>CUSTOMER CARDS · ' + all.length + '</h4>' +
+            (all.length ? '<label class="bz-f" style="margin:0 0 8px"><span>Find a customer</span><input id="ccQ" placeholder="Name or car" value="' + esc(qtext || '') + '" autocomplete="off"></label>' +
+              shown.slice(0, 60).map(function (c) { return '<button type="button" class="cust-row" data-d="' + c.driver + '"><span class="av">' + esc((c.name || '?')[0]) + '</span><span class="tx"><b>' + esc(c.name) + (c.car ? ' · ' + esc(c.car) : '') + '</b><small>' + (c.visits ? c.visits + ' visit' + (c.visits === 1 ? '' : 's') + ' · ' : '') + 'Last ' + esc(day(c.last_at)) + (c.has_note ? ' · Note' : '') + '</small></span>' + icon('chev', 16) + '</button>'; }).join('') + (shown.length > 60 ? '<p class="hq-fine">Showing 60. Type a name to find more.</p>' : '') + (!shown.length ? '<p class="hq-fine">No one matches.</p>' : '')
+              : '<p class="hq-fine" style="margin-top:0">People who message you, book, get in line or follow you with messages on show up here.</p>') + '</div>';
+          var qi = box.querySelector('#ccQ'); if (qi) { qi.oninput = function () { var v = this.value, pos = this.selectionStart; listView(v); var n2 = box.querySelector('#ccQ'); n2.focus(); n2.setSelectionRange(pos, pos); }; }
+        };
+        var cardView = async function (d) {
+          var c = all.filter(function (x) { return x.driver === d; })[0]; if (!c) { listView(); return; }
+          box.innerHTML = '<div class="hq-card"><div class="hq-load">Loading…</div></div>';
+          var x = await sb.rpc('customer_card', { b: cur.id, d: d });
+          if (x.error) { box.innerHTML = '<div class="hq-card"><div class="bz-msg bad">That didn’t load. Please try again.</div><button type="button" class="linkish" data-cc="back">‹ All customers</button></div>'; return; }
+          var k = x.data || {}, ST = { came: 'Came in', confirmed: 'Booked', requested: 'Asked', offered: 'Time offered', declined: 'Declined', noshow: 'No-show' };
+          var tags = function (items) { return (items || []).filter(function (it) { return it.s !== 'good'; }).map(function (it) { return '<span class="cc-tag ' + (it.s === 'now' ? 'r' : 'y') + '">' + esc(it.t) + '</span>'; }).join(' '); };
+          box.innerHTML = '<div class="hq-card cc-one"><button type="button" class="linkish" data-cc="back">‹ All customers</button>' +
+            '<div class="cc-top"><span class="av">' + esc((c.name || '?')[0]) + '</span><div><h3>' + esc(c.name) + '</h3><small>' + (c.car ? esc(c.car) + ' · ' : '') + (k.first ? 'Customer since ' + esc(new Date(k.first).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })) : '') + ' · ' + (c.visits || 0) + ' visit' + (c.visits === 1 ? '' : 's') + (k.follows ? ' · Follows you' : '') + '</small></div></div>' +
+            '<div class="bz-row">' + (k.chat ? '<button type="button" class="bz-btn bz-small" data-cc="msg">Message</button>' : '') + '<button type="button" class="bz-btn soft bz-small" data-cc="remind">Remind them when it’s due</button></div><div class="cc-x"></div>' +
+            '<h4>YOUR NOTE <small>only your team sees it</small></h4><label class="bz-f" style="margin:0"><span class="bz-sr">Note about ' + esc(c.name) + '</span><textarea id="ccNote" maxlength="1000" rows="2" placeholder="Prefers texts after 5 PM. Always asks for the old parts back.">' + esc(k.note || '') + '</textarea></label><div class="bz-row"><button type="button" class="bz-btn soft bz-small" data-cc="note">Save note</button></div>' +
+            '<h4>VISITS</h4>' + ((k.visits || []).length ? k.visits.slice(0, 20).map(function (v) { return '<div class="est"><span>' + esc(day(v.at)) + ' · ' + esc(v.service) + (v.car ? ' · ' + esc(v.car) : '') + '</span><b>' + esc(v.stage === 'ready' ? 'Ready' : ST[v.status] || v.status) + '</b></div>'; }).join('') : '<p class="hq-fine">No bookings yet.</p>') +
+            ((k.reports || []).length ? '<h4>PHOTO REPORTS</h4>' + k.reports.slice(0, 10).map(function (rp) { return '<div class="est"><span>' + esc(day(rp.at)) + ' ' + tags(rp.items) + '</span><b>' + (rp.answer ? (rp.answer.yes || []).length ? 'Yes to ' + rp.answer.yes.length : 'Not now' : 'No answer yet') + '</b></div>'; }).join('') : '') +
+            ((k.offers || []).length ? '<h4>OFFERS</h4>' + k.offers.slice(0, 10).map(function (o) { return '<div class="est"><span>' + esc(day(o.at)) + ' · ' + esc(o.title || 'Offer') + ' · ' + money(o.total) + '</span><b>' + esc(o.status === 'accepted' ? 'Accepted' : o.status === 'declined' ? 'No thanks' : 'Open') + '</b></div>'; }).join('') : '') +
+            ((k.reminders || []).length ? '<h4>REMINDERS</h4>' + k.reminders.map(function (rm) { return '<div class="est"><span>' + esc(rm.service) + '</span><b>' + (rm.status === 'sent' ? 'Sent' : 'Due ' + esc(day(rm.due + 'T12:00:00'))) + '</b></div>'; }).join('') : '') +
+            '<div class="bz-msg" id="ccM" role="status"></div></div>';
+          box.onclick = async function (e) {
+            var bt = e.target.closest('[data-cc]'); if (!bt) return; var a = bt.getAttribute('data-cc'), m = box.querySelector('#ccM');
+            if (a === 'back') { box.onclick = listClick; listView(); return; }
+            if (a === 'msg') { go('messages', k.chat); return; }
+            if (a === 'note') { var y = await sb.rpc('customer_note_save', { b: cur.id, d: d, txt: box.querySelector('#ccNote').value }); m.className = y.error ? 'bz-msg bad' : 'bz-msg good'; m.textContent = y.error ? 'That didn’t save. Please try again.' : 'Note saved.'; if (!y.error) c.has_note = !!box.querySelector('#ccNote').value.trim(); return; }
+            if (a === 'remind') { box.querySelector('.cc-x').innerHTML = '<div class="ap-rem"><label class="bz-f"><span>Remind them about</span><input data-rs maxlength="80" value="Oil change"></label><label class="bz-f"><span>When</span><select data-rm><option value="3">In 3 months</option><option value="6" selected>In 6 months</option><option value="12">In 1 year</option></select></label><button type="button" class="bz-btn bz-small" data-cc="remind-go">Save reminder</button></div>'; return; }
+            if (a === 'remind-go') { var y2 = await sb.rpc('remind_add', { b: cur.id, d: d, svc: box.querySelector('[data-rs]').value, car: c.car || null, months: +box.querySelector('[data-rm]').value }); if (y2.error) { m.className = 'bz-msg bad'; m.textContent = (y2.error.message || '').replace(/^.*?:\s*/, ''); return; } cardView(d); return; }
+          };
+        };
+        var listClick = function (e) { var r2 = e.target.closest('[data-d]'); if (r2) cardView(r2.getAttribute('data-d')); };
+        box.onclick = listClick;
+        if (openD) cardView(openD); else listView();
       }
       // Come back when it's due (picture 428 idea 3, PRO): one reminder per customer and service, sent on the day it's due.
       async function serviceReminders(box) {
@@ -2042,6 +2115,27 @@
         return '<div class="pro-lock"><span class="pro-tag">PRO</span><p>' + why + '</p>' + (list ? '<ul>' + list.map(function (x) { return '<li>✓ ' + x + '</li>'; }).join('') + '</ul>' : '') +
           (cur.role === 'owner' ? '<button type="button" class="bz-btn" data-tab="plan">See Pro · $49.99 a year</button>' : '<p class="hq-fine">Only the page owner can turn on Pro.</p>') + '</div>';
       }
+      // Line today (picture 430 idea 1): drivers who held a spot. Here = check in (starts the car-ready tracker).
+      async function lineCard(box) {
+        var r = await sb.from('business_line').select('id, driver_name, car, created_at').eq('business_id', cur.id).eq('status', 'waiting').gte('created_at', new Date(Date.now() - 12 * 3600e3).toISOString()).order('created_at');
+        var list = r.data || [], t = function (iso) { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+        var on = lineOpen(Object.assign({}, cur, { status: cur.status }));
+        box.innerHTML = '<div class="hq-ch"><b>Line today' + (list.length ? ' · ' + list.length : '') + '</b><button type="button" class="linkish" data-ln="refresh">Refresh</button></div>' +
+          (list.length ? list.map(function (x, i) { return '<div class="ln-row" data-l="' + x.id + '"><span class="ln-n">' + (i + 1) + '</span><div><b>' + esc(x.driver_name) + (x.car ? ' · ' + esc(x.car) : '') + '</b><small>Held a spot at ' + t(x.created_at) + '</small></div><div class="ln-b"><button type="button" class="bz-btn bz-small" data-ln="here">Here · check in</button><button type="button" class="bz-btn soft bz-small" data-ln="call">Tell them to come in</button><button type="button" class="linkish" data-ln="remove" aria-label="Take ' + esc(x.driver_name) + ' off the line">Remove</button></div></div>'; }).join('')
+            : '<p class="hq-fine" style="margin:4px 0 0">' + (on ? 'No one in line. Drivers see “Get in line” on your page while your wait time shows.' : 'Set a wait time above and drivers can hold a spot from your page. “No walk-ins” turns the line off.') + '</p>') +
+          '<div class="bz-msg" role="status"></div>';
+        box.onclick = async function (e) {
+          var bt = e.target.closest('[data-ln]'); if (!bt) return;
+          var a = bt.getAttribute('data-ln'), row = bt.closest('[data-l]'), m = box.querySelector('.bz-msg');
+          if (a === 'refresh') { lineCard(box); return; }
+          if (a === 'remove' && !confirm('Take them off the line?')) return;
+          bt.disabled = true;
+          var y = await sb.rpc('line_shop', { l: row.getAttribute('data-l'), action: a });
+          if (y.error) { bt.disabled = false; m.className = 'bz-msg bad'; m.textContent = (y.error.message || '').replace(/^.*?:\s*/, '') || 'That didn’t work.'; return; }
+          await lineCard(box); var m2 = box.querySelector('.bz-msg');
+          m2.className = 'bz-msg good'; m2.textContent = a === 'here' ? 'Checked in. Find them in Appointments › In the shop today to move the tracker along.' : a === 'call' ? (y.data && y.data.ok === false ? 'They turned off messages from you.' : 'Sent: “We’re ready for you. Come on in!”') : 'Taken off the line.';
+        };
+      }
       // Live wait time card on Home (picture 428 idea 4, FREE): one tap; drivers see it for 2 hours.
       function waitCard(box) {
         var W = [[0, 'No wait'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '60+ min'], [-1, 'No walk-ins']];
@@ -2060,6 +2154,7 @@
           var x = await sb.rpc('biz_set_wait', { b: cur.id, m: m });
           if (x.error) { t.disabled = false; msg.className = 'bz-msg bad'; msg.textContent = 'That didn’t save. Please try again.'; return; }
           cur.wait_min = m; cur.wait_at = x.data || null; draw();
+          var lb = shell.querySelector('#hqLine'); if (lb) lineCard(lb);
           var m2 = box.querySelector('.bz-msg'); m2.className = 'bz-msg good'; m2.textContent = m === null ? 'Hidden from your page.' : 'Saved. Drivers see it now.';
         };
       }
@@ -2797,7 +2892,7 @@
           var left = el.querySelectorAll('[data-chat].new').length, bd = shell.querySelector('#hqMsgN'), hm = el.querySelector('.hq-h em');
           if (bd) { bd.hidden = !left; bd.textContent = left; } if (hm) hm.textContent = left ? left + ' new' : 'all read';
           var main = el.querySelector('#chMain'); main.innerHTML = '<div id="chT1"></div><div class="bz-row">' + (c.status === 'open' ? '<button type="button" class="bz-btn soft bz-small" data-st="closed">Mark done</button>' : '<button type="button" class="bz-btn soft bz-small" data-st="open">Reopen</button>') + (c.status !== 'blocked' ? '<button type="button" class="bz-btn red bz-small" data-st="blocked">Block this driver</button>' : '') + '</div>';
-          loadTeam().then(function () { chatThread(main.querySelector('#chT1'), c, true, c.driver_name + (c.car ? ' · ' + c.car : ''), team.length ? whoSent : null, { pro: proOf(cur), goPlan: cur.role === 'owner' ? function () { go('plan'); } : null }); });
+          loadTeam().then(function () { chatThread(main.querySelector('#chT1'), c, true, c.driver_name + (c.car ? ' · ' + c.car : ''), team.length ? whoSent : null, { bizId: cur.group_id || cur.id, pro: proOf(cur), goPlan: cur.role === 'owner' ? function () { go('plan'); } : null }); });
           main.onclick = async function (e) {
             var v = e.target.getAttribute('data-st'); if (!v) return;
             if (v === 'blocked' && !confirm('Block this driver? They won’t be able to message you.')) return;
@@ -3720,7 +3815,7 @@
       var tabsList = [(b.photos || []).length ? ['photos', 'Photos'] : null].concat(mh.tabs.filter(function (t) { return t[0] !== 'faq'; }), [deals.length ? ['deals', 'Deals · ' + deals.length] : null, svcs.length ? ['svc', 'Services'] : null, ['reviews', 'Reviews']], mh.tabs.filter(function (t) { return t[0] === 'faq'; }), [['ov', 'Hours & contact']]).filter(Boolean);
       var mainBtn = talk ? (QUOTE_KINDS[b.kind] ? '<button type="button" class="sp-btn" data-chat-kind="quote">' + icon('msg', 16) + 'Get a quote</button>' : '<button type="button" class="sp-btn" data-chat-kind="message">' + icon('msg', 16) + msgWord + '</button>') : '';
       var PARTS = { yes: 'We install parts you bring', no: 'We use our own parts', ask: 'Bringing your own parts? Ask us' };
-      var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + (waitOf(b) ? '<div class="sp-wait ' + waitOf(b).cls + '"><b>' + esc(waitOf(b).text) + '</b><small>' + esc(waitOf(b).ago) + '</small></div>' : '') + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
+      var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + (waitOf(b) ? '<div class="sp-wait ' + waitOf(b).cls + '"><b>' + esc(waitOf(b).text) + '</b><small>' + esc(waitOf(b).ago) + '</small></div>' + (lineOpen(b) ? '<div class="sp-line" id="spLine"></div>' : '') : '') + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
       var contactCard = '<div class="shop-card"><h2>Find us</h2><div class="shop-kv">' + (b.address ? '<span>Address</span><div>' + esc(b.address) + (b.city ? ', ' + esc(b.city) : '') + '</div>' : b.city ? '<span>Area</span><div>' + esc(b.city) + '</div>' : '') + (b.phone ? '<span>Phone</span><div><a href="tel:' + esc(tel) + '" data-c="call">' + esc(b.phone) + '</a></div>' : '') + (web ? '<span>Website</span><div><a href="' + esc(web) + '" target="_blank" rel="noopener nofollow" data-c="website">' + esc(b.website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></div>' : '') + '</div>' +
         socialRow(b.social) + '<a class="sp-btn soft sp-wide" style="margin-top:10px" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a></div>';
       // "Our locations" (picture 427 A): this one first, then the others, each with open now, call, directions and its page.
@@ -3864,6 +3959,32 @@
 
         }, 'Message ' + b.name + ' with a free account. Only your first name shows; your phone and email stay private.');
       });
+      // Get in line (picture 430 idea 1, FREE): hold a spot for a walk-in while the shop shows a fresh wait.
+      var lineBox = root.querySelector('#spLine');
+      if (lineBox) (async function () {
+        var drawLine = async function () {
+          var n = (await sb.rpc('line_count', { b: b.id })).data || 0;
+          var mine = user && !isOwner ? (await sb.rpc('line_mine', { b: b.id })).data : null;
+          lineBox.innerHTML = mine ? '<div class="ln-me" role="status"><b>You’re #' + mine.pos + ' in line</b><small>' + (mine.car ? esc(mine.car) + ' · ' : '') + 'Head over when you’re ready. The shop can message you when it’s your turn.</small><button type="button" class="linkish" id="lnLeave">Leave the line</button></div>'
+            : '<div class="ln-get"><span>' + (n ? n + ' car' + (n === 1 ? '' : 's') + ' in line' : 'No line right now') + '</span>' + (isOwner ? '' : '<button type="button" class="sp-btn" id="lnGo">' + icon('cal', 16) + 'Get in line</button>') + '</div><div id="lnBox"></div>';
+          var go = lineBox.querySelector('#lnGo');
+          if (go) go.onclick = function () {
+            var bx = lineBox.querySelector('#lnBox');
+            signedIn(bx, function () {
+              bx.innerHTML = '<div class="ln-form"><label class="bz-f"><span>Your car (optional)</span><input id="lnCar" maxlength="80" placeholder="2019 Honda Accord"></label><button type="button" class="sp-btn" id="lnJoin">Hold my spot</button></div><div class="bz-msg" id="lnM" role="status"></div><p class="rv-fine">Only your first name and car show to the shop.</p>';
+              bx.querySelector('#lnJoin').onclick = async function () {
+                this.disabled = true;
+                var y = await sb.rpc('line_join', { b: b.id, car: bx.querySelector('#lnCar').value });
+                if (y.error) { this.disabled = false; var mm = bx.querySelector('#lnM'); mm.className = 'bz-msg bad'; mm.textContent = /isn.t taking/.test(y.error.message) ? 'This shop isn’t taking a line right now.' : /full/.test(y.error.message) ? 'The line is full right now. Try again soon.' : /own business/.test(y.error.message) ? 'You can’t get in line at your own business.' : 'That didn’t work. Please try again.'; return; }
+                user = user || (await sb.auth.getUser()).data.user; drawLine();
+              };
+            }, 'Hold your spot with a free Carvessa account. Only your first name shows to the shop.');
+          };
+          var lv = lineBox.querySelector('#lnLeave');
+          if (lv) lv.onclick = async function () { if (!confirm('Leave the line?')) return; await sb.rpc('line_leave', { b: b.id }); drawLine(); };
+        };
+        drawLine();
+      })();
       var wr = root.querySelector('#rvWrite');
       // Get more reviews kit (picture 428 idea 5): the shop's review link / QR card opens the form right away.
       if (wr && q.get('review') === '1') setTimeout(function () { var sec = root.querySelector('#reviews'); if (sec) sec.scrollIntoView({ block: 'start' }); wr.click(); }, 400);

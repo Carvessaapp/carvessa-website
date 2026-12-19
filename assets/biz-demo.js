@@ -70,6 +70,8 @@
       { id: uid(), business_id: BIZ, amount: SHOP ? 189 : 21500, note: SHOP ? 'Brake pads · from Carvessa' : '2020 Camry · Carvessa buyer', day: ago(6).slice(0, 10), created_at: ago(6) },
       { id: uid(), business_id: BIZ, amount: SHOP ? 69 : 15200, note: SHOP ? 'Oil change' : '2017 Escape', day: ago(13).slice(0, 10), created_at: ago(13) }],
     business_stats: (function () { var o = []; for (var d = 0; d < 30; d++) { var day = ago(d).slice(0, 10); o.push({ business_id: BIZ, day: day, kind: 'view', n: 3 + ((d * 7) % 9) }); if (d % 3 === 0) o.push({ business_id: BIZ, day: day, kind: 'call', n: 1 + (d % 2) }); if (d % 4 === 0) o.push({ business_id: BIZ, day: day, kind: 'directions', n: 1 }); } return o; })(),
+    business_replies: [],
+    business_line: SHOP ? [{ id: 'demo-line-1', business_id: BIZ, driver: D3, driver_name: 'Ana', car: '2016 Nissan Altima', status: 'waiting', created_at: new Date(Date.now() - 12 * 60e3).toISOString() }, { id: 'demo-line-2', business_id: BIZ, driver: 'demo-dee', driver_name: 'Dee', car: '2019 Honda Accord', status: 'waiting', created_at: new Date(Date.now() - 4 * 60e3).toISOString() }] : [],
     service_reminders: SHOP ? [{ id: uid(), business_id: BIZ, driver: D2, service: 'Oil change', car: '2019 Honda Accord', due_on: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), status: 'waiting', created_at: ago(140) },
       { id: uid(), business_id: BIZ, driver: D3, service: 'Tire rotation', car: '2016 Nissan Altima', due_on: new Date(Date.now() + 95 * 864e5).toISOString().slice(0, 10), status: 'waiting', created_at: ago(85) }] : [],
     appointments: SHOP ? [{ id: 'demo-appt-today', business_id: BIZ, driver: D1, driver_name: 'Maria', service: 'Front brake pads', minutes: 90, starts_at: new Date(Date.now() - 3600e3).toISOString(), car: '2017 Toyota Corolla', note: 'Squeals when I stop', remind: true, status: 'confirmed', stage: 'looking', stage_at: new Date(Date.now() - 20 * 60e3).toISOString(), created_at: ago(2), updated_at: ago(0) }, { id: uid(), business_id: BIZ, driver: D2, driver_name: 'James', service: 'Oil change (synthetic)', minutes: 30, starts_at: new Date(Date.now() + 2 * 864e5).toISOString(), car: '2019 Honda Accord', note: null, remind: true, status: 'confirmed', created_at: ago(1), updated_at: ago(1) }] : []
@@ -96,6 +98,19 @@
   var bad = function (m) { return { __error: m }; };
   var RPC = {
     // &where=decatur: the member works at the Decatur sample location only (with &locs=1).
+    line_count: function () { return DB.business_line.filter(function (l) { return l.status === 'waiting'; }).length; },
+    line_mine: function () { var l = DB.business_line.filter(function (x) { return x.driver === USER.id && x.status === 'waiting'; })[0]; return l ? { id: l.id, car: l.car, pos: DB.business_line.filter(function (x) { return x.status === 'waiting' && x.created_at <= l.created_at; }).length } : null; },
+    line_join: function (a) { DB.business_line.push({ id: uid(), business_id: BIZ, driver: USER.id, driver_name: 'Demo', car: a.car || null, status: 'waiting', created_at: now() }); return { pos: DB.business_line.filter(function (x) { return x.status === 'waiting'; }).length }; },
+    line_leave: function () { DB.business_line.forEach(function (x) { if (x.driver === USER.id) x.status = 'left'; }); return null; },
+    line_shop: function (a) { var l = DB.business_line.filter(function (x) { return x.id === a.l; })[0]; if (!l) return bad('This spot isn’t in the line any more.'); l.status = a.action === 'call' ? 'waiting' : a.action === 'here' ? 'here' : 'removed'; if (a.action === 'here') DB.appointments.push({ id: uid(), business_id: BIZ, driver: l.driver, driver_name: l.driver_name, service: 'Walk-in', minutes: 30, starts_at: now(), car: l.car, status: 'confirmed', stage: 'checked_in', stage_at: now(), created_at: now(), updated_at: now() }); return { ok: true }; },
+    customer_list: function () { if (DB.businesses[0].plan !== 'pro') return bad('Customer cards come with Pro.'); return DB.biz_chats.map(function (c, i) { return { driver: c.driver, name: c.driver_name, car: c.car, last_at: c.last_at, visits: i === 0 ? 2 : 0, has_note: i === 0 }; }); },
+    customer_card: function (a) { var c = DB.biz_chats.filter(function (x) { return x.driver === a.d; })[0] || {};
+      return { visits: DB.appointments.filter(function (x) { return x.driver === a.d; }).map(function (x) { return { at: x.starts_at, service: x.service, car: x.car, status: x.status, stage: x.stage }; }),
+        reports: DB.biz_messages.filter(function (m) { return m.chat_id === c.id && m.card && m.card.type === 'report'; }).map(function (m) { return { at: m.created_at, items: m.card.items, answer: m.card_answer }; }),
+        reminders: DB.service_reminders.filter(function (r) { return r.driver === a.d; }).map(function (r) { return { service: r.service, due: r.due_on, status: r.status }; }),
+        offers: DB.biz_messages.filter(function (m) { return m.chat_id === c.id && m.offer; }).map(function (m) { return { at: m.created_at, title: m.offer.title, total: m.offer.total, status: m.offer_status }; }),
+        chat: c.id, follows: false, note: (DB.notes = DB.notes || {})[a.d] || (c === DB.biz_chats[0] ? 'Prefers texts after 5 PM.' : ''), first: ago(40) }; },
+    customer_note_save: function (a) { (DB.notes = DB.notes || {})[a.d] = a.txt; return null; },
     biz_set_wait: function (a) { var b = DB.businesses[0]; b.wait_min = a.m; b.wait_at = a.m == null ? null : now(); return b.wait_at; },
     appt_stage: function (a) {
       var ap = DB.appointments.filter(function (x) { return x.id === a.a; })[0]; if (!ap) return bad('Appointment not found.');
