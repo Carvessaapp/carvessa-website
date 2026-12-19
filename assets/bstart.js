@@ -16,7 +16,8 @@
   var S = load() || { step: 0, name: '', kind: 'repair', design: '', color: '#1F5FBF', theme: 'bold', logo: '', city: '', address: '', phone: '', hours: '', website: '' };
   if (KN[q.get('kind')]) S.kind = q.get('kind');
   if (q.get('pro') === '1') S.pro = 1; // from the Pro card: sign-up ends on 'Start my free Pro week'
-  if (q.get('name') && q.get('name').trim().length >= 2) { S.name = q.get('name').trim().slice(0, 60); S.step = 0; } // from the 'Your address' box on the home and business pages
+  if (q.get('name') && q.get('name').trim().length >= 2) { S.name = q.get('name').trim().slice(0, 60); S.step = 0; }
+  if (q.get('addr') || q.get('city')) { S.address = (q.get('addr') || '').slice(0, 120); S.city = (q.get('city') || '').slice(0, 80); S.phone = (q.get('phone') || S.phone || '').slice(0, 30); S.website = (q.get('web') || S.website || '').slice(0, 200); } // picked from the map on the home page // from the 'Your address' box on the home and business pages
   if (DOF[q.get('design')]) { S.design = q.get('design'); if (S.step > 1) S.step = 1; }
   if (!DOF[S.design]) S.design = freeFor(S.kind);
   var view = 'desktop', found = [], timer = null;

@@ -688,8 +688,28 @@ body:has(.fnight.b2) .fcta{display:none}
 .pc-who{margin-top:5px}.pc-fine{color:#5B6575;font-size:13px;margin-top:12px}
 @media(max-width:860px){.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.pc-grid{grid-template-columns:1fr}}
 .pc-img img.cut{object-fit:contain;padding:10px;box-sizing:border-box}
-/* 'For businesses' stands out in the menu (Dec 19, 2026) */
-.navbiz .navfree{margin-left:6px;vertical-align:1px}.navfree{background:#1F5FBF;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;letter-spacing:.02em}
+/* 'For businesses' stands out in the menu on every page (Dec 19, 2026; rules start with .navl so other pages copy them) */
+.navl.navbiz{background:#E3ECFA;color:#123A78;border-radius:99px;padding:8px 8px 8px 14px;white-space:nowrap}
+.navl.navbiz:hover{background:#D3E1F8}
+.navl.navbiz .navfree{margin-left:6px;background:#1F5FBF;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:3px 8px;letter-spacing:.02em;vertical-align:1px}
+
+/* Footer: the animated city behind the link box (Dec 19, 2026, Loudjier: 'the animated goes here in the background') */
+.fnight.b2{padding-top:28px;color:#fff;background:url(/assets/city/stars.svg) center top/1600px auto repeat-x,linear-gradient(180deg,#1E1238 0%,#2E1C52 45%,#3A2466 75%,#120A22 100%)}
+.fnight.b2::before,.fnight.b2::after{top:0;bottom:58px;height:auto}
+.fnight.b2 .fcity{bottom:58px;height:300px;z-index:1}
+.fnight.b2 footer.f4{margin:0;padding-bottom:230px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 60%,rgba(255,255,255,0));border-color:rgba(255,255,255,.18);box-shadow:none;color:#fff}
+.fnight.b2 footer b,.fnight.b2 footer span,.fnight.b2 footer a{color:#ECE6F8}
+.fnight.b2 .logo{color:#fff;--logo:#CDB38B}
+.fnight.b2 footer .fsub{color:#CFC4E6}
+.fnight.b2 footer.f4 .fh b{color:#D9C2FF}.fnight.b2 footer.f4 .fl a:hover{color:#fff}
+.fnight.b2 footer .fgo{background:#E8C985;color:#1E1230}.fnight.b2 footer .fgo:hover{background:#F2D89E;color:#1E1230}
+.fnight.b2 footer.f4 .socs .soc{background:rgba(255,255,255,.14)}
+.fnight.b2 footer.f4 .fchips{border-top-color:rgba(255,255,255,.16)}
+.fnight.b2 footer.f4 .fchips span{color:#ECE6F8;border-color:rgba(255,255,255,.24);background:rgba(20,10,40,.55)}
+.fnight.b2 footer.f4 .fchips .fst{color:#1E1230;background:#E8C985;border-color:#E8C985}.fnight.b2 footer.f4 .fchips .fst:hover{background:#F2D89E}
+.fnight.b2 footer.f4 .fchips .fnchip{color:#FFF3D1;border-color:#E8C985;background:rgba(232,201,133,.16)}
+.fnight.b2 footer.f4 .fchips .fst:focus-visible{outline-color:#fff}
+@media (max-width:760px){.fnight.b2{background:url(/assets/city/stars.svg) center top/1100px auto repeat-x,linear-gradient(180deg,#1E1238 0%,#2E1C52 45%,#3A2466 75%,#120A22 100%)}.fnight.b2 footer.f4{margin-bottom:0;padding-bottom:210px}.fnight.b2 .fcity{height:200px}}
 
 /* Maya video player (same as the old home) */
 .vp{max-width:1080px}
