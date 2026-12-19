@@ -27,3 +27,6 @@
 .bt-keep{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;background:#fff;border:1px solid #E3E8F0;border-radius:16px;padding:14px 16px}
 .bt-keep b{display:block;font-size:16px}.bt-keep span{font-size:13.5px;color:#5A6575}
 @media (max-width:560px){.bt-two{grid-template-columns:1fr}.bt-frame{height:520px}.bt-grid{grid-template-columns:1fr 1fr}.bt-keep .bt-btn{width:100%}}
+/* Their own web address (Dec 19, 2026) */
+.bt-f .bt-slug{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0;font-weight:500}.bt-f .bt-slug input{flex:1 1 200px;min-width:0;width:auto}.bt-slug i{font-style:normal;color:#3D4554;font-size:15px}
+.bt-sh{display:block;font-size:12.5px;color:#4A5565;margin-top:4px;font-weight:500}

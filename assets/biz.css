@@ -1015,3 +1015,100 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 .shop-svc>span{min-width:0}.shop-svc b{white-space:normal;text-align:right;max-width:60%;overflow-wrap:anywhere}
 /* Sample site strip (src=sample) */
 .dm-sample{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;background:#1F5FBF !important}.dm-sample .dm-go{background:#fff;color:#123A78;border-radius:99px;padding:6px 14px;font-weight:800;text-decoration:none;white-space:nowrap}.dm-sample small{flex-basis:100%;font-weight:600;opacity:.9}
+/* Picture 437 (Dec 19, 2026): looks made for dealers, insurance agents and lenders */
+.dg-srch{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}.dg-srch input,.dg-srch select{flex:1 1 150px;min-width:0;border:0;border-radius:10px;padding:12px;font:inherit;font-size:16px;background:#fff;color:#10151B}.dg-srch .sp-btn{flex:none}
+.dg-pic{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#E9EDF3}.dg-pic.cut{object-fit:contain;background:transparent}.dg-pic.none{display:grid;place-items:center;color:#8A94A6}
+.sd-glass_showroom.shop{background:radial-gradient(60% 50% at 12% 8%,rgba(232,201,133,.16),transparent 70%),radial-gradient(50% 45% at 92% 28%,rgba(31,95,191,.28),transparent 70%),#0A0D12}
+.sd-glass_showroom .shop-card,.sd-glass_showroom .sp-kind,.sd-glass_showroom .sp-deal{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sd-glass_showroom .s2-hero{min-height:clamp(240px,30vw,360px)}.sd-glass_showroom .sd-kick{color:#E8C985}
+.dg-glass h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:6px 0 4px;color:#fff}.dg-glass .dg-srch{padding:8px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.dg-glass .dg-srch .sp-btn,.sd-glass_showroom .s2-acts .sp-btn:not(.s2-glass){background:#E8C985;color:#111;border-color:#E8C985}
+.dg-bento{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px}
+.dg-g{display:block;text-align:left;font:inherit;cursor:pointer;color:#fff;text-decoration:none;padding:14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.dg-g b{display:block;font-size:16px}.dg-g span{display:block;color:#C9D2E0;font-size:13px;margin-top:2px}.dg-g:hover{background:rgba(255,255,255,.13)}
+.dg-big{grid-row:span 2}.dg-big .dg-pic{margin-bottom:8px;background:rgba(255,255,255,.06)}
+@media(max-width:620px){.dg-bento{grid-template-columns:1fr 1fr}.dg-big{grid-column:span 2;grid-row:auto}}
+.sd-bold_lot.shop{background:#F4F1E8}
+.sd-bold_lot .shop-card{border:2px solid #111;box-shadow:4px 4px 0 #111}
+.dg-bold{background:var(--brand);color:var(--brandInk);border-radius:20px;padding:20px;border:2px solid #111;box-shadow:5px 5px 0 #111}
+.dg-bold h2{font-size:clamp(40px,9vw,76px);line-height:.92;letter-spacing:-.04em;margin:0 0 14px;text-transform:uppercase;font-weight:900;color:inherit}
+.dg-tags{display:flex;flex-wrap:wrap;gap:8px}.dg-tags a,.dg-tags button{font:inherit;font-weight:800;font-size:15px;cursor:pointer;border-radius:10px;padding:11px 14px;text-decoration:none;background:#111;color:#fff;border:2px solid #111}.dg-tags button{background:#fff;color:#111}
+.dg-cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.dg-cars a{display:block;background:#fff;color:#111;border:2px solid #111;border-radius:12px;padding:6px;text-decoration:none}
+.dg-price{display:block;font-weight:900;font-size:clamp(16px,3vw,22px);margin-top:6px}.dg-cars small{display:block;font-size:12.5px;color:#333}
+@media(max-width:520px){.dg-cars{grid-template-columns:1fr 1fr}}
+.sd-clean_compare.shop{background:#F7F8FA}
+.dg-ch{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;align-items:center}.dg-ch h2{font-size:clamp(26px,4.5vw,38px);line-height:1.05;margin:0}
+.dg-hero{width:100%;max-height:240px;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(16,21,27,.18))}.dg-hero.none{display:none}
+.dg-ch .dg-srch input,.dg-ch .dg-srch select{border:1.5px solid #D6DDE8}
+.dg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+.dg-it{background:#fff;border:1px solid #E4E8F0;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px}.dg-it .dg-pic{background:#F2F5F9;object-fit:contain}.dg-it b{font-size:14.5px}.dg-it span{font-size:13px;color:#4A5568}.dg-it .dc-tag{align-self:flex-start}
+.dg-ck{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-top:auto;padding-top:4px;cursor:pointer}.dg-ck input{width:18px;height:18px;accent-color:#1F5FBF}
+.dg-tray{position:sticky;bottom:78px;z-index:30;display:flex;align-items:center;gap:10px;margin-top:12px;background:#111827;color:#fff;border-radius:14px;padding:10px 12px}.dg-tray .sp-btn{margin-left:auto;background:#fff;color:#111}.dg-tray .sp-btn:disabled{opacity:.5}
+.dg-table{margin-top:12px;overflow-x:auto;background:#fff;border:1px solid #E4E8F0;border-radius:14px;padding:10px}.dg-table table{border-collapse:collapse;width:100%;font-size:14px}.dg-table th,.dg-table td{text-align:left;padding:8px;border-bottom:1px solid #EEF1F5;vertical-align:top}.dg-table thead th{font-size:13.5px}
+@media(max-width:620px){.dg-ch{grid-template-columns:1fr}.dg-hero{max-height:170px}}
+@media(min-width:761px){.sd-glass_showroom .s2-main,.sd-bold_lot .s2-main,.sd-clean_compare .s2-main{display:flex;flex-direction:column}}
+.sd-glass_showroom #cars,.sd-bold_lot #cars,.sd-clean_compare #cars{order:-1}
+/* Insurance */
+.di-av{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#FFD0DE;color:#2B1030;font-weight:800;font-size:14px;flex:none}
+.di-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}@media(max-width:420px){.di-f{grid-template-columns:1fr}}
+.sd-friendly_chat.shop{background:#FFF4F7}.sd-friendly_chat .shop-card{border-color:#F6D9E2}
+.di-chat h2{font-size:clamp(26px,4.5vw,36px);line-height:1.05;margin:0 0 10px;color:#2B1030}
+.di-bubs{display:flex;flex-direction:column;gap:8px;max-width:560px}.di-b{border-radius:18px;padding:10px 14px;max-width:85%;font-size:15px;line-height:1.4}
+.di-b.them{background:#fff;box-shadow:0 2px 10px rgba(43,16,48,.08);display:flex;align-items:center;gap:10px;color:#2B1030}
+.di-b.me{align-self:flex-end;background:#C4245F;padding:6px}.di-b.me input{border:0;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;width:260px;max-width:100%;box-sizing:border-box}
+.di-go{background:#C4245F!important;border-color:#C4245F!important;color:#fff!important}
+.sd-calm_trust.shop{background:#F8F5EF}.sd-calm_trust .shop-card{border-color:#E8E1D3}
+.di-trust{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}.di-trust .sd-kick{color:#7A5A1E}
+.di-trust h2{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(28px,4.6vw,40px);line-height:1.08;margin:6px 0 12px;color:#16233F}
+.di-agent{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E8E1D3;border-radius:14px;padding:10px 12px;max-width:360px}.di-agent .di-av{background:#16233F;color:#E8C985}.di-agent b{display:block;color:#16233F}.di-agent small{color:#5E5B52}
+.di-q{margin:0!important}.di-qt{display:block;font-size:18px;color:#16233F}
+.di-cov{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.di-cov button{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid #D8D0BF;background:#fff;color:#16233F;border-radius:99px;padding:7px 12px;cursor:pointer}.di-cov button.on{background:#16233F;border-color:#16233F;color:#fff}
+.sd-calm_trust .di-go{background:#7A5A1E!important;border-color:#7A5A1E!important;width:100%;justify-content:center}.di-fine{display:block;color:#5E5B52;margin-top:8px;font-size:12.5px}
+@media(max-width:700px){.di-trust{grid-template-columns:1fr}}
+.sd-coverage_bento.shop{background:#0F3D3A}.sd-coverage_bento .shop-card,.sd-coverage_bento .sp-kind,.sd-coverage_bento .sp-deal{background:#14504B;border-color:#1F6660}
+.sd-coverage_bento .s2-top{background:#0C3330;border-color:#1F6660}
+.di-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.di-gq{grid-column:span 2;grid-row:span 2;background:#E6F4F3;color:#0F3D3A;border-radius:18px;padding:16px}.di-gq h2{margin:0 0 4px;font-size:clamp(24px,3.6vw,32px);line-height:1.05;color:#0F3D3A}.di-gq .bz-f span{color:#0F3D3A}
+.sd-coverage_bento .di-go{background:#0F3D3A!important;border-color:#0F3D3A!important;color:#fff!important}
+.di-g{display:block;background:#14504B;color:#fff;border-radius:16px;padding:14px;text-decoration:none}.di-g i{font-style:normal;font-size:22px}.di-g b{display:block;margin-top:4px}.di-g span{display:block;color:#BFE3DE;font-size:13px}.di-w{grid-column:span 2}
+@media(max-width:620px){.di-bento{grid-template-columns:1fr 1fr}.di-gq{grid-row:auto}}
+/* Lenders */
+.dl-calc{background:#fff;border:1px solid #DCE8E1;border-radius:18px;padding:16px;color:#123B2E}.dl-ct{display:block;font-size:17px}
+.dl-amt{display:block;margin-top:10px}.dl-amt span{display:flex;justify-content:space-between;font-size:14px;font-weight:700}.dl-amt input{width:100%;accent-color:#1D6B3F;margin-top:6px}
+.dl-mos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dl-mos button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #CFE0D6;background:#fff;color:#123B2E;border-radius:99px;padding:6px 11px;cursor:pointer}.dl-mos button.on{background:#123B2E;border-color:#123B2E;color:#fff}
+.dl-pay{font-size:15px;margin-top:10px}.dl-pay b{font-size:clamp(30px,5vw,40px);font-weight:900;letter-spacing:-.02em}.dl-terms{display:block;color:#4A5568;font-size:12.5px;line-height:1.4;margin-top:4px}
+.dl-go{background:#123B2E!important;border-color:#123B2E!important;color:#fff!important}
+.sd-calm_rates.shop{background:#F3F8F5}.sd-calm_rates .shop-card{border-color:#DCE8E1}
+.dl-calm{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center}.dl-calm h2{font-size:clamp(26px,4.4vw,36px);line-height:1.08;margin:0 0 12px;color:#123B2E}
+.dl-lb{display:block;font-weight:800;color:#1D6B3F;font-size:14px}.dl-rate{font-size:clamp(52px,10vw,80px);font-weight:900;letter-spacing:-.04em;line-height:1;color:#123B2E}.dl-rate span{font-size:18px;letter-spacing:0}.dl-asof{display:block;color:#4A5568;font-size:13px;margin-top:4px}
+@media(max-width:700px){.dl-calm{grid-template-columns:1fr}}
+.sd-finance_bento.shop{background:#F5F3FF}.sd-finance_bento .shop-card{border-color:#E6E1FA}
+.dl-bento{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.dl-hero{grid-row:span 2;background:#2A1A5E;color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.dl-hero h2{margin:0;font-size:clamp(24px,3.8vw,32px);line-height:1.05;color:#fff}.dl-hero span{color:#DCD5FA}
+.sd-finance_bento .dl-go{background:#fff!important;border-color:#fff!important;color:#2A1A5E!important;margin-top:auto}
+.dl-rc{display:block;background:#fff;border:1px solid #E6E1FA;border-radius:16px;padding:14px;color:#2A1A5E;text-decoration:none}.dl-rc small{display:block;font-weight:700;color:#5B4FA0}.dl-rc b{display:block;font-size:26px;font-weight:900}.dl-rc span{display:block;font-size:12.5px;color:#4A4766}
+.dl-tile{grid-column:span 2}.sd-finance_bento .dl-calc{border-color:#E6E1FA;color:#2A1A5E}.sd-finance_bento .dl-mos button.on{background:#2A1A5E;border-color:#2A1A5E}.sd-finance_bento .dl-amt input{accent-color:#2A1A5E}
+.dl-steps b{font-size:18px}.dl-wide{grid-column:1/-1}
+@media(max-width:620px){.dl-bento{grid-template-columns:1fr 1fr}.dl-hero{grid-column:span 2;grid-row:auto}}
+.sd-dark_fintech.shop{background:radial-gradient(90% 60% at 85% 0%,#1C2B3F,#0A0F17 60%)}
+.sd-dark_fintech .shop-card,.sd-dark_fintech .sp-kind,.sd-dark_fintech .sp-deal{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.dl-dark h2{font-size:clamp(30px,5.4vw,46px);line-height:1.02;margin:0 0 6px;color:#E6EDF7}.dl-dark h2 span{color:#7CFFB2}
+.sd-dark_fintech .dl-go,.sd-dark_fintech .s2-acts .sp-btn:not(.s2-glass){background:#7CFFB2!important;border-color:#7CFFB2!important;color:#0A0F17!important}
+.dl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.dl-dark .dl-rc{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#E6EDF7}.dl-dark .dl-rc small,.dl-dark .dl-rc span{color:#AEB8C8}.dl-dark .dl-rc b{color:#7CFFB2;font-size:clamp(22px,4vw,30px)}
+.dl-dark .dl-asof{color:#AEB8C8}.dl-dark .dl-calc{margin-top:12px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#E6EDF7}.dl-dark .dl-terms{color:#AEB8C8}.dl-dark .dl-mos button{background:transparent;color:#E6EDF7;border-color:rgba(255,255,255,.25)}.dl-dark .dl-mos button.on{background:#7CFFB2;color:#0A0F17;border-color:#7CFFB2}.dl-dark .dl-amt input{accent-color:#7CFFB2}
+@media(max-width:520px){.dl-cards{grid-template-columns:1fr}}
+/* Picker previews */
+.dz-glass_showroom{background:radial-gradient(circle at 20% 30%,rgba(232,201,133,.5),transparent 40%),linear-gradient(135deg,#1B2433,#0A0D12)}
+.dz-bold_lot{background:linear-gradient(#FFD23F 0 60%,#111 60% 64%,#fff 64%)}
+.dz-clean_compare{background:linear-gradient(#fff 0 22%,#F7F8FA 22% 74%,#111827 74%)}
+.dz-calm_trust{background:linear-gradient(90deg,#F8F5EF 55%,#16233F 55%)}
+.dz-friendly_chat{background:radial-gradient(circle at 25% 40%,#fff 18%,transparent 19%),radial-gradient(circle at 75% 70%,#C4245F 16%,transparent 17%),#FFF4F7}
+.dz-coverage_bento{background:linear-gradient(90deg,#E6F4F3 0 48%,#0F3D3A 48% 52%,#14504B 52%)}
+.dz-calm_rates{background:linear-gradient(90deg,#F3F8F5 50%,#fff 50%);box-shadow:inset 0 -14px 0 #1D6B3F}
+.dz-finance_bento{background:linear-gradient(90deg,#2A1A5E 0 45%,#F5F3FF 45%)}
+.dz-dark_fintech{background:radial-gradient(circle at 80% 10%,#1C2B3F,#0A0F17 70%);box-shadow:inset 0 -10px 0 #7CFFB2}
+.dg-tray[hidden]{display:none}.dg-g b,.dg-g span{color:inherit}.dg-g span{color:#C9D2E0}.dg-g{align-self:start}
+.dg-bold .dg-tags a{color:#fff!important}.dg-bold .dg-tags button{color:#111!important}.dg-cars a{color:#111!important}
+.di-g,.di-g b{color:#fff!important}.dl-rc b{color:inherit}
+.sd-coverage_bento .shop-card a:not(.sp-btn){color:#BFF5E6!important}.sd-coverage_bento .shop-card small,.sd-coverage_bento .shop-note,.sd-coverage_bento .rv-fine{color:#CFE8E4}
+.dg-glass .dg-g{color:#fff!important}.di-gq .bz-f input{background:#fff!important;color:#10151B!important;border-color:#B9D6D2!important}

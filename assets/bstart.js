@@ -7,19 +7,24 @@
   var D = JSON.parse(root.getAttribute('data-designs') || '[]');  // [id, name, for, free]
   var DOF = {}; D.forEach(function (d) { DOF[d[0]] = d; });
   var KEY = 'carvessa:bstart:v1', q = new URLSearchParams(location.search);
+  // Their own web address (Dec 19, 2026): empty = made from the name; else 3-40 letters, numbers or dashes (the database checks it again).
+  var slugAuto = function (n) { return (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); };
+  var slugClean = function (v) { return (v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').replace(/-{2,}/g, '-').slice(0, 40); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var KINDS = [['repair', 'Repair shop'], ['tires', 'Tire shop'], ['dealer', 'Car dealer'], ['credit_union', 'Credit union'], ['insurance', 'Insurance'], ['body', 'Body shop'], ['detail', 'Detailing'], ['tow', 'Towing']];
   var KN = {}; KINDS.forEach(function (k) { KN[k[0]] = k[1]; });
-  var REC = { repair: ['clean_shop', 'family', 'garage_night', 'mobile'], tires: ['clean_shop', 'street', 'family'], dealer: ['lot', 'showroom'], credit_union: ['trust'], insurance: ['trust'], body: ['before_after', 'clean_shop'], detail: ['shine', 'street'], tow: ['open247', 'clean_shop'] };
-  var freeFor = function (k) { return k === 'dealer' ? 'lot' : k === 'credit_union' || k === 'insurance' ? 'trust' : 'clean_shop'; };
+  var REC = { repair: ['clean_shop', 'family', 'garage_night', 'mobile'], tires: ['clean_shop', 'street', 'family'], dealer: ['glass_showroom', 'bold_lot', 'clean_compare', 'lot', 'showroom'], credit_union: ['calm_rates', 'finance_bento', 'dark_fintech', 'trust'], insurance: ['calm_trust', 'friendly_chat', 'coverage_bento', 'trust'], body: ['before_after', 'clean_shop'], detail: ['shine', 'street'], tow: ['open247', 'clean_shop'] };
+  var freeFor = function (k) { return k === 'dealer' ? 'glass_showroom' : k === 'credit_union' ? 'calm_rates' : k === 'insurance' ? 'calm_trust' : 'clean_shop'; };
+  var fits = function (d, k) { return d && (!d[4] || d[4].indexOf(k) >= 0); }; // d[4] = the kinds a design is made for (picture 437)
   var COLORS = [['#1F5FBF', 'Blue'], ['#B91C1C', 'Red'], ['#0F766E', 'Teal'], ['#14213D', 'Navy'], ['#B4500C', 'Orange'], ['#6D28D9', 'Purple'], ['#1A7F4B', 'Green'], ['#10151B', 'Black']];
   var S = load() || { step: 0, name: '', kind: 'repair', design: '', color: '#1F5FBF', theme: 'bold', logo: '', city: '', address: '', phone: '', hours: '', website: '' };
   if (KN[q.get('kind')]) S.kind = q.get('kind');
+  if (q.get('slug')) S.slug = slugClean(q.get('slug')).replace(/-+$/, '');
   if (q.get('pro') === '1') S.pro = 1; // from the Pro card: sign-up ends on 'Start my free Pro week'
   if (q.get('name') && q.get('name').trim().length >= 2) { S.name = q.get('name').trim().slice(0, 60); S.step = 0; }
   if (q.get('addr') || q.get('city')) { S.address = (q.get('addr') || '').slice(0, 120); S.city = (q.get('city') || '').slice(0, 80); S.phone = (q.get('phone') || S.phone || '').slice(0, 30); S.website = (q.get('web') || S.website || '').slice(0, 200); } // picked from the map on the home page // from the 'Your address' box on the home and business pages
   if (DOF[q.get('design')]) { S.design = q.get('design'); if (S.step > 1) S.step = 1; }
-  if (!DOF[S.design]) S.design = freeFor(S.kind);
+  if (!fits(DOF[S.design], S.kind)) S.design = freeFor(S.kind);
   var view = 'desktop', found = [], timer = null;
 
   function load() { try { var x = JSON.parse(localStorage.getItem(KEY) || 'null'); return x && Date.now() - (x.at || 0) < 30 * 864e5 ? x : null; } catch (e) { return null; } }
@@ -49,10 +54,11 @@
       h += '<h1>What’s your business called?</h1><p class="bt-lead">We look it up on the map and fill in the rest. Nothing is public until you sign up.</p>' +
         '<label class="bt-f"><span>Business name</span><input id="btName" maxlength="80" autocomplete="off" value="' + esc(S.name) + '" placeholder="Peach Street Auto"></label><div class="bt-sug" id="btSug" hidden></div>' +
         '<span class="bt-l">What kind of business?</span><div class="bt-chips" id="btKind">' + KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="' + (S.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+        '<label class="bt-f"><span>Your web address (optional: pick your own, shorter one)</span><span class="bt-slug"><input id="btSlug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(S.slug || '') + '" placeholder="' + esc(slugAuto(S.name) || 'yourshop') + '"><i>.carvessa.app</i></span><small class="bt-sh" id="btSh">' + (S.slug ? 'Your page: ' + esc(S.slug) + '.carvessa.app' : 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.') + '</small></label>' +
         '<div class="bt-two"><label class="bt-f"><span>City (optional)</span><input id="btCity" maxlength="60" value="' + esc(S.city) + '" placeholder="Marietta, GA"></label><label class="bt-f"><span>Phone (optional)</span><input id="btPhone" maxlength="30" inputmode="tel" value="' + esc(S.phone) + '" placeholder="(404) 555-0123"></label></div>' +
         nav(1, 'Next: pick a design ›');
     } else if (S.step === 1) {
-      var rec = REC[S.kind] || [], first = rec.map(function (id) { return DOF[id]; }).filter(Boolean), rest = D.filter(function (d) { return rec.indexOf(d[0]) < 0; });
+      var rec = REC[S.kind] || [], first = rec.map(function (id) { return DOF[id]; }).filter(Boolean), rest = D.filter(function (d) { return rec.indexOf(d[0]) < 0 && fits(d, S.kind); });
       h += '<h1>Pick a design</h1><p class="bt-lead">Made for a ' + esc((KN[S.kind] || 'business').toLowerCase()) + ' first. You’ll see it with your name in step 4, and you can switch any time.</p>' +
         '<span class="bt-l">Made for you</span><div class="bt-grid">' + first.map(card).join('') + '</div><span class="bt-l">More designs</span><div class="bt-grid">' + rest.map(card).join('') + '</div>' + proNote() + nav(2, 'Next: color and logo ›');
     } else if (S.step === 2) {
@@ -60,7 +66,7 @@
         '<span class="bt-l">Color</span><div class="bt-sw" id="btSw">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c[0] + '" style="background:' + c[0] + '" aria-label="' + c[1] + '" class="' + (S.color.toLowerCase() === c[0].toLowerCase() ? 'on' : '') + '"></button>'; }).join('') + '<label class="bt-any">Any color <input type="color" id="btAny" value="' + esc(S.color) + '"></label></div>' +
         '<span class="bt-l">Logo (optional)</span><div class="bt-logo">' + (S.logo ? '<img src="' + S.logo + '" alt="Your logo"><button type="button" class="bt-btn soft" id="btLogoX">Remove</button>' : '<label class="bt-up">＋ Add your logo<input type="file" accept="image/*" id="btLogo" hidden></label>') + '</div>' +
         '<span class="bt-l">Look</span><div class="bt-chips" id="btTheme">' + [['bold', 'Bold'], ['clean', 'Clean'], ['night', 'Night']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.theme === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-        '<p class="bt-fine">Some designs have their own dark look (Garage Night, Showroom, Street).</p>' + nav(3, 'See my site ›');
+        '<p class="bt-fine">Some designs have their own dark look (Garage Night, Showroom, Street, Glass Showroom, Coverage Bento, Dark Fintech).</p>' + nav(3, 'See my site ›');
     } else {
       h += '<h1>Your site</h1><p class="bt-lead">' + esc(S.name || 'Your business') + ' · <b>' + esc((S.name || 'yourshop').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30) || 'yourshop') + '.carvessa.app</b> (your address after sign-up)</p>' +
         '<div class="bt-tools"><div class="bt-chips" id="btView"><button type="button" data-v="desktop" class="' + (view === 'desktop' ? 'on' : '') + '">Computer</button><button type="button" data-v="phone" class="' + (view === 'phone' ? 'on' : '') + '">Phone</button></div>' +
@@ -83,7 +89,7 @@
   root.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-go')) { if (!t.disabled) go(+t.getAttribute('data-go')); return; }
-    if (t.hasAttribute('data-k')) { var old = S.kind; S.kind = t.getAttribute('data-k'); if (DOF[S.design] && DOF[S.design][3] && S.design === freeFor(old)) S.design = freeFor(S.kind); save(); draw(); return; }
+    if (t.hasAttribute('data-k')) { var old = S.kind; S.kind = t.getAttribute('data-k'); if ((DOF[S.design] && DOF[S.design][3] && S.design === freeFor(old)) || !fits(DOF[S.design], S.kind)) S.design = freeFor(S.kind); save(); draw(); return; }
     if (t.hasAttribute('data-d')) { S.design = t.getAttribute('data-d'); save(); draw(); return; }
     if (t.hasAttribute('data-c')) { S.color = t.getAttribute('data-c'); save(); draw(); return; }
     if (t.hasAttribute('data-t')) { S.theme = t.getAttribute('data-t'); save(); draw(); return; }
@@ -96,6 +102,8 @@
     var id = e.target.id;
     if (id === 'btName') { S.name = e.target.value; save(); var nx = root.querySelector('[data-go="1"]'); if (nx) nx.disabled = S.name.trim().length < 2; clearTimeout(timer); timer = setTimeout(suggest, 500); }
     if (id === 'btCity') { S.city = e.target.value; save(); }
+    if (id === 'btSlug') { var sc = slugClean(e.target.value); if (sc !== e.target.value) e.target.value = sc; S.slug = sc.replace(/-+$/, ''); save(); var sh = root.querySelector('#btSh'); if (sh) sh.textContent = !S.slug ? 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.' : S.slug.length < 3 ? 'At least 3 letters or numbers.' : 'Your page: ' + S.slug + '.carvessa.app'; }
+    if (id === 'btName') { var si = root.querySelector('#btSlug'); if (si) si.placeholder = slugAuto(e.target.value) || 'yourshop'; }
     if (id === 'btPhone') { S.phone = e.target.value; save(); }
   });
   root.addEventListener('change', function (e) {
@@ -131,7 +139,7 @@
       localStorage.setItem('carvessa:pagedraft:more', JSON.stringify({ at: Date.now(), extra: {}, photos: [], logo: S.logo || null }));
     } catch (er) { /* private mode: the sign-up still works, they type it again */ }
     var d = DOF[S.design], live = d && d[3] ? S.design : freeFor(S.kind);
-    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '');
+    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '') + (S.slug && S.slug.length >= 3 ? '&slug=' + encodeURIComponent(S.slug) : '');
   }
   draw();
 })();

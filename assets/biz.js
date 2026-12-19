@@ -71,12 +71,17 @@
   var DESIGNS = [['clean_shop', 'Clean Shop', 'Repair, tires, oil change', true, true], ['lot', 'Lot', 'Used-car dealers', true, true], ['trust', 'Trust', 'Credit unions, insurance, tag & title', true, true],
     ['garage_night', 'Garage Night', 'Performance and specialty', false, true], ['before_after', 'Before & After', 'Body, paint, glass', false, true], ['showroom', 'Showroom', 'Premium dealers', false, true],
     ['shine', 'Shine', 'Detailing and car wash', false, true], ['street', 'Street', 'Tint, wraps, audio', false, true], ['open247', '24/7', 'Towing and roadside', false, true],
-    ['mobile', 'Mobile', 'Mobile mechanics', false, true], ['family', 'Family Garage', 'Family-run shops', false, true], ['espanol', 'Español First', 'Spanish first', false, false]];
-  var designFor = function (kind) { return kind === 'dealer' ? 'lot' : kind === 'credit_union' || kind === 'insurance' ? 'trust' : 'clean_shop'; };
+    ['mobile', 'Mobile', 'Mobile mechanics', false, true], ['family', 'Family Garage', 'Family-run shops', false, true], ['espanol', 'Español First', 'Spanish first', false, false],
+    // Picture 437 (Dec 19, 2026): 3 looks each for dealers, insurance agents and lenders. [5] = the kinds it's made for.
+    ['glass_showroom', 'Glass Showroom', 'Dealers: dark glass over your photo', true, true, ['dealer']], ['bold_lot', 'Bold Lot', 'Dealers: big type, prices first', false, true, ['dealer']], ['clean_compare', 'Clean Compare', 'Dealers: white, compare cars', false, true, ['dealer']],
+    ['calm_trust', 'Calm Trust', 'Insurance: cream and navy, local agent', true, true, ['insurance']], ['friendly_chat', 'Friendly Chat', 'Insurance: quote in a chat', false, true, ['insurance']], ['coverage_bento', 'Coverage Bento', 'Insurance: coverage tiles', false, true, ['insurance']],
+    ['calm_rates', 'Calm Rates', 'Lenders: big rate + calculator', true, true, ['credit_union']], ['finance_bento', 'Finance Bento', 'Lenders: rate tiles', false, true, ['credit_union']], ['dark_fintech', 'Dark Fintech', 'Lenders: dark, glowing rates', false, true, ['credit_union']]];
+  var designFits = function (d, kind) { return !d[5] || d[5].indexOf(kind) >= 0; };
+  var designFor = function (kind) { return kind === 'dealer' ? 'glass_showroom' : kind === 'credit_union' ? 'calm_rates' : kind === 'insurance' ? 'calm_trust' : 'clean_shop'; };
   // The design that shows: their pick if it's built (and theirs to use), else the one that fits their kind.
   var designOf = function (b) {
     var d = DESIGNS.filter(function (x) { return x[0] === b.site_design; })[0];
-    return d && d[4] && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
+    return d && d[4] && designFits(d, b.kind) && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
   };
   var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, google_review, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
   var MINE = PUB + ', pro_trial_at, hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
@@ -1739,8 +1744,9 @@
           if (more && more.extra && Object.keys(more.extra).length) row.extra = more.extra;
           var bc = q.get('color') || ''; if (/^#[0-9A-Fa-f]{6}$/.test(bc)) row.brand_color = bc; // card color picked in the /partners preview (picture 316)
           // Picked in the builder (picture 424). Only free designs start the page; Pro ones wait for Pro.
-          var qd = q.get('design') || ''; if (DESIGNS.some(function (d) { return d[0] === qd && d[3] && d[4]; })) row.site_design = qd;
+          var qd = q.get('design') || ''; if (DESIGNS.some(function (d) { return d[0] === qd && d[3] && d[4] && designFits(d, row.kind); })) row.site_design = qd;
           var qt = q.get('theme') || ''; if (/^(bold|clean|night)$/.test(qt)) row.page_theme = qt;
+          var qs = (q.get('slug') || '').toLowerCase(); if (/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(qs) && qs.indexOf('--') < 0) row.slug = qs; // their own shorter address (migration 073 checks it again)
           var r = await sb.from('businesses').insert(row).select('id, slug').single(); if (r.error) throw r.error;
           await saveServices(r.data.id, svcs);
           root.querySelector('#bzDoneLink').href = '/shops/?b=' + encodeURIComponent(r.data.slug);
@@ -3137,7 +3143,7 @@
           '<div class="hq-card" id="hqColor"><h4>YOUR COLOR AND PAGE LOOK</h4><p class="hq-fine">One color for your page and Business HQ. We keep button text easy to read.</p>' +
             '<div class="cl-logo">' + logoHtml(cur, 'cl-lg') + '<div><b>' + (cur.logo ? 'Match my logo' : 'No logo yet') + '</b><small>' + (cur.logo ? 'We find the colors in your logo.' : 'Add a logo in My page, then we can match it.') + '</small></div>' + (cur.logo ? '<button type="button" class="bz-btn soft bz-small" id="clMatch">Match my logo</button>' : '') + '</div><div id="clSug"></div>' +
             '<div class="cl-sw">' + SWATCH.map(function (w) { return '<button type="button" data-c="' + w[0] + '" style="background:' + w[0] + '" aria-label="' + w[1] + '" class="' + (brandOf(cur).toLowerCase() === w[0].toLowerCase() ? 'on' : '') + '"></button>'; }).join('') + '<label class="cl-any">Any color <input type="color" id="clAny" value="' + brandOf(cur) + '"></label></div>' +
-            '<h4 style="margin-top:14px">YOUR DESIGN</h4><p class="hq-fine" style="margin-top:0">' + (cur.site_design ? 'Your page uses this design with your color and logo.' : 'We picked the design made for your kind of business. Tap another to switch.') + '</p><div class="dz" id="sdPick">' + DESIGNS.map(function (d) {
+            '<h4 style="margin-top:14px">YOUR DESIGN</h4><p class="hq-fine" style="margin-top:0">' + (cur.site_design ? 'Your page uses this design with your color and logo.' : 'We picked the design made for your kind of business. Tap another to switch.') + '</p><div class="dz" id="sdPick">' + DESIGNS.filter(function (d) { return designFits(d, cur.kind); }).sort(function (x, y) { return (y[5] ? 1 : 0) - (x[5] ? 1 : 0); }).map(function (d) {
               return '<button type="button" data-sd="' + d[0] + '" class="' + (designOf(cur) === d[0] ? 'on' : '') + (d[4] ? '' : ' soon') + '"><i class="dz-pv dz-' + d[0] + '"></i><b>' + esc(d[1]) + '</b><small>' + esc(d[2]) + '</small><span class="dz-tag ' + (d[3] ? 'free' : 'pro') + '">' + (d[3] ? 'FREE' : d[4] ? 'PRO' : 'PRO · SOON') + '</span></button>';
             }).join('') + '</div>' +
             '<h4 style="margin-top:14px">YOUR PAGE</h4><div class="cl-th" id="clTh">' + [['bold', 'Bold', 'Big color block with your name'], ['clean', 'Clean', 'White, color on buttons'], ['night', 'Night', 'Dark page, bright color']].map(function (t) { return '<button type="button" data-t2="' + t[0] + '" class="' + ((cur.page_theme || 'bold') === t[0] ? 'on' : '') + '"><i class="th-' + t[0] + '"></i><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
@@ -3939,7 +3945,7 @@
       var followBtn = function () { return myFollow ? '<button type="button" class="sp-btn soft" data-follow>' + icon('check', 16) + 'Following</button>' : '<button type="button" class="sp-btn" data-follow>' + icon('plus', 16) + 'Follow</button>'; };
       var dealHtml = function (p) { return '<div class="sp-deal" id="deal-' + p.id + '">' + dealCard(p, b) + '<div class="bz-row">' + (p.codes && talk ? '<button type="button" class="sp-btn" data-code="' + p.id + '">' + icon('qr', 16) + 'Get my counter code</button>' : '') + '<button type="button" class="sp-btn soft" data-dshare="' + p.id + '">' + icon('share', 16) + 'Share</button></div><div class="sp-code"></div></div>'; };
       var KP = { special: 'Special', news: 'News', event: 'Event', hours: 'Hours change' };
-      var design = designOf(b), theme = /^(garage_night|showroom|street)$/.test(design) ? 'night' : b.page_theme || 'bold', br = brandOf(b), brText = readable(br, theme === 'night' ? '#0E1116' : '#FFFFFF');
+      var design = designOf(b), theme = /^(garage_night|showroom|street|glass_showroom|dark_fintech|coverage_bento)$/.test(design) ? 'night' : b.page_theme || 'bold', br = brandOf(b), brText = readable(br, theme === 'night' ? '#0E1116' : '#FFFFFF');
       if (theme === 'night') { var nb = br, nn = 0; while (contrast(nb, '#0E1116') < 4.5 && nn++ < 12) nb = toHex(rgb(nb).map(function (v) { return v + (255 - v) * 0.15; })); brText = nb; }
       var idHtml = logoHtml(b, 'sp-lo') + '<div><h1>' + esc(b.name) + '</h1><span>' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</span></div>';
       // Picture 291: the tool each kind of business needs most, at the top. Uses messages and quotes that already work.
@@ -4015,7 +4021,74 @@
         leadHtml = '<section class="sd-lead sd-fam"><small class="sd-kick">FAMILY OWNED' + (b.since_year ? ' · SINCE ' + b.since_year : '') + '</small>' + (b.about ? '<p class="sd-story">' + esc(b.about.length > 220 ? b.about.slice(0, 218) + '…' : b.about) + '</p>' : '') +
           '<div class="sd-tiles">' + (yrs > 0 ? '<div class="shop-card sd-tile"><span class="sd-big">' + yrs + '</span><small>years in business</small></div>' : '') + (reviews.length ? '<a class="shop-card sd-tile" href="#reviews"><span class="sd-big">' + avg.toFixed(1) + '</span><small>stars from ' + reviews.length + ' review' + (reviews.length === 1 ? '' : 's') + '</small></a>' : '') + (svcs.length ? '<a class="shop-card sd-tile" href="#svc"><span class="sd-big">' + svcs.length + '</span><small>services</small></a>' : '') + '</div>' +
           (bestReview ? '<blockquote class="sd-quote">“' + esc(bestReview.body.length > 140 ? bestReview.body.slice(0, 138) + '…' : bestReview.body) + '” <cite>' + esc(bestReview.first_name) + '</cite></blockquote>' : '') + '</section>';
+      } else if (/^(glass_showroom|bold_lot|clean_compare)$/.test(design) && b.kind === 'dealer') {
+        // Picture 437 dealers: D1 Glass Showroom, D2 Bold Lot, D3 Clean Compare. Prices are the dealer's own; no payment numbers (ad rules).
+        var dc = (b._cars || []), dn = dc.length;
+        var carPic = function (c, cls) { var f2 = fairOf(b._fair, c); return (c.photos || [])[0] ? '<img class="' + cls + '" src="' + photoUrl(c.photos[0]) + '" alt="' + esc(carName(c)) + '" loading="lazy">' : f2 && f2.id && b.stock_photos !== false ? '<img class="' + cls + ' cut" src="/assets/cutouts/' + f2.id + '.webp" alt="' + esc(carName(c)) + ' (similar car)" loading="lazy">' : '<span class="' + cls + ' none">' + icon('car', 30) + '</span>'; };
+        var under = function (n) { return dc.filter(function (c) { return c.price && c.price < n; }).length; };
+        var askBtn = function (c, label, cls) { return talk ? '<button type="button" class="sp-btn' + (cls ? ' ' + cls : '') + '" data-chat-kind="buyer" data-car-id="' + c.id + '" data-car="' + esc(carName(c)) + '">' + label + '</button>' : ''; };
+        var srch = '<div class="dg-srch" role="search"><input type="search" id="sdQ" placeholder="Make or model" aria-label="Search cars by make or model"><select id="sdMax" aria-label="Most I want to pay"><option value="1e9">Any price</option><option value="15000">Under $15K</option><option value="20000">Under $20K</option><option value="25000">Under $25K</option><option value="35000">Under $35K</option></select><a class="sp-btn" href="#cars">Search</a></div>';
+        if (design === 'glass_showroom') {
+          var f0 = dc.filter(function (c) { return (c.photos || []).length; })[0] || dc[0], ff = f0 && fairOf(b._fair, f0);
+          leadHtml = '<section class="sd-lead dg-glass"><small class="sd-kick">' + (dn ? dn + ' CAR' + (dn === 1 ? '' : 'S') + ' · ' : '') + 'FAIR-PRICE CHECK ON EVERY CAR</small><h2>Find your next car.</h2>' + (dn ? srch : '') +
+            '<div class="dg-bento">' + (f0 ? '<a class="dg-g dg-big" href="#car-' + f0.id + '">' + carPic(f0, 'dg-pic') + '<b>' + esc(carName(f0)) + '</b><span>' + money(f0.price) + (ff ? ' · ' + tagHtml(ff) : '') + '</span></a>' : '') +
+              [15000, 25000].filter(function (n) { return under(n) > 0; }).map(function (n) { return '<a class="dg-g" href="#cars" data-max="' + n + '"><b>Under $' + n / 1000 + 'K</b><span>' + under(n) + ' car' + (under(n) === 1 ? '' : 's') + '</span></a>'; }).join('') +
+              (talk ? '<button type="button" class="dg-g" data-chat-kind="message" data-pre="dealer" data-car="my trade-in"><b>Trade-in</b><span>Ask for a written offer</span></button>' : '') +
+              '<a class="dg-g" href="#cars"><b>Out the door</b><span>Ask for tax and fees in writing</span></a></div></section>';
+        } else if (design === 'bold_lot') {
+          var u15 = under(15000), top3 = dc.slice().sort(function (x, y) { return (x.price || 9e9) - (y.price || 9e9); }).slice(0, 3);
+          leadHtml = '<section class="sd-lead dg-bold"><h2>' + (u15 >= 3 ? 'Cars under<br>$15K.' : dn ? dn + ' cars.<br>Prices up front.' : 'Prices<br>up front.') + '</h2>' +
+            '<div class="dg-tags">' + (dn ? '<a href="#cars">Search ' + dn + ' car' + (dn === 1 ? '' : 's') + ' →</a>' : '') + (talk ? '<button type="button" data-chat-kind="message" data-pre="dealer" data-car="a car on your lot">Ask for my price</button>' : '') + '</div>' +
+            (top3.length ? '<div class="dg-cars">' + top3.map(function (c) { return '<a href="#car-' + c.id + '">' + carPic(c, 'dg-pic') + '<span class="dg-price">' + money(c.price) + '</span><small>' + esc([c.year, c.make, c.model].filter(Boolean).join(' ')) + (c.miles != null ? ' · ' + Math.round(c.miles / 1000) + 'K mi' : '') + '</small></a>'; }).join('') + '</div>' : '') + '</section>';
+        } else {
+          var cm = dc.slice(0, 6);
+          leadHtml = '<section class="sd-lead dg-cmp"><div class="dg-ch"><div><h2>Shop online,<br>then come see it.</h2>' + (dn ? srch : '') + '</div>' + (cm[0] ? carPic(cm[0], 'dg-hero') : '') + '</div>' +
+            (cm.length > 1 ? '<div class="dg-list">' + cm.map(function (c) { var f2 = fairOf(b._fair, c); return '<div class="dg-it">' + carPic(c, 'dg-pic') + '<b>' + esc(carName(c)) + '</b><span>' + money(c.price) + (c.miles != null ? ' · ' + Number(c.miles).toLocaleString('en-US') + ' mi' : '') + '</span>' + (f2 ? tagHtml(f2) : '') + '<label class="dg-ck"><input type="checkbox" data-cmp="' + c.id + '"> Compare</label></div>'; }).join('') + '</div>' +
+              '<div class="dg-tray" id="dgTray" hidden><b id="dgN">Pick 2 or 3 cars</b><button type="button" class="sp-btn" id="dgGo">Compare →</button></div><div class="dg-table" id="dgTable" hidden></div>' : '') + '</section>';
+        }
+      } else if (/^(friendly_chat|calm_trust|coverage_bento)$/.test(design) && b.kind === 'insurance') {
+        // Picture 437 insurance: I1 Friendly Chat, I2 Calm Trust, I3 Coverage Bento. No prices; the agent answers with a quote.
+        var xi = xOf(b), cov = arr(xi.cover).length ? arr(xi.cover).slice(0, 6) : ['Car insurance', 'Rideshare drivers', 'Home & renters'];
+        var agent = arr(xi.team).filter(function (t) { return t && t.n; })[0], who = agent ? String(agent.n).split(' ')[0] : null;
+        var qForm = function (id) { return '<div class="di-f"><label class="bz-f"><span>Your car</span><input id="' + id + 'Car" maxlength="60" placeholder="2019 Honda Accord"></label><label class="bz-f"><span>ZIP code</span><input id="' + id + 'Zip" maxlength="5" inputmode="numeric" placeholder="30060"></label></div>'; };
+        var qBtn = function (id, label, cls) { return talk ? '<button type="button" class="sp-btn' + (cls ? ' ' + cls : '') + '" data-chat-kind="quote" data-iq="' + id + '">' + label + '</button>' : '<p class="sp-own">Drivers see a “' + label + '” button here.</p>'; };
+        var kick = ['LOCAL'].concat(b.since_year ? ['SINCE ' + b.since_year] : [], b.city ? [String(b.city).split(',')[0].toUpperCase()] : []).join(' · ');
+        if (design === 'friendly_chat') {
+          leadHtml = '<section class="sd-lead di-chat"><h2>Insurance in plain words.</h2><div class="di-bubs"><div class="di-b them"><span class="di-av" aria-hidden="true">' + esc(initials(who || b.name)) + '</span>Hi! ' + (who ? 'I’m ' + esc(who) + ' from ' + esc(b.name) + '.' : 'This is ' + esc(b.name) + '.') + ' What do you drive?</div>' +
+            '<div class="di-b me"><input id="iqCar" maxlength="60" placeholder="Type your car, like 2019 Honda Accord" aria-label="Your car"></div><div class="di-b them">Great. And your ZIP code?</div><div class="di-b me"><input id="iqZip" maxlength="5" inputmode="numeric" placeholder="ZIP code" aria-label="ZIP code"></div></div>' +
+            '<div class="sd-row">' + qBtn('iq', 'Send for my quote', 'di-go') + '<span class="sd-fol">A real person answers here. Your phone and email stay private.</span></div></section>';
+        } else if (design === 'calm_trust') {
+          leadHtml = '<section class="sd-lead di-trust"><div><small class="sd-kick">' + esc(kick) + '</small><h2>' + esc(b.offer || 'Car insurance, explained by a local agent.') + '</h2>' +
+            (agent || reviews.length ? '<div class="di-agent">' + '<span class="di-av" aria-hidden="true">' + esc(initials(agent ? agent.n : b.name)) + '</span>' + '<div><b>' + esc(agent ? agent.n : b.name) + '</b><small>' + (agent && agent.r ? esc(agent.r) : 'Your agent') + (reviews.length ? ' · ★ ' + avg.toFixed(1) + ' (' + reviews.length + ')' : '') + '</small></div></div>' : '') + '</div>' +
+            '<div class="shop-card di-q"><b class="di-qt">Free quote</b><div class="di-cov" role="group" aria-label="Coverage">' + cov.slice(0, 3).map(function (c, i) { return '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-cov="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' + qForm('it') + qBtn('it', 'Get my quote', 'di-go') + '<small class="di-fine">The agent answers here with prices. Carvessa never sells your information.</small></div></section>';
+        } else {
+          leadHtml = '<section class="sd-lead di-bento"><div class="di-gq"><h2>Get covered today.</h2>' + qForm('ib') + qBtn('ib', 'Start my quote →', 'di-go') + '</div>' +
+            cov.map(function (c) { return '<a class="di-g" href="#cover"><i aria-hidden="true">' + (MXI[c] || '✓') + '</i><b>' + esc(c) + '</b></a>'; }).join('') +
+            (reviews.length ? '<a class="di-g di-w" href="#reviews"><b>★ ' + avg.toFixed(1) + '</b><span>' + reviews.length + ' review' + (reviews.length === 1 ? '' : 's') + (agent ? ' · ' + esc(agent.n) : '') + '</span></a>' : '') +
+            '<a class="di-g di-w" href="#ov"><b>Call · Message · Visit</b><span>' + (openState ? esc(openState.text) : esc(b.city || '')) + '</span></a></section>';
+        }
+      } else if (/^(calm_rates|finance_bento|dark_fintech)$/.test(design) && b.kind === 'credit_union') {
+        // Picture 437 lenders: L1 Calm Rates, L2 Finance Bento, L3 Dark Fintech. Only their own saved rates, with the date; payments are estimates with every term shown.
+        var xl = xOf(b), rts = arr(xl.rates).filter(function (r) { return r && r.apr; }), r1 = rts[0], asOf = xl.rates_on ? 'As of ' + xl.rates_on + ' · ' : '';
+        var refi = rts.filter(function (r) { return /refi/i.test(r.label || ''); })[0];
+        var calc = function (cls) { return r1 ? '<div class="dl-calc ' + (cls || '') + '" data-apr="' + esc(String(r1.apr)) + '" data-mo="' + esc(String(r1.months || 60)) + '"><b class="dl-ct">What would I pay?</b><label class="dl-amt"><span>Loan amount <output class="dlA">$20,000</output></span><input type="range" min="5000" max="60000" step="500" value="20000" aria-label="Loan amount"></label>' +
+          '<div class="dl-mos" role="group" aria-label="Months">' + [36, 48, 60, 72, 84].filter(function (m) { return m <= (Number(r1.months) || 72); }).map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === Math.min(72, Number(r1.months) || 60) ? 'on' : '') + '">' + m + ' mo</button>'; }).join('') + '</div>' +
+          '<div class="dl-pay">≈ <b class="dlP"></b>/mo</div><small class="dl-terms"></small></div>' : ''; };
+        var rateBtn = talk ? '<button type="button" class="sp-btn dl-go" data-chat-kind="message" data-pre="dl_rate">' + (design === 'dark_fintech' ? 'Check my rate →' : 'Ask about pre-approval') + '</button>' : '';
+        var safe = '<div class="sd-safe">' + icon('shield', 16) + '<span>Never send your Social Security number or bank details in a message. ' + esc(b.name) + ' will tell you how to apply safely.</span></div>';
+        var rateCards = rts.slice(0, 3).map(function (r) { return '<a class="dl-rc" href="#rates"><small>' + esc(r.label || 'Car loan') + '</small><b>' + esc(String(r.apr)) + '%</b><span>APR from' + (r.months ? ' · up to ' + esc(String(r.months)) + ' mo' : '') + '</span></a>'; }).join('');
+        if (design === 'calm_rates') {
+          leadHtml = '<section class="sd-lead dl-calm"><div class="dl-l"><h2>' + esc(b.offer || 'Car loans from people who live here.') + '</h2>' +
+            (r1 ? '<small class="dl-lb">' + esc(r1.label || 'Car loan') + ', from</small><div class="dl-rate">' + esc(String(r1.apr)) + '%<span> APR</span></div><small class="dl-asof">' + esc(asOf) + 'depends on credit</small>' : '<p>Ask for today’s rates. They answer here.</p>') + '<div class="sd-row">' + rateBtn + '</div></div>' + calc() + '</section>' + '<div class="sd-lead">' + safe + '</div>';
+        } else if (design === 'finance_bento') {
+          leadHtml = '<section class="sd-lead dl-bento"><div class="dl-hero"><h2>' + (refi ? 'Lower your car payment.' : esc(b.offer || 'Car loans, made clear.')) + '</h2><span>' + (refi ? 'Refinance from ' + esc(String(refi.apr)) + '% APR' : r1 ? esc(r1.label || 'Car loan') + ' from ' + esc(String(r1.apr)) + '% APR' : 'Ask for today’s rates') + '</span>' + rateBtn + '</div>' + rateCards + calc('dl-tile') +
+            '<div class="dl-rc dl-steps"><small>3 steps</small><b>Rate · shop · drive</b><span>Know your rate before you shop</span></div>' +
+            (arr(xl.join).length ? '<div class="dl-rc dl-wide"><small>Who can join</small><span>' + xl.join.slice(0, 3).map(esc).join(' · ') + '</span></div>' : '') + '</section><div class="sd-lead">' + (xl.rates_on ? '<p class="shop-note sd-fine">Rates as of ' + esc(xl.rates_on) + ', set by ' + esc(b.name) + ', and depend on credit.</p>' : '') + safe + '</div>';
+        } else {
+          leadHtml = '<section class="sd-lead dl-dark"><h2>Car loans,<br><span>made simple.</span></h2><div class="sd-row">' + rateBtn + '</div>' + (rateCards ? '<div class="dl-cards">' + rateCards + '</div><p class="dl-asof">' + esc(asOf) + 'rates depend on credit</p>' : '') + calc('dl-tile') + safe + '</section>';
+        }
       }
+      if (/^(friendly_chat|calm_trust|coverage_bento)$/.test(design) && b.kind === 'insurance') kindHtml = '';
       var tabsList = [(b.photos || []).length ? ['photos', 'Photos'] : null].concat(mh.tabs.filter(function (t) { return t[0] !== 'faq'; }), [deals.length ? ['deals', 'Deals · ' + deals.length] : null, svcs.length ? ['svc', 'Services'] : null, ['reviews', 'Reviews']], mh.tabs.filter(function (t) { return t[0] === 'faq'; }), [['ov', 'Hours & contact']]).filter(Boolean);
       var mainBtn = talk ? (QUOTE_KINDS[b.kind] ? '<button type="button" class="sp-btn" data-chat-kind="quote">' + icon('msg', 16) + 'Get a quote</button>' : '<button type="button" class="sp-btn" data-chat-kind="message">' + icon('msg', 16) + msgWord + '</button>') : '';
       var PARTS = { yes: 'We install parts you bring', no: 'We use our own parts', ask: 'Bringing your own parts? Ask us' };
@@ -4078,14 +4151,43 @@
       root.classList.add('sp-has-bar', 'sp-t-' + theme, 'sd-' + design);
       // Before & After: drag to compare.
       var baR = root.querySelector('.sd-ba input'); if (baR) baR.oninput = function () { this.parentNode.style.setProperty('--x', this.value + '%'); };
+      // Picture 437 designs: lender calculator, insurance coverage chips, dealer compare tray.
+      [].forEach.call(root.querySelectorAll('.dl-calc'), function (c) {
+        var apr = Number(c.getAttribute('data-apr')) || 0, rg = c.querySelector('input[type=range]'), run = function () {
+          var on = c.querySelector('.dl-mos .on'), n = on ? Number(on.getAttribute('data-m')) : Number(c.getAttribute('data-mo')) || 60, P = Number(rg.value), r = apr / 1200, pay = r ? P * r / (1 - Math.pow(1 + r, -n)) : P / n;
+          c.querySelector('.dlA').textContent = money(P); c.querySelector('.dlP').textContent = money(Math.round(pay));
+          c.querySelector('.dl-terms').textContent = 'Estimate at ' + apr + '% APR for ' + n + ' months on ' + money(P) + ', no money down. Not an offer; your rate depends on credit.';
+        };
+        rg.oninput = run; c.querySelector('.dl-mos').onclick = function (e) { var t3 = e.target.closest('[data-m]'); if (!t3) return; [].forEach.call(this.children, function (z) { z.classList.toggle('on', z === t3); }); run(); }; run();
+      });
+      [].forEach.call(root.querySelectorAll('.di-cov'), function (g) { g.onclick = function (e) { var t3 = e.target.closest('[data-cov]'); if (!t3) return; [].forEach.call(g.children, function (z) { z.classList.toggle('on', z === t3); }); }; });
+      if (root.querySelector('#dgTray')) {
+        var tray = root.querySelector('#dgTray'), picked = function () { return [].map.call(root.querySelectorAll('[data-cmp]:checked'), function (x) { return x.getAttribute('data-cmp'); }); };
+        root.addEventListener('change', function (e) {
+          if (!e.target.hasAttribute('data-cmp')) return; var ids = picked();
+          if (ids.length > 3) { e.target.checked = false; ids = picked(); }
+          tray.hidden = !ids.length; root.querySelector('#dgN').textContent = ids.length < 2 ? 'Pick ' + (2 - ids.length) + ' more to compare' : 'Compare ' + ids.length + ' cars'; root.querySelector('#dgGo').disabled = ids.length < 2;
+        });
+        root.querySelector('#dgGo').onclick = function () {
+          var cs = picked().map(function (id) { return (b._cars || []).filter(function (c) { return c.id === id; })[0]; }).filter(Boolean), tb = root.querySelector('#dgTable');
+          var rowT = function (lab, f) { return '<tr><th scope="row">' + lab + '</th>' + cs.map(function (c) { return '<td>' + f(c) + '</td>'; }).join('') + '</tr>'; };
+          tb.innerHTML = '<table><thead><tr><td></td>' + cs.map(function (c) { return '<th scope="col">' + esc(carName(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            rowT('Price', function (c) { return money(c.price); }) + rowT('Miles', function (c) { return c.miles != null ? Number(c.miles).toLocaleString('en-US') : '—'; }) + rowT('Color', function (c) { return esc(c.color || '—'); }) +
+            rowT('Carvessa check', function (c) { return tagHtml(fairOf(b._fair, c)); }) + (b.state === 'GA' ? rowT('Out the door ≈', function (c) { return c.price ? money(Math.round(c.price * 1.07 + 899)) : '—'; }) : '') + '</tbody></table>' +
+            '<p class="shop-note">' + (b.state === 'GA' ? 'Out the door is an estimate: 7% Georgia TAVT + about $899 fees. ' : '') + 'Prices are set by the dealer. Ask for the out-the-door price in writing.</p>';
+          tb.hidden = false; tb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+      }
       // Lot: search and price filter for the cars.
       if (root.querySelector('#sdQ')) {
         var lotF = function () {
-          var qv = root.querySelector('#sdQ').value.trim().toLowerCase(), pr = (root.querySelector('#sdP .on') || {}).getAttribute ? root.querySelector('#sdP .on').getAttribute('data-p').split('-').map(Number) : [0, 1e9];
+          var qv = root.querySelector('#sdQ').value.trim().toLowerCase(), pr = root.querySelector('#sdMax') ? [0, Number(root.querySelector('#sdMax').value)] : (root.querySelector('#sdP .on') || {}).getAttribute ? root.querySelector('#sdP .on').getAttribute('data-p').split('-').map(Number) : [0, 1e9];
           (b._cars || []).forEach(function (c) { var el2 = root.querySelector('#car-' + c.id); if (!el2) return; var txt = (carName(c) + ' ' + (c.color || '') + ' ' + c.price).toLowerCase(); el2.hidden = !((!qv || txt.indexOf(qv) >= 0) && c.price >= pr[0] && c.price < pr[1]); });
         };
         root.querySelector('#sdQ').oninput = lotF;
-        root.querySelector('#sdP').onclick = function (e) { var t2 = e.target.closest('[data-p]'); if (!t2) return; [].forEach.call(this.children, function (z) { z.classList.toggle('on', z === t2); }); lotF(); };
+        if (root.querySelector('#sdMax')) root.querySelector('#sdMax').onchange = lotF;
+        [].forEach.call(root.querySelectorAll('[data-max]'), function (a) { a.addEventListener('click', function () { root.querySelector('#sdMax').value = a.getAttribute('data-max'); lotF(); }); });
+        if (root.querySelector('#sdP')) root.querySelector('#sdP').onclick = function (e) { var t2 = e.target.closest('[data-p]'); if (!t2) return; [].forEach.call(this.children, function (z) { z.classList.toggle('on', z === t2); }); lotF(); };
       }
       root.style.setProperty('--brand', br); root.style.setProperty('--brandInk', onColor(br)); root.style.setProperty('--brandText', brText);
       root.addEventListener('click', function (e) { var a = e.target.closest('[data-c]'); if (a) count(a.getAttribute('data-c')); });
@@ -4150,10 +4252,11 @@
       root.addEventListener('click', function (e) {
         var kEl = e.target.closest('[data-chat-kind]'); if (!kEl) return; var k = kEl.getAttribute('data-chat-kind'), preKey = kEl.getAttribute('data-pre');
         var car0 = root.querySelector('#kCar') ? root.querySelector('#kCar').value.trim() : '', size0 = root.querySelector('#kSize') ? root.querySelector('#kSize').value.trim() : '';
-        var PRE = { tires: { car: car0, body: 'Price for 4 tires' + (size0 ? ', size ' + size0 : '') + ', installed and balanced, please.' }, dealer: { body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for ' }, credit_union: { body: 'Hi! I’d like a free car loan check-up. My current payment is about $' }, body: { body: 'Estimate please. I added photos: close, middle and far away.' }, insurance: { body: 'Hi! Could I get a quote for this car? ' }, detail: { body: 'Hi! I’d like to book a detail for my ' } };
+        var PRE = { tires: { car: car0, body: 'Price for 4 tires' + (size0 ? ', size ' + size0 : '') + ', installed and balanced, please.' }, dealer: { body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for ' }, credit_union: { body: 'Hi! I’d like a free car loan check-up. My current payment is about $' }, body: { body: 'Estimate please. I added photos: close, middle and far away.' }, insurance: { body: 'Hi! Could I get a quote for this car? ' }, dl_rate: { body: 'Hi! What rate could I get on a car loan? I’m looking at a car around $' }, detail: { body: 'Hi! I’d like to book a detail for my ' } };
         var pre = preKey ? PRE[preKey] : null, carName = kEl.getAttribute('data-car');
         if (pre && carName) pre = { body: pre.body + carName + '?' };
         if (kEl.hasAttribute('data-svc-ask')) pre = { car: kEl.getAttribute('data-car') || '', body: 'How much for ' + kEl.getAttribute('data-svc-ask').toLowerCase() + '? ' };
+        if (kEl.hasAttribute('data-iq')) { var iq = kEl.getAttribute('data-iq'), iqv = function (sfx) { var f3 = root.querySelector('#' + iq + sfx); return f3 ? f3.value.trim() : ''; }, cv = root.querySelector('.di-cov .on'); pre = { car: iqv('Car'), body: 'Hi! Could I get a quote for ' + (cv ? cv.getAttribute('data-cov').toLowerCase() : 'car insurance') + (iqv('Car') ? ' on my ' + iqv('Car') : '') + '?' + (iqv('Zip') ? ' My ZIP code is ' + iqv('Zip') + '.' : '') }; }
         if (k === 'buyer') pre = { carId: kEl.getAttribute('data-car-id'), car: kEl.getAttribute('data-car'), body: 'Hi! What’s the out-the-door price (with tax and fees, in writing) for the ' + kEl.getAttribute('data-car') + '?' };
         var box = chatDock(b);
         signedIn(box, async function (u) {
