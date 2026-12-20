@@ -86,8 +86,10 @@
   var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, google_review, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
   var MINE = PUB + ', pro_trial_at, hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
-  var PHOTO_MAX = 30;
+  var PHOTO_MAX = 10;
   var proOf = function (b) { return !!b && b.plan === 'pro' && (!b.pro_until || new Date(b.pro_until) > new Date()); };
+  // Dec 20, 2026 (Loudjier): live wait time + Get in line and the car-ready tracker come with Pro; free pages hold 10 photos.
+  var proMini = function (what) { return '<div class="hq-plk"><span class="pro-tag">PRO</span><span>' + what + '</span><button type="button" class="bz-btn soft bz-small rp-go" data-tab="plan">Try Pro free for 7 days</button></div>'; };
   var STATES = { alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT', delaware: 'DE', 'district of columbia': 'DC', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY' };
 
   var kindName = function (k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === k) return KINDS[i][1]; return 'Business'; };
@@ -189,7 +191,7 @@
   var closedSoon = function (b) { var t = today(), z = addDays(30); return ((b && b.closed_days) || []).filter(function (x) { return x.d >= t && x.d <= z; }); };
   var openOf = function (b) { var c = closedToday(b); return c ? { open: false, text: 'Closed today' + (c.n ? ' · ' + c.n : '') } : openNow(b.hours); };
   var waitOf = function (b) {
-    if (!b || b.wait_min == null || !b.wait_at || closedToday(b)) return null;
+    if (!b || b.wait_min == null || !b.wait_at || closedToday(b) || !proOf(b)) return null; // Pro since Dec 20, 2026
     var age = (Date.now() - new Date(b.wait_at).getTime()) / 60000; if (age > 120 || age < -5) return null;
     var ago = age < 2 ? 'just now' : Math.round(age) + ' min ago';
     var m = b.wait_min;
@@ -861,7 +863,7 @@
     // In the shop today: booked for the next 12 hours or the last 12, or already moving through the tracker today.
     var dayAgo = now - 16 * 3600e3, inShop = all.filter(function (a) { var t = new Date(a.starts_at).getTime(); return (a.status === 'confirmed' || a.status === 'came') && ((t > dayAgo && t < now + 12 * 3600e3) || (a.stage_at && new Date(a.stage_at).getTime() > dayAgo)); });
     coming = coming.filter(function (a) { return inShop.indexOf(a) < 0; });
-    var trackerBtns = function (a) { var at = STAGES.map(function (x) { return x[0]; }).indexOf(a.stage);
+    var trackerBtns = function (a) { if (!proOf(cur)) return proMini('Car-ready tracker: tell the customer “checked in”, “working on it” and “ready” in one tap.'); var at = STAGES.map(function (x) { return x[0]; }).indexOf(a.stage);
       return '<div class="ap-trk" role="group" aria-label="Tell ' + esc(a.driver_name) + ' where their car is">' + STAGES.map(function (x, i) { return '<button type="button" class="ap-st' + (i <= at ? ' done' : '') + (i === at ? ' now' : '') + '" data-act="stage" data-st="' + x[0] + '"' + (i === at ? ' aria-current="step"' : '') + '><i>' + (i < at || (i === at) ? '✓' : i + 1) + '</i>' + x[1] + '</button>'; }).join('') + '</div>'; };
     var remindBtn = function (a) { return a.status === 'came' || a.stage === 'ready' ? B('remind', proOf(cur) ? 'Remind them when it’s due' : 'Remind when due · Pro', 'soft') : ''; };
     var card = function (a, btns) {
@@ -1037,7 +1039,7 @@
     }
     function drawPics() {
       $('fPics').innerHTML = st.photos.map(function (p, i) { return '<div class="p"><img src="' + photoUrl(p) + '" alt="Photo ' + (i + 1) + '"><button type="button" data-rm="' + i + '" aria-label="Remove photo">✕</button></div>'; }).join('') +
-        (st.photos.length < PHOTO_MAX ? '<label aria-label="Add a photo">+<input type="file" accept="image/*" id="fPicFile" hidden></label>' : '<small class="rv-fine">' + (PHOTO_MAX > 30 ? 'That’s the most photos for now.' : 'Free pages hold 30 photos. Pro holds 200.') + '</small>');
+        (st.photos.length < PHOTO_MAX ? '<label aria-label="Add a photo">+<input type="file" accept="image/*" id="fPicFile" hidden></label>' : '<small class="rv-fine">' + (PHOTO_MAX > 10 ? 'That’s the most photos for now.' : 'Free pages hold 10 photos. Pro holds 200.') + '</small>');
     }
     drawKinds(); drawSvcs(); drawHeader(); drawLogo(); drawPics();
 
@@ -1820,7 +1822,7 @@
       var shell = document.createElement('div'); shell.className = 'hq'; root.innerHTML = ''; root.appendChild(shell); root.classList.add('hq-wrap');
       // Business HQ opens full screen, like its own app: no Carvessa website menu, footer or city (Dec 17, 2026, Loudjier).
       document.documentElement.classList.add('bz-hqfull');
-      PHOTO_MAX = proOf(cur) ? 200 : 30;
+      PHOTO_MAX = proOf(cur) ? 200 : 10;
       // 'See Pro' buttons inside a page (locks, messages) open Your plan.
       shell.addEventListener('click', function (e) { var t = e.target.closest('.pro-lock [data-tab], .bz-msg [data-tab], .rp-go[data-tab]'); if (t) { e.preventDefault(); go(t.getAttribute('data-tab')); } });
       function look() {
@@ -1886,7 +1888,7 @@
         var me = shell.querySelector('#hqMe'), menu = shell.querySelector('#hqMenu');
         me.onclick = function () { menu.hidden = !menu.hidden; me.setAttribute('aria-expanded', String(!menu.hidden)); };
         shell.querySelector('#hqBell').onclick = function () { go(counts.appt ? 'appointments' : counts.req ? 'requests' : counts.msg ? 'messages' : counts.rev ? 'reviews' : 'overview'); };
-        var pk = shell.querySelector('#hqPick'); if (pk && pk.tagName === 'SELECT') pk.onchange = function () { cur = pages[+pk.value]; PHOTO_MAX = proOf(cur) ? 200 : 30; tab = 'overview'; frame(); };
+        var pk = shell.querySelector('#hqPick'); if (pk && pk.tagName === 'SELECT') pk.onchange = function () { cur = pages[+pk.value]; PHOTO_MAX = proOf(cur) ? 200 : 10; tab = 'overview'; frame(); };
         refreshCounts();
 
         var body = shell.querySelector('#hqBody');
@@ -2155,7 +2157,7 @@
       async function myPage(el, focus) {
         var main = cur.group_id ? pages.filter(function (p) { return p.id === cur.group_id; })[0] : null;
         el.innerHTML = head('MY PAGE', 'What drivers see') + (cur.group_id ? '<div class="hq-card lc-shared"><b>' + esc(cur.loc_name) + ' is one of your locations.</b> Its address, hours, phone and photos are its own. The name, logo, color and design come from your main location' + (main ? ' (' + esc(pageName(main)) + ')' : '') + '. Services and prices are shared: a change here changes every location.' + (main ? '<div class="bz-row"><button type="button" class="bz-btn soft bz-small" id="lcMain">Open the main location</button></div>' : '') + '</div>' : '') + '<p class="hq-fine">Changing your name, address or phone sends your page to us for a quick check.</p><div id="hqForm"></div><div id="hqMoreBox" style="margin-top:16px"></div>';
-        if (main) el.querySelector('#lcMain').onclick = function () { cur = main; PHOTO_MAX = proOf(cur) ? 200 : 30; go('page'); };
+        if (main) el.querySelector('#lcMain').onclick = function () { cur = main; PHOTO_MAX = proOf(cur) ? 200 : 10; go('page'); };
         var svcBiz = cur.group_id || cur.id;
         var s = await sb.from('business_services').select('*').eq('business_id', svcBiz).order('sort');
         form(cur, s.data || [], async function (row, svcs) {
@@ -2183,10 +2185,14 @@
       }
       // Line today (picture 430 idea 1): drivers who held a spot. Here = check in (starts the car-ready tracker).
       async function lineCard(box) {
+        if (!proOf(cur)) { box.innerHTML = '<div class="hq-ch"><b>Line today</b></div>' + proMini('Get in line: walk-ins scan your window sign and hold a spot. You check them in here.'); return; }
         var r = await sb.from('business_line').select('id, driver_name, car, created_at').eq('business_id', cur.id).eq('status', 'waiting').gte('created_at', new Date(Date.now() - 12 * 3600e3).toISOString()).order('created_at');
         var list = r.data || [], t = function (iso) { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
         var on = lineOpen(Object.assign({}, cur, { status: cur.status }));
-        box.innerHTML = '<div class="hq-ch"><b>Line today' + (list.length ? ' · ' + list.length : '') + '</b><span class="ln-top"><a class="linkish" href="/business/flyer/?line=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 14) + ' Window sign</a><button type="button" class="linkish" data-ln="refresh">Refresh</button></span></div>' +
+        // Tell them to print the window sign until they have (Dec 20, 2026): walk-ins only find the line if the sign is on the door.
+        var printed = null; try { printed = localStorage.getItem('carvessa:signprinted:' + cur.id); } catch (e) { /* private mode */ }
+        var nudge = printed ? '' : '<div class="ls-nudge">' + icon('print', 20) + '<div><b>Step 1: print your window sign</b><small>Walk-ins scan it to get in line. Print it on regular paper and tape it to your door or window.</small></div><a class="bz-btn bz-small" href="/business/flyer/?line=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">Print my sign</a></div>';
+        box.innerHTML = nudge + '<div class="hq-ch"><b>Line today' + (list.length ? ' · ' + list.length : '') + '</b><span class="ln-top"><a class="linkish" href="/business/flyer/?line=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 14) + ' Window sign</a><button type="button" class="linkish" data-ln="refresh">Refresh</button></span></div>' +
           (list.length ? list.map(function (x, i) { return '<div class="ln-row" data-l="' + x.id + '"><span class="ln-n">' + (i + 1) + '</span><div><b>' + esc(x.driver_name) + (x.car ? ' · ' + esc(x.car) : '') + '</b><small>Held a spot at ' + t(x.created_at) + '</small></div><div class="ln-b"><button type="button" class="bz-btn bz-small" data-ln="here">Here · check in</button><button type="button" class="bz-btn soft bz-small" data-ln="call">Tell them to come in</button><button type="button" class="linkish" data-ln="remove" aria-label="Take ' + esc(x.driver_name) + ' off the line">Remove</button></div></div>'; }).join('')
             : '<p class="hq-fine" style="margin:4px 0 0">' + (on ? 'No one in line. Drivers see “Get in line” on your page while your wait time shows.' : 'Set a wait time above and drivers can hold a spot from your page. “No walk-ins” turns the line off.') + '</p>') +
           '<div class="bz-msg" role="status"></div>';
@@ -2263,7 +2269,7 @@
         box.innerHTML = '<div class="hq-ch"><b>Today’s cars' + (list.length ? ' · ' + list.length : '') + '</b>' + (list.length ? '<span class="hq-fine" style="margin:0">' + (waiting ? waiting + ' not ready yet' : 'All ready') + '</span>' : '') + '</div>' +
           (list.length ? list.map(function (a) { var at = STAGES.map(function (x) { return x[0]; }).indexOf(a.stage);
             return '<div class="td-row" data-a="' + a.id + '"><div class="td-who"><b>' + esc(time(a.starts_at)) + ' · ' + esc(a.driver_name) + '</b><small>' + esc(a.service) + (a.car ? ' · ' + esc(a.car) : '') + '</small></div>' +
-              '<div class="ap-trk" role="group" aria-label="Tell ' + esc(a.driver_name) + ' where their car is">' + STAGES.map(function (x, i) { return '<button type="button" class="ap-st' + (i <= at ? ' done' : '') + (i === at ? ' now' : '') + '" data-tst="' + x[0] + '" aria-pressed="' + (i === at) + '">' + x[1] + '</button>'; }).join('') + '</div><div class="bz-msg" role="status"></div></div>'; }).join('')
+              (!proOf(cur) ? proMini('Car-ready tracker: one tap tells the customer where their car is.') : '<div class="ap-trk" role="group" aria-label="Tell ' + esc(a.driver_name) + ' where their car is">' + STAGES.map(function (x, i) { return '<button type="button" class="ap-st' + (i <= at ? ' done' : '') + (i === at ? ' now' : '') + '" data-tst="' + x[0] + '" aria-pressed="' + (i === at) + '">' + x[1] + '</button>'; }).join('') + '</div>') + '<div class="bz-msg" role="status"></div></div>'; }).join('')
             : '<p class="hq-fine" style="margin:4px 0 0">No booked cars today. Walk-ins you check in from the line show up here.</p>');
         box.onclick = async function (e) {
           var bt = e.target.closest('[data-tst]'); if (!bt) return;
@@ -2308,6 +2314,7 @@
       function waitCard(box) {
         var W = [[0, 'No wait'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '60+ min'], [-1, 'No walk-ins']];
         var draw = function () {
+          if (!proOf(cur)) { box.innerHTML = '<div class="hq-ch"><b>Wait right now</b></div>' + proMini('Show walk-ins today’s wait on your page, and let them hold a spot in line from their phone.'); return; }
           var w = waitOf(cur);
           if (closedToday(cur)) { box.innerHTML = '<div class="hq-ch"><b>Wait right now</b></div><p class="hq-fine" style="margin:4px 0 0">You marked today as closed, so drivers don’t see a wait time or a line. Tap “We’re open today after all” below to turn them back on.</p>'; return; }
           box.innerHTML = '<div class="hq-ch"><b>Wait right now</b>' + (w ? '<span class="hq-wnow ' + w.cls + '">' + esc(w.text.replace('Wait now: ', '')) + '</span>' : '') + '</div>' +
@@ -2372,7 +2379,7 @@
             : group.length >= 5 ? '<div class="hq-card"><b>You have 5 locations.</b><p class="hq-fine">That’s the most Pro holds today. Need more? Write to hello@carvessa.app.</p></div>' : '') +
           (!main.loc_name && cur.role === 'owner' ? '<div class="hq-card"><h4>NAME YOUR MAIN LOCATION</h4><p class="hq-fine" style="margin-top:0">Drivers see it in “Our locations”.</p><div class="lc-form"><label class="bz-f"><span>Short name</span><input id="lcMN" maxlength="40" placeholder="' + esc((main.city || 'Marietta').split(',')[0]) + '"></label><div class="bz-row" style="align-self:end"><button type="button" class="bz-btn soft" id="lcMGo">Save</button></div></div><div class="bz-msg" id="lcMM" role="status"></div></div>' : '') +
           '<p class="hq-fine">If Pro ends, your extra locations hide until you renew. Nothing is deleted. Deleting the main location deletes every location.</p>';
-        var openP = function (id, t) { var p = pages.filter(function (x) { return x.id === id; })[0]; if (!p) return; cur = p; PHOTO_MAX = proOf(cur) ? 200 : 30; go(t); };
+        var openP = function (id, t) { var p = pages.filter(function (x) { return x.id === id; })[0]; if (!p) return; cur = p; PHOTO_MAX = proOf(cur) ? 200 : 10; go(t); };
         el.onclick = function (e) { var o = e.target.closest('[data-open]'), ed = e.target.closest('[data-edit]'); if (o) openP(o.getAttribute('data-open'), 'overview'); if (ed) openP(ed.getAttribute('data-edit'), 'page'); };
         var mg = el.querySelector('#lcMGo');
         if (mg) mg.onclick = async function () {
@@ -2392,7 +2399,7 @@
           this.disabled = false;
           if (x.error) { m.className = 'bz-msg bad'; m.textContent = /Pro holds/.test(x.error.message) ? 'Pro holds up to 5 locations.' : /come with Pro/.test(x.error.message) ? 'More locations come with Pro.' : /short name/.test(x.error.message) ? 'Give it a short name, like the town.' : 'That didn’t save. Please try again.'; return; }
           x.data.role = 'owner'; pages.push(x.data); sortPages();
-          cur = x.data; PHOTO_MAX = proOf(cur) ? 200 : 30; go('page');
+          cur = x.data; PHOTO_MAX = proOf(cur) ? 200 : 10; go('page');
           var w = document.createElement('div'); w.className = 'bz-msg good tm-welcome'; w.setAttribute('role', 'status'); w.textContent = nm + ' added. Add its hours and photos here. We’ll check the address before it shows.';
           shell.insertBefore(w, shell.querySelector('.hq-body'));
         };
@@ -2535,8 +2542,8 @@
       }
       async function hqPlan(el) {
         var pro = proOf(cur), team = (await sb.rpc('preview_user')).data === true;
-        var FREE = ['Your own site in 3 designs, your colors and logo', 'Your own address: ' + esc(cur.slug) + '.carvessa.app', '30 photos, gallery, before and after', 'Booking calendar with reminders', 'Dealers: up to 100 cars with our fair-price tag', 'Messages, price and inspection requests', 'Reviews and replies', 'Shown in Find car help, verified badge in Car Talk', 'English and Spanish'];
-        var PRO = ['All 12 designs (Free has 3)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', '200 photos and 2,000 cars', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Loyalty cards', 'Printable QR flyers for your counter'];
+        var FREE = ['Your own site in 3 designs, your colors and logo', 'Your own address: ' + esc(cur.slug) + '.carvessa.app', '10 photos, gallery, before and after', 'Booking calendar with reminders', 'Dealers: up to 100 cars with our fair-price tag', 'Messages, price and inspection requests', 'Reviews and replies', 'Shown in Find car help, verified badge in Car Talk', 'English and Spanish'];
+        var PRO = ['Every design (Free has the free ones)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', '200 photos and 2,000 cars', 'Live wait time and Get in line for walk-ins', 'Car-ready tracker: “checked in”, “working on it”, “ready”', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Loyalty cards', 'Printable QR flyers for your counter'];
         var li = function (x) { return '<li><i>✓</i>' + x + '</li>'; };
         el.innerHTML = head('YOUR PLAN', pro ? 'You’re on Pro' : 'You’re on Free', pro ? (cur.pro_until ? 'until ' + new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pro') : 'Free') +
           '<div class="pl-g"><div class="pl-c' + (pro ? '' : ' on') + '"><h3>Free</h3><div class="pl-p">$0 <small>forever</small></div><ul>' + FREE.map(li).join('') + '</ul>' + (pro ? '' : '<span class="pl-now">Your plan</span>') + '</div>' +
@@ -2558,7 +2565,7 @@
           var b2 = e.target.closest('[data-pl]'); if (!b2) return;
           var p = b2.getAttribute('data-pl'), until = p === 'pro' ? new Date(Date.now() + 365 * 864e5).toISOString() : null;
           var r = await sb.rpc('set_business_plan', { b: cur.id, p: p, until: until });
-          if (!r.error) { cur.plan = p; cur.pro_until = until; PHOTO_MAX = proOf(cur) ? 200 : 30; hqPlan(el); }
+          if (!r.error) { cur.plan = p; cur.pro_until = until; PHOTO_MAX = proOf(cur) ? 200 : 10; hqPlan(el); }
         };
       }
       async function hqCars(el, extra) {
@@ -3837,12 +3844,27 @@
       if (!b) { root.innerHTML = '<div class="bz"><h1>This sign isn’t available</h1><p class="lead">Your page must be live first.</p><a class="bz-btn" href="/business/edit/">Open Business HQ</a></div>'; return; }
       var url = 'https://carvessa.app/shops/?b=' + encodeURIComponent(b.slug) + '&line=1&src=qr', qr = window.qrcode ? window.qrcode(0, 'M') : null;
       if (qr) { qr.addData(url); qr.make(); }
-      var br = brandOf(b), b1 = shade(br, 0.3), b2 = shade(br, 0.55), fg = onColor(b1);
-      root.innerHTML = '<div class="fy-tools"><button type="button" class="bz-btn" onclick="window.print()">' + icon('print', 18) + 'Print</button><a class="bz-btn soft" href="/business/edit/?tab=today">Back to Business HQ</a></div>' +
-        '<div class="fy lnc"><div class="fy-band" style="background:linear-gradient(150deg,' + b1 + ',' + b2 + ');color:' + fg + '"><p class="lnc-k">WALK-INS WELCOME</p><h1>Scan to get in line.</h1><p>See the wait, hold your spot, and wait in your car. We’ll message you when it’s your turn.</p></div>' +
-        '<div class="fy-b"><div class="fy-qr lnc-qr">' + (qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '') + '<b>Scan with your phone camera</b></div>' +
-        '<div class="fy-who"><b>' + esc(b.name) + '</b><span>' + esc([b.address, b.city].filter(Boolean).join(', ')) + '</span><ol class="lnc-steps"><li>Scan the code</li><li>Tap “Get in line”</li><li>Come in when we message you</li></ol></div></div>' +
-        '<div class="fy-foot"><span class="fy-logo">CAR<i>V</i>essa</span><span>Free. Only your first name shows.</span><span>carvessa.app/b/' + esc(b.slug) + '</span></div></div>';
+      // Print-ready (Dec 20, 2026, Loudjier: 'make it ready and better for them to print so the customer can scan'): one Letter page,
+      // a big QR, English + Spanish, a short link for phones without a camera, half-page counter size and a low-ink choice.
+      var br = brandOf(b), b1 = shade(br, 0.3), fg = onColor(b1), short = 'carvessa.app/b/' + b.slug, size = q.get('size') === 'half' ? 'half' : 'full', ink = q.get('ink') === 'low';
+      var qrSvg = qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '';
+      var sign = function () {
+        return '<div class="ls-sign"><div class="ls-top" style="background:' + b1 + ';color:' + fg + '">' + logoHtml(b, 'ls-lo') + '<div><b>' + esc(b.name) + '</b><span>WALK-INS WELCOME · SIN CITA</span></div></div>' +
+          '<h1 class="ls-h">Scan to get in line</h1><p class="ls-es">Escanee para hacer fila</p>' +
+          '<div class="ls-qrw"><div class="ls-qr">' + qrSvg + '</div><p class="ls-cam">Open your phone camera and point it here · Use la cámara de su teléfono</p></div>' +
+          '<ol class="ls-steps"><li><b>1</b>Scan<small>Escanee</small></li><li><b>2</b>Tap “Get in line”<small>Toque “Get in line”</small></li><li><b>3</b>Wait in your car. We’ll message you.<small>Le avisamos cuando sea su turno</small></li></ol>' +
+          '<p class="ls-alt">No camera? Go to <b>' + esc(short) + '</b></p>' +
+          '<div class="ls-foot"><span class="fy-logo">CAR<i>V</i>essa</span><span>Free · Only your first name shows</span></div></div>';
+      };
+      var link = function (k, v) { var u = new URLSearchParams(location.search); u.set(k, v); return '?' + u.toString(); };
+      root.innerHTML = '<div class="fy-tools ls-tools"><div class="ls-tip"><b>Print this sign and tape it to your door or window.</b><span>Regular paper is fine. Put it at eye level, then scan it once with your phone to test it.</span></div>' +
+        '<div class="ls-opts"><span>Size</span><a class="' + (size === 'full' ? 'on' : '') + '" href="' + link('size', 'full') + '">Full page · door or window</a><a class="' + (size === 'half' ? 'on' : '') + '" href="' + link('size', 'half') + '">Half page · counter (2 per sheet)</a>' +
+        '<a class="' + (ink ? 'on' : '') + '" href="' + link('ink', ink ? 'full' : 'low') + '">' + (ink ? '✓ ' : '') + 'Save ink</a></div>' +
+        '<div class="bz-row"><button type="button" class="bz-btn" id="lsPrint">' + icon('print', 18) + 'Print sign</button><a class="bz-btn soft" href="/business/edit/?tab=today">Back to Business HQ</a></div><p class="hq-fine" style="margin:6px 0 0">Want a PDF? Tap Print, then pick “Save as PDF”.</p></div>' +
+        '<div class="ls-page ls-' + size + (ink ? ' ls-ink' : '') + '">' + sign() + (size === 'half' ? sign() : '') + '</div>';
+      document.body.classList.add('ls-printing');
+      var fit = function () { var pg = root.querySelector('.ls-page'); if (pg) pg.style.setProperty('--lsz', Math.min(1, (document.documentElement.clientWidth - 24) / 749).toFixed(3)); }; fit(); addEventListener('resize', fit);
+      root.querySelector('#lsPrint').onclick = function () { try { localStorage.setItem('carvessa:signprinted:' + b.id, new Date().toISOString()); } catch (e) { /* private mode */ } window.print(); };
     })();
     return;
   }
