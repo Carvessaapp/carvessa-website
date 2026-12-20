@@ -317,7 +317,7 @@
     b.style.cssText = 'position:relative;z-index:60;background:#B4500C;color:#fff;font:700 14px/1.35 Manrope,system-ui,sans-serif;padding:9px 16px;text-align:center';
     if (PREVIEW) { b.style.background = '#1F5FBF'; b.innerHTML = 'PREVIEW · how your site could look. Photos, reviews and prices are samples until you add yours. Nothing is public.'; document.body.insertBefore(b, document.body.firstChild); return; }
     var sd = (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || '', sk = { shop: 'repair', lender: 'credit_union', insurance: 'insurance' }[DK] || 'dealer';
-    b.innerHTML = SAMPLE ? '<span class="dm-s"><b>SAMPLE SITE</b> · This is what your customers see. Sample business, nothing is saved.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '">Make one like this, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
+    b.innerHTML = SAMPLE ? '<span class="dm-s"><b>SAMPLE SITE</b> · A template with a sample business. Look around: this is what your customers see.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '&from=sample">Get this site, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
       : 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.' + (SHOP ? '' : ' <small>Sample car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>');
     if (SAMPLE) b.className += ' dm-sample';
     document.body.insertBefore(b, document.body.firstChild);

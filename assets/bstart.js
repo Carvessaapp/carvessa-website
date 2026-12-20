@@ -24,6 +24,7 @@
   if (q.get('name') && q.get('name').trim().length >= 2) { S.name = q.get('name').trim().slice(0, 60); S.step = 0; }
   if (q.get('addr') || q.get('city')) { S.address = (q.get('addr') || '').slice(0, 120); S.city = (q.get('city') || '').slice(0, 80); S.phone = (q.get('phone') || S.phone || '').slice(0, 30); S.website = (q.get('web') || S.website || '').slice(0, 200); } // picked from the map on the home page // from the 'Your address' box on the home and business pages
   if (DOF[q.get('design')]) { S.design = q.get('design'); if (S.step > 1) S.step = 1; }
+  if (q.get('from') === 'sample') S.step = 0; // 'Get this site' on a sample site: start at 'What's your business called?' (Dec 20, 2026)
   if (!fits(DOF[S.design], S.kind)) S.design = freeFor(S.kind);
   var view = 'desktop', found = [], timer = null;
 
