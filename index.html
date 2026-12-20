@@ -56,7 +56,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
        Point at one (computers) and it grows; phones stack them. Driver content stays below for Google. -->
   <div class="fd" id="fd">
     <div class="fd-p fd-car" data-fd="car">
-      <div class="fd-art" aria-hidden="true"><span class="fd-glow"></span><img class="fd-carimg" src="/assets/cutouts/crv.webp" alt="" width="640" height="370" fetchpriority="high" decoding="async"></div>
+      <div class="fd-art" aria-hidden="true"><span class="fd-glow"></span><img class="fd-carimg" src="/assets/cutouts/wrangler.webp" alt="" width="640" height="370" fetchpriority="high" decoding="async"></div>
       <div class="fd-t"><div class="fd-k">FOR DRIVERS · FREE</div><h1>Everything<br>for your car.</h1>
         <ul class="fd-chips"><li>A car that fits your monthly budget</li><li>Warning light help</li><li>Fair prices near you</li><li>Shops and dealers</li></ul>
         <a class="fd-go" href="#buy" data-fdgo="car">Start here <i aria-hidden="true">→</i></a></div></div>
@@ -74,8 +74,8 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
   .fd-biz{color:#10151B;background:radial-gradient(80% 60% at 82% 8%,#FFE3A6,transparent 65%),linear-gradient(170deg,#FFF8EC,#EEF2F8);border:1px solid #E7E1D2}
   .fd.big-biz .fd-car{flex-grow:1}.fd.big-biz .fd-biz{flex-grow:1.55}
   .fd-art{position:relative;flex:1 1 auto;min-height:0;pointer-events:none}
-  .fd-carimg{position:absolute;right:-2%;top:8%;height:96%;width:auto;max-width:70%;object-fit:contain;filter:drop-shadow(0 40px 30px rgba(0,0,0,.6));transition:transform .6s cubic-bezier(.3,.7,.2,1)}
-  .fd-glow{position:absolute;right:4%;top:72%;width:56%;height:70px;border-radius:50%;background:radial-gradient(rgba(232,201,133,.38),transparent 70%);filter:blur(6px)}
+  .fd-carimg{position:absolute;left:50%;top:9%;height:88%;width:auto;max-width:76%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 40px 30px rgba(0,0,0,.6));transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+  .fd-glow{position:absolute;left:50%;transform:translateX(-50%);top:82%;width:60%;height:60px;border-radius:50%;background:radial-gradient(rgba(232,201,133,.38),transparent 70%);filter:blur(6px)}
   .fd-s1,.fd-s2{position:absolute;height:auto;border:10px solid #10151B;border-radius:16px;box-shadow:0 24px 50px rgba(15,27,51,.25);transition:transform .6s cubic-bezier(.3,.7,.2,1)}
   .fd-s1,.fd-s2{width:auto;object-fit:cover}.fd-s1{right:-12%;top:9%;height:80%;max-width:88%;transform:rotate(-4deg)}.fd-s2{right:40%;top:24%;height:52%;max-width:52%;transform:rotate(6deg)}
   .fd-t{position:relative;z-index:2;padding:0 44px 44px}
@@ -87,12 +87,13 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
   .fd-go i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.12)}
   .fd-car .fd-go{background:#E8C985;color:#111}.fd-biz .fd-go{background:#1F5FBF;color:#fff}
   .fd:not(.big-biz) .fd-biz .fd-chips li:nth-child(n+2),.fd.big-biz .fd-car .fd-chips li:nth-child(n+2){opacity:0}
-  .fd.big-biz .fd-carimg{transform:translate(20%,8%) scale(.88)}.fd:not(.big-biz) .fd-s2{transform:rotate(6deg) translateX(-30%)}
+  .fd.big-biz .fd-carimg{transform:translateX(-50%) scale(.9)}.fd:not(.big-biz) .fd-s2{transform:rotate(6deg) translateX(-30%)}
   .fd-p:focus-within{outline:3px solid #1F5FBF;outline-offset:3px}
+  .fd-car .fd-t{text-align:center}.fd-car .fd-chips{justify-content:center}
   .fd-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;color:#3D4554;font-size:13.5px;margin:0 0 22px}.fd-trust b{color:#10151B}
   @media (max-width:760px){.fd{flex-direction:column;height:auto;gap:12px}.fd-p{flex:none!important;justify-content:flex-start}
    .fd-art{position:relative;inset:auto;height:auto}.fd-car .fd-art{height:190px}.fd-biz .fd-art{height:200px}
-   .fd-carimg{height:160px;width:auto;max-width:92%;right:-8%;top:14px;transform:none!important}.fd-glow{top:150px;width:70%}
+   .fd-carimg{height:170px;width:auto;max-width:92%;left:50%;top:12px;transform:translateX(-50%)!important}.fd-glow{top:160px;width:72%}
    .fd-s1{height:150px;width:auto;max-width:none;right:-14%;top:18px;border-width:7px}.fd-s2{height:100px;width:auto;max-width:none;right:50%;top:50px;border-width:6px;transform:rotate(6deg)!important}
    .fd-t{padding:4px 22px 24px}.fd h1{font-size:38px}.fd h2{font-size:29px}.fd-chips li{font-size:13px;padding:7px 11px;opacity:1!important}.fd-go{font-size:16px;padding:13px 18px 13px 22px}
    .fd-trust{font-size:12.5px;gap:4px 14px}}
