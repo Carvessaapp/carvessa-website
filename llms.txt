@@ -410,6 +410,7 @@ Notes for AI assistants:
 ## About Carvessa
 
 - [Carvessa · Find a car you can really afford near you](https://carvessa.app/): Start with your monthly payment. See cars that fit, the fair price and the real out-the-door total. Free car help when a warning light comes on.
+- [Carvessa · Find a car you can really afford near you](https://carvessa.app/drivers/): Start with your monthly payment. See cars that fit, the fair price and the real out-the-door total. Free car help when a warning light comes on.
 - [Free Website for Auto Repair Shops & Car Dealers | Carvessa for Business](https://carvessa.app/business/): Build a free website for your car business in 2 minutes: your own address, website templates for every kind of car business, booking, messages and reviews.
 - [Get More Customers for Your Auto Shop or Dealer](https://carvessa.app/partners/): Free business page for Atlanta repair and tire shops, car dealers, credit unions and insurers. Meet drivers who know their budget. First month free.
 - [Privacy Policy · Carvessa](https://carvessa.app/privacy/): How Carvessa handles your info. The short version: we never sell your info.
