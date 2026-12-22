@@ -58,8 +58,12 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
     <div class="fd-p fd-car" data-fd="car">
       <div class="fd-art" aria-hidden="true"><span class="fd-glow"></span><img class="fd-carimg" src="/assets/cutouts/wrangler.webp" alt="" width="640" height="370" fetchpriority="high" decoding="async"></div>
       <div class="fd-t"><div class="fd-k">FOR DRIVERS · FREE</div><h1>Everything<br>for your car.</h1>
-        <ul class="fd-chips"><li>A car that fits your monthly budget</li><li>Warning light help</li><li>Fair prices near you</li><li>Shops and dealers</li></ul>
-        <a class="fd-go" href="/drivers/" data-fdgo="car">Start here <i aria-hidden="true">→</i></a></div></div>
+        <!-- Picture 453 A (Dec 22, 2026, Loudjier: 'Build the monthly budget buttons and publish'): one tap → cars that fit that payment. -->
+        <div class="fd-q" id="fdQ">What can you pay a month?</div>
+        <div class="fd-am" role="group" aria-labelledby="fdQ"><a href="/fit/?pay=300">$300<small>a month</small></a><a href="/fit/?pay=400">$400<small>a month</small></a><a href="/fit/?pay=500">$500<small>a month</small></a><a href="/fit/?pay=600">$600+<small>a month</small></a></div>
+        <p class="fd-amn">Tap one to see cars that fit. Estimates, no sign-up.</p>
+        <a class="fd-go" href="/drivers/" data-fdgo="car">Start here <i aria-hidden="true">→</i></a>
+        <a class="fd-lt" href="/help/">A warning light is on? Get help <span aria-hidden="true">→</span></a></div></div>
     <div class="fd-p fd-biz" data-fd="biz">
       <!-- Picture 452 A (Dec 22, 2026, Loudjier: 'Make this better' → 'Build now and publish'): one big straight sample site,
            type your name → the 2-minute builder with it, a ✓ list (nothing looks tappable that isn't), Learn more. -->
@@ -102,12 +106,16 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
   .fd.big-biz .fd-carimg{transform:translateX(-50%) scale(.9)}.fd:not(.big-biz) .fd-s2{transform:rotate(6deg) translateX(-30%)}
   .fd-p:focus-within{outline:3px solid #1F5FBF;outline-offset:3px}
   .fd-car .fd-t{text-align:center}.fd-car .fd-chips{justify-content:center}
+  .fd-q{font-weight:800;font-size:16px;color:#DDE6F7;margin:0 0 10px}.fd-am{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:460px;margin:0 auto 8px;container-type:inline-size}
+  .fd-am a{display:block;background:#fff;color:#0D1B3A;font-weight:800;font-size:clamp(13px,6cqi,19px);border-radius:14px;padding:11px 2px 9px;white-space:nowrap;text-decoration:none;line-height:1.1;transition:transform .15s,box-shadow .15s}.fd-am a small{display:block;font-weight:600;font-size:11.5px;color:#4A5565;margin-top:2px}
+  .fd-am a:hover,.fd-am a:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3)}.fd-am a:focus-visible{outline:3px solid #E8C985;outline-offset:2px}
+  .fd-amn{font-size:13px;color:#B8C3D8;margin:0 0 18px}.fd-lt{display:block;margin-top:14px;font-weight:800;font-size:14.5px;color:#E8C985;text-decoration:none}.fd-lt:hover{text-decoration:underline}
   .fd-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;color:#3D4554;font-size:13.5px;margin:0 0 22px}.fd-trust b{color:#10151B}
   @media (max-width:760px){.fd{flex-direction:column;height:auto;gap:12px}.fd-p{flex:none!important;justify-content:flex-start}
    .fd-art{position:relative;inset:auto;height:auto}.fd-car .fd-art{height:190px}.fd-biz .fd-art{height:200px}
    .fd-carimg{height:128px;width:auto;max-width:72%;left:50%;top:34px;transform:translateX(-50%)!important}.fd-glow{top:160px;width:72%}
    .fd-lap{position:relative;display:block;left:auto;top:auto;transform:none;width:auto;height:auto;max-width:none;margin:16px 16px 10px;border-width:6px;border-radius:12px}.fd-lap img{height:auto}.fd-biz .fd-art{height:auto!important}.fd-nm{font-size:11px;left:8px;top:7px}.fd-ck li{opacity:1!important}.fd-ck{font-size:14.5px}
-   .fd-t{padding:4px 22px 24px}.fd h1{font-size:38px}.fd h2{font-size:29px}.fd-chips li{font-size:13px;padding:7px 11px;opacity:1!important}.fd-go{font-size:16px;padding:13px 18px 13px 22px}
+   .fd-t{padding:4px 22px 24px}.fd h1{font-size:38px}.fd h2{font-size:29px}.fd-chips li{font-size:13px;padding:7px 11px;opacity:1!important}.fd-am a{padding:10px 2px 8px}.fd-q{font-size:15px}.fd-amn{margin-bottom:14px}.fd-go{font-size:16px;padding:13px 18px 13px 22px}
    .fd-trust{font-size:12.5px;gap:4px 14px}}
   @media (prefers-reduced-motion:reduce){.fd-p,.fd-carimg,.fd-s1,.fd-s2,.fd-ck li{transition:none}}
   </style>
