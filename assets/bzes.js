@@ -145,10 +145,10 @@
     for (var i = 0; i < P.length; i++) { if (P[i][0].test(k)) { var r = k.replace(P[i][0], P[i][1]); if (r !== k) return s.replace(k, r); } }
     return null;
   };
-  var fixText = function (n) { if (skip(n)) return; var raw = n.nodeValue, k = raw.replace(/\s+/g, ' ').trim(); var r = tx(k); if (r != null && r !== k) n.nodeValue = raw.replace(raw.trim(), r); };
+  var fixText = function (n) { if (skip(n)) return; var raw = n.nodeValue, k = raw.replace(/\s+/g, ' ').trim(); var r = tx(k); if (r != null && r !== k) { var nv = raw.replace(raw.trim(), r); if (nv !== raw) n.nodeValue = nv; } };
   var fixEl = function (e) {
-    if (skip(e)) return;
-    ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = e.getAttribute(a); if (v && Object.prototype.hasOwnProperty.call(A, v)) e.setAttribute(a, A[v]); else if (v && Object.prototype.hasOwnProperty.call(T, v)) e.setAttribute(a, T[v]); });
+    if (e.parentElement && skip(e.parentElement) && !/^(TEXTAREA|INPUT)$/.test(e.tagName)) return;
+    ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = e.getAttribute(a), w = null; if (!v) return; if (Object.prototype.hasOwnProperty.call(A, v)) w = A[v]; else if (Object.prototype.hasOwnProperty.call(T, v)) w = T[v]; if (w != null && w !== v) e.setAttribute(a, w); });
   };
   var walk = function (root) {
     if (root.nodeType === 3) { fixText(root); return; }

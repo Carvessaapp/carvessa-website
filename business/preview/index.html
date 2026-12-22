@@ -62,7 +62,8 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 </form>
 <div id="pvOut" class="pvo" hidden>
 <div class="pvl"><input id="pvLink" readonly aria-label="Sample link"></div>
-<div class="pvb"><a id="pvOpen" class="bs-btn" target="_blank" rel="noopener">Open the sample</a><button type="button" id="pvCopy" class="bs-btn soft">Copy link</button><a id="pvText" class="bs-btn soft">Text it</a></div>
+<div class="pvb"><a id="pvOpen" class="bs-btn" target="_blank" rel="noopener">Open the sample</a><button type="button" id="pvCopy" class="bs-btn soft">Copy link</button><a id="pvText" class="bs-btn soft">Text it</a><button type="button" id="pvPrint" class="bs-btn soft">Print a card</button></div>
+<div class="pvcw" aria-hidden="true"><small>Walk-in card (prints 2 on one page; cut in half)</small><div id="pvCard" class="pvcards"></div></div>
 <label class="pvm"><span>Text message (you can change it)</span><textarea id="pvMsg" rows="4"></textarea></label>
 <p class="pvn">Say it's a sample: the words, photos, prices and reviews are examples until they add theirs. Only send it to businesses you talked to.</p>
 </div>
