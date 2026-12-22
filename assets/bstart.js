@@ -11,12 +11,37 @@
   var slugAuto = function (n) { return (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); };
   var slugClean = function (v) { return (v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').replace(/-{2,}/g, '-').slice(0, 40); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // Spanish (picture 450 #1, Dec 22, 2026): /es/negocios/empezar/ is the same builder with <html lang="es">.
+  var ES = document.documentElement.lang === 'es';
+  var ESW = [['What’s your business called?', '¿Cómo se llama su negocio?'], ['We look it up on the map and fill in the rest. Nothing is public until you sign up.', 'Lo buscamos en el mapa y llenamos el resto. Nada es público hasta que se registre.'],
+    ['>Business name<', '>Nombre del negocio<'], ['What kind of business?', '¿Qué tipo de negocio?'], ['Your web address (optional: pick your own, shorter one)', 'Su dirección web (opcional: elija una propia, más corta)'],
+    ['Leave it empty to use your name. 3 to 40 letters, numbers or dashes.', 'Déjela vacía para usar su nombre. De 3 a 40 letras, números o guiones.'], ['At least 3 letters or numbers.', 'Al menos 3 letras o números.'], ['Your page: ', 'Su página: '],
+    ['City (optional)', 'Ciudad (opcional)'], ['Phone (optional)', 'Teléfono (opcional)'], ['Next: pick a design ›', 'Siguiente: elija un diseño ›'], ['‹ Back', '‹ Atrás'],
+    ['<h1>Pick a design</h1>', '<h1>Elija un diseño</h1>'], ['>Made for you<', '>Hechos para usted<'], ['>More designs<', '>Más diseños<'],
+    [' is a Pro design.</b> Try it here. It goes live with Pro ($49.99 a year, opens after Carvessa LLC is set up). Until then your site uses ', ' es un diseño Pro.</b> Pruébelo aquí. Se publica con Pro ($49.99 al año, se abre cuando Carvessa LLC esté lista). Hasta entonces su sitio usa '],
+    [', and you can switch any time.</p>', ', y puede cambiarlo cuando quiera.</p>'], ['Next: color and logo ›', 'Siguiente: color y logo ›'], ['Your color and logo', 'Su color y logo'],
+    ['One color for your buttons and header. We keep the words easy to read.', 'Un color para sus botones y el encabezado. Mantenemos las letras fáciles de leer.'],
+    ['Any color ', 'Cualquier color '], ['Logo (optional)', 'Logo (opcional)'], ['＋ Add your logo', '＋ Agregue su logo'], ['>Remove<', '>Quitar<'], ['alt="Your logo"', 'alt="Su logo"'],
+    ['>Look<', '>Estilo<'], ['>Bold<', '>Fuerte<'], ['>Clean<', '>Limpio<'], ['>Night<', '>Noche<'], ['Some designs have their own dark look (', 'Algunos diseños tienen su propio estilo oscuro ('],
+    ['See my site ›', 'Ver mi sitio ›'], ['<h1>Your site</h1>', '<h1>Su sitio</h1>'], ['(your address after sign-up)', '(su dirección después de registrarse)'],
+    ['>Computer<', '>Computadora<'], ['>Phone<', '>Teléfono<'], ['title="Preview of your site"', 'title="Vista previa de su sitio"'], ['Like it? Make it yours.', '¿Le gusta? Hágalo suyo.'],
+    ['Free · sign up in a minute · we confirm you’re the owner, then it goes live.', 'Gratis · regístrese en un minuto · confirmamos que usted es el dueño y se publica.'], ['Make it mine, free →', 'Hacerlo mío, gratis →'],
+    ['Is this your business? Tap it to fill in the rest.', '¿Es este su negocio? Tóquelo para llenar el resto.'], ['Not listed? Just keep typing and tap Next.', '¿No aparece? Siga escribiendo y toque Siguiente.'],
+    ['>FREE<', '>GRATIS<'], ['>Your business<', '>Su negocio<'], [' · <b>', ' · <b>']];
+  var tx = function (h) {
+    if (!ES) return h;
+    h = h.replace(/aria-label="Step (\d) of 4"/, 'aria-label="Paso $1 de 4"').replace(/Made for a (.*?) first\. You’ll see it with your name in step 4, and you can switch any time\./, 'Primero, los hechos para: $1. Lo verá con su nombre en el paso 4 y puede cambiarlo cuando quiera.');
+    ESW.forEach(function (p) { h = h.split(p[0]).join(p[1]); });
+    return h;
+  };
   var KINDS = [['repair', 'Repair shop'], ['tires', 'Tire shop'], ['dealer', 'Car dealer'], ['credit_union', 'Credit union'], ['insurance', 'Insurance'], ['body', 'Body shop'], ['detail', 'Detailing'], ['tow', 'Towing']];
+  if (ES) KINDS = KINDS.map(function (k) { return [k[0], { repair: 'Taller mecánico', tires: 'Llantera', dealer: 'Concesionario', credit_union: 'Cooperativa de crédito', insurance: 'Seguros', body: 'Carrocería', detail: 'Detallado', tow: 'Grúa' }[k[0]]]; });
   var KN = {}; KINDS.forEach(function (k) { KN[k[0]] = k[1]; });
   var REC = { repair: ['clean_shop', 'family', 'garage_night', 'mobile'], tires: ['clean_shop', 'street', 'family'], dealer: ['glass_showroom', 'bold_lot', 'clean_compare', 'lot', 'showroom'], credit_union: ['calm_rates', 'finance_bento', 'dark_fintech', 'trust'], insurance: ['calm_trust', 'friendly_chat', 'coverage_bento', 'trust'], body: ['before_after', 'clean_shop'], detail: ['shine', 'street'], tow: ['open247', 'clean_shop'] };
   var freeFor = function (k) { return k === 'dealer' ? 'glass_showroom' : k === 'credit_union' ? 'calm_rates' : k === 'insurance' ? 'calm_trust' : 'clean_shop'; };
   var fits = function (d, k) { return d && (!d[4] || d[4].indexOf(k) >= 0); }; // d[4] = the kinds a design is made for (picture 437)
   var COLORS = [['#1F5FBF', 'Blue'], ['#B91C1C', 'Red'], ['#0F766E', 'Teal'], ['#14213D', 'Navy'], ['#B4500C', 'Orange'], ['#6D28D9', 'Purple'], ['#1A7F4B', 'Green'], ['#10151B', 'Black']];
+  if (ES) COLORS = COLORS.map(function (c) { return [c[0], { Blue: 'Azul', Red: 'Rojo', Teal: 'Verde azulado', Navy: 'Azul marino', Orange: 'Naranja', Purple: 'Morado', Green: 'Verde', Black: 'Negro' }[c[1]]]; });
   var S = load() || { step: 0, name: '', kind: 'repair', design: '', color: '#1F5FBF', theme: 'bold', logo: '', city: '', address: '', phone: '', hours: '', website: '' };
   if (KN[q.get('kind')]) S.kind = q.get('kind');
   if (q.get('slug')) S.slug = slugClean(q.get('slug')).replace(/-+$/, '');
@@ -46,7 +71,7 @@
   }
   function frameUrl() {
     var k = S.kind, demo = k === 'dealer' ? '1' : k === 'credit_union' ? 'lender' : k === 'insurance' ? 'insurance' : 'shop';
-    return '/shops/?b=' + (k === 'dealer' ? 'demo-motors' : 'demo-auto-repair') + '&demo=' + demo + '&pro=1&preview=1&design=' + S.design + '&t=' + Date.now();
+    return '/shops/?b=' + (k === 'dealer' ? 'demo-motors' : 'demo-auto-repair') + '&demo=' + demo + '&pro=1&preview=1&design=' + S.design + (ES ? '&lang=es' : '') + '&t=' + Date.now();
   }
 
   function draw() {
@@ -55,7 +80,7 @@
       h += '<h1>What’s your business called?</h1><p class="bt-lead">We look it up on the map and fill in the rest. Nothing is public until you sign up.</p>' +
         '<label class="bt-f"><span>Business name</span><input id="btName" maxlength="80" autocomplete="off" value="' + esc(S.name) + '" placeholder="Peach Street Auto"></label><div class="bt-sug" id="btSug" hidden></div>' +
         '<span class="bt-l">What kind of business?</span><div class="bt-chips" id="btKind">' + KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="' + (S.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
-        '<label class="bt-f"><span>Your web address (optional: pick your own, shorter one)</span><span class="bt-slug"><input id="btSlug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(S.slug || '') + '" placeholder="' + esc(slugAuto(S.name) || 'yourshop') + '"><i>.carvessa.app</i></span><small class="bt-sh" id="btSh">' + (S.slug ? 'Your page: ' + esc(S.slug) + '.carvessa.app' : 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.') + '</small></label>' +
+        '<label class="bt-f"><span>Your web address (optional: pick your own, shorter one)</span><span class="bt-slug"><input id="btSlug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(S.slug || '') + '" placeholder="' + esc(slugAuto(S.name) || (ES ? 'sunegocio' : 'yourshop')) + '"><i>.carvessa.app</i></span><small class="bt-sh" id="btSh">' + (S.slug ? 'Your page: ' + esc(S.slug) + '.carvessa.app' : 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.') + '</small></label>' +
         '<div class="bt-two"><label class="bt-f"><span>City (optional)</span><input id="btCity" maxlength="60" value="' + esc(S.city) + '" placeholder="Marietta, GA"></label><label class="bt-f"><span>Phone (optional)</span><input id="btPhone" maxlength="30" inputmode="tel" value="' + esc(S.phone) + '" placeholder="(404) 555-0123"></label></div>' +
         nav(1, 'Next: pick a design ›');
     } else if (S.step === 1) {
@@ -76,7 +101,7 @@
         '<div class="bt-keep"><div><b>Like it? Make it yours.</b><span>Free · sign up in a minute · we confirm you’re the owner, then it goes live.</span></div><button type="button" class="bt-btn" id="btKeep">Make it mine, free →</button></div>' +
         '<div class="bt-nav"><button type="button" class="bt-btn soft" data-go="2">‹ Back</button><span></span></div>';
     }
-    root.innerHTML = '<div class="bt">' + h + '</div>';
+    root.innerHTML = '<div class="bt">' + tx(h) + '</div>';
     if (S.step === 3) fit();
   }
   // Computer view: draw the site at 1280 px wide and scale it down to fit.
@@ -103,7 +128,7 @@
     var id = e.target.id;
     if (id === 'btName') { S.name = e.target.value; save(); var nx = root.querySelector('[data-go="1"]'); if (nx) nx.disabled = S.name.trim().length < 2; clearTimeout(timer); timer = setTimeout(suggest, 500); }
     if (id === 'btCity') { S.city = e.target.value; save(); }
-    if (id === 'btSlug') { var sc = slugClean(e.target.value); if (sc !== e.target.value) e.target.value = sc; S.slug = sc.replace(/-+$/, ''); save(); var sh = root.querySelector('#btSh'); if (sh) sh.textContent = !S.slug ? 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.' : S.slug.length < 3 ? 'At least 3 letters or numbers.' : 'Your page: ' + S.slug + '.carvessa.app'; }
+    if (id === 'btSlug') { var sc = slugClean(e.target.value); if (sc !== e.target.value) e.target.value = sc; S.slug = sc.replace(/-+$/, ''); save(); var sh = root.querySelector('#btSh'); if (sh) sh.textContent = tx(!S.slug ? 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.' : S.slug.length < 3 ? 'At least 3 letters or numbers.' : 'Your page: ' + S.slug + '.carvessa.app'); }
     if (id === 'btName') { var si = root.querySelector('#btSlug'); if (si) si.placeholder = slugAuto(e.target.value) || 'yourshop'; }
     if (id === 'btPhone') { S.phone = e.target.value; save(); }
   });
@@ -124,7 +149,7 @@
     box = root.querySelector('#btSug'); if (!box) return;
     if (!found.length) { box.hidden = true; return; }
     box.hidden = false;
-    box.innerHTML = '<small>Is this your business? Tap it to fill in the rest.</small>' + found.map(function (x, i) { var a = x.address || {}; return '<button type="button" data-pick="' + i + '"><b>' + esc(x.name) + '</b><span>' + esc([[a.house_number, a.road].filter(Boolean).join(' '), a.city || a.town || a.suburb || a.county].filter(Boolean).join(', ')) + '</span></button>'; }).join('') + '<small>Not listed? Just keep typing and tap Next.</small>';
+    box.innerHTML = tx('<small>Is this your business? Tap it to fill in the rest.</small>' + found.map(function (x, i) { var a = x.address || {}; return '<button type="button" data-pick="' + i + '"><b>' + esc(x.name) + '</b><span>' + esc([[a.house_number, a.road].filter(Boolean).join(' '), a.city || a.town || a.suburb || a.county].filter(Boolean).join(', ')) + '</span></button>'; }).join('') + '<small>Not listed? Just keep typing and tap Next.</small>');
   }
   function pick(i) {
     var x = found[i]; if (!x) return; var a = x.address || {}, t = x.extratags || {};
@@ -140,7 +165,7 @@
       localStorage.setItem('carvessa:pagedraft:more', JSON.stringify({ at: Date.now(), extra: {}, photos: [], logo: S.logo || null }));
     } catch (er) { /* private mode: the sign-up still works, they type it again */ }
     var d = DOF[S.design], live = d && d[3] ? S.design : freeFor(S.kind);
-    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '') + (S.slug && S.slug.length >= 3 ? '&slug=' + encodeURIComponent(S.slug) : '');
+    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '') + (S.slug && S.slug.length >= 3 ? '&slug=' + encodeURIComponent(S.slug) : '') + (ES ? '&lang=es' : '');
   }
   draw();
 })();

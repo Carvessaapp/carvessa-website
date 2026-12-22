@@ -327,12 +327,20 @@
     var b = document.createElement('div');
     b.setAttribute('role', 'note');
     b.style.cssText = 'position:relative;z-index:60;background:#B4500C;color:#fff;font:700 14px/1.35 Manrope,system-ui,sans-serif;padding:9px 16px;text-align:center';
-    if (PREVIEW) { b.style.background = '#1F5FBF'; b.innerHTML = 'PREVIEW · how your site could look. Photos, reviews and prices are samples until you add yours. Nothing is public.'; document.body.insertBefore(b, document.body.firstChild); return; }
+    if (PREVIEW) { b.style.background = '#1F5FBF'; b.innerHTML = /[?&]lang=es\b/.test(location.search) ? 'VISTA PREVIA · así podría verse su sitio. Las fotos, reseñas y precios son de muestra hasta que agregue los suyos. Nada es público.' : 'PREVIEW · how your site could look. Photos, reviews and prices are samples until you add yours. Nothing is public.'; document.body.insertBefore(b, document.body.firstChild); return; }
     var sd = (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || '', sk = BK;
     b.innerHTML = SAMPLE && NAME_IN ? '<span class="dm-s"><b>Made for ' + escH(NAME_IN) + '</b> · a sample, not live yet. Words, photos, prices and reviews are examples until you add yours.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '&from=sample&name=' + encodeURIComponent(NAME_IN) + '">Make it mine, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
       : SAMPLE ? '<span class="dm-s"><b>SAMPLE SITE</b> · A template with a sample business. Look around: this is what your customers see.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '&from=sample">Get this site, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
       : 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.' + (SHOP ? '' : ' <small>Sample car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>');
     if (SAMPLE) b.className += ' dm-sample';
+    if (/[?&]lang=es\b/.test(location.search)) { // opened from the Spanish business page (Dec 22, 2026)
+      var h = b.innerHTML;
+      [['<b>SAMPLE SITE</b> · A template with a sample business. Look around: this is what your customers see.', '<b>SITIO DE MUESTRA</b> · Una plantilla con un negocio de muestra. Mire: así lo ven sus clientes.'],
+       ['Get this site, free →', 'Quiero este sitio, gratis →'], ['Make it mine, free →', 'Hacerlo mío, gratis →'],
+       [' · a sample, not live yet. Words, photos, prices and reviews are examples until you add yours.', ' · una muestra, todavía no está publicada. Las palabras, fotos, precios y reseñas son ejemplos hasta que agregue los suyos.'],
+       ['<b>Made for ', '<b>Hecho para '], ['Car photos: ', 'Fotos de carros: '], ['href="/business/try/?', 'href="/es/negocios/empezar/?']].forEach(function (p) { h = h.split(p[0]).join(p[1]); });
+      b.innerHTML = h;
+    }
     document.body.insertBefore(b, document.body.firstChild);
   });
 })();
