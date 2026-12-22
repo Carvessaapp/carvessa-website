@@ -8,7 +8,7 @@
 @media(max-width:760px){.gsign{flex-direction:column;align-items:stretch;border-radius:24px;padding:18px}.gsign h2{white-space:normal}.gsign form{flex-wrap:wrap}.gsign #gsignN{flex:1 1 100%}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-.crumb{font-size:13px;color:var(--muted);font-weight:700;padding:14px 0 0}.crumb a{color:var(--link);text-decoration:none}
+.crumb{font-size:13px;color:var(--muted);font-weight:700;padding:14px 0 0}.crumb a{color:var(--link);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .ctop{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;padding-top:12px}
 .studio{position:relative;height:420px;border-radius:30px;overflow:hidden;background:radial-gradient(ellipse at 55% 78%,#FFFFFF 0,#F1EFEA 55%,#E7E3DA 100%)}
 .studio .vs{position:absolute;left:50%;top:22px;width:420px;transform:translateX(-50%);fill:#EAD9B4;opacity:.75}
