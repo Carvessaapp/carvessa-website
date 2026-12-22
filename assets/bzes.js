@@ -51,7 +51,7 @@
     'Your account': 'Su cuenta', 'Your business page': 'La página de su negocio',
     'Start typing your business name: we look it up on the public map and fill in what we find. Pictures are optional. You can change everything later in Business HQ.': 'Empiece a escribir el nombre de su negocio: lo buscamos en el mapa público y llenamos lo que encontremos. Las fotos son opcionales. Puede cambiar todo después en Business HQ.',
     'Thank you! Your page is made.': '¡Gracias! Su página está hecha.',
-    "We'll call or text you to confirm you're the owner. Then your page goes live. Only you can see it until then.": 'Le llamaremos o le mandaremos un texto para confirmar que usted es el dueño. Después su página se publica. Hasta entonces solo usted la puede ver.',
+    "We'll email you to confirm you're the owner. Then your page goes live. Only you can see it until then.": 'Le enviaremos un correo para confirmar que usted es el dueño. Después su página se publica. Hasta entonces solo usted la puede ver.',
     'See my page': 'Ver mi página', 'Open Business HQ': 'Abrir Business HQ',
     // account
     'Create account': 'Crear cuenta', 'Log in': 'Iniciar sesión', 'Your page belongs to this account. Use an email you check.': 'Su página es de esta cuenta. Use un correo que revise.',
