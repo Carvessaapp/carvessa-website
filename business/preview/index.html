@@ -62,7 +62,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 </form>
 <div id="pvOut" class="pvo" hidden>
 <div class="pvl"><input id="pvLink" readonly aria-label="Sample link"></div>
-<div class="pvb"><a id="pvOpen" class="bs-btn" target="_blank" rel="noopener">Open the sample</a><button type="button" id="pvCopy" class="bs-btn soft">Copy link</button><a id="pvText" class="bs-btn soft">Text it</a><button type="button" id="pvPrint" class="bs-btn soft">Print a card</button></div>
+<div class="pvb"><a id="pvOpen" class="bs-btn" target="_blank" rel="noopener">Open the sample</a><a id="pvMeet" class="bs-btn soft" target="_blank" rel="noopener">Show in person</a><button type="button" id="pvCopy" class="bs-btn soft">Copy link</button><a id="pvText" class="bs-btn soft">Text it</a><button type="button" id="pvPrint" class="bs-btn soft">Print a card</button></div>
 <div class="pvcw" aria-hidden="true"><small>Walk-in card (prints 2 on one page; cut in half)</small><div id="pvCard" class="pvcards"></div></div>
 <label class="pvm"><span>Text message (you can change it)</span><textarea id="pvMsg" rows="4"></textarea></label>
 <p class="pvn">Say it's a sample: the words, photos, prices and reviews are examples until they add theirs. Only send it to businesses you talked to.</p>
@@ -96,7 +96,7 @@ var short=function(n,k,c,es){return location.origin+'/business/preview/?n='+enco
 var msg=function(n,u,es){return es?'Hola, le escribo de Carvessa. Le preparamos una página web de muestra para '+n+': '+u+' Si le gusta, toque "Make it mine" y es suya, gratis.':'Hi! This is Carvessa. We made a free sample website for '+n+': '+u+' If you like it, tap "Make it mine, free" and it\'s yours.'};
 var cur=null,edited=false;$('pvMsg').addEventListener('input',function(){edited=true});
 var draw=function(){var n=$('pvN').value.replace(/\s+/g,' ').trim(),k=$('pvK').value,c=$('pvC').value.replace(/\s+/g,' ').trim(),es=document.querySelector('input[name=pvL]:checked').value==='es';
- if(n.length<2){$('pvOut').hidden=true;return}var u=short(n,k,c,es);$('pvOut').hidden=false;$('pvLink').value=u;$('pvOpen').href=u+'&me=1';cur={n:n,k:k,c:c,es:es,u:u,r:(u.match(/[?&]r=([a-z0-9]{10})/)||[])[1]};if(!edited)$('pvMsg').value=msg(n,u,es);
+ if(n.length<2){$('pvOut').hidden=true;return}var u=short(n,k,c,es);$('pvOut').hidden=false;$('pvLink').value=u;$('pvOpen').href=u+'&me=1';$('pvMeet').href='/business/meet/?'+u.split('?')[1];cur={n:n,k:k,c:c,es:es,u:u,r:(u.match(/[?&]r=([a-z0-9]{10})/)||[])[1]};if(!edited)$('pvMsg').value=msg(n,u,es);
  $('pvText').href='sms:?&body='+encodeURIComponent($('pvMsg').value)};
 ['pvN','pvK','pvC','pvMsg'].forEach(function(i){$(i).addEventListener('input',draw)});document.querySelectorAll('input[name=pvL]').forEach(function(r){r.addEventListener('change',function(){edited=false;draw()})});
 var esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -108,7 +108,7 @@ if($('pvPrint'))$('pvPrint').addEventListener('click',function(){card();document
 var KN={};K.forEach(function(x){KN[x[0]]=x[1]});
 var sent=function(how){if(!cur||!cur.r)return;var L=LS(),key=(cur.n+'|'+cur.k+'|'+cur.c+'|'+(cur.es?'es':'en')).toLowerCase(),old=L.filter(function(x){return x.key===key})[0];
  L=L.filter(function(x){return x.key!==key});L.unshift({key:key,r:cur.r,n:cur.n,k:cur.k,c:cur.c,es:cur.es,u:cur.u,how:how,at:Date.now(),first:old?old.first||old.at:Date.now()});SV(L);list()};
-var HOW={texted:'Texted',copied:'Link copied',printed:'Card printed'},ST={};
+var HOW={texted:'Texted',copied:'Link copied',printed:'Card printed',shown:'Shown in person'},ST={};
 var day=function(t){return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 var list=function(){var L=LS(),box=$('pvList');if(!box)return;if(!L.length){box.innerHTML='<p class="pvn">Links you text, copy or print show up here, so you can see who opened them and send them again. They stay on this phone only.</p>';return}
  box.innerHTML=L.map(function(x,i){var s=ST[x.r],tag=!s?'<i class="pvt">Checking…</i>':s.signups?'<i class="pvt g">✓ Signed up</i>':s.mines?'<i class="pvt g">Tapped “Make it mine”</i>':s.opens?'<i class="pvt b">Opened'+(s.opens>1?' ×'+s.opens:'')+'</i>':'<i class="pvt w">Not opened yet</i>';
@@ -119,7 +119,7 @@ var list=function(){var L=LS(),box=$('pvList');if(!box)return;if(!L.length){box.
 document.addEventListener('click',function(e){var b=e.target.closest('[data-use],[data-del]');if(!b)return;var L=LS();
  if(b.hasAttribute('data-del')){L.splice(+b.getAttribute('data-del'),1);SV(L);list();return}
  var x=L[+b.getAttribute('data-use')];if(!x)return;$('pvN').value=x.n;$('pvK').value=x.k;$('pvC').value=x.c||'';document.querySelector('input[name=pvL][value='+(x.es?'es':'en')+']').checked=true;edited=false;draw();setTimeout(card,0);$('pvOut').scrollIntoView({behavior:'smooth',block:'start'})});
-$('pvText').addEventListener('click',function(){sent('texted')});if($('pvPrint'))$('pvPrint').addEventListener('click',function(){sent('printed')});
+$('pvText').addEventListener('click',function(){sent('texted')});$('pvMeet').addEventListener('click',function(){sent('shown')});if($('pvPrint'))$('pvPrint').addEventListener('click',function(){sent('printed')});
 list();
 $('pvCopy').addEventListener('click',function(){var b=this;sent('copied');(navigator.clipboard?navigator.clipboard.writeText($('pvLink').value):Promise.reject()).then(function(){b.textContent='Copied ✓'},function(){$('pvLink').select();document.execCommand('copy');b.textContent='Copied ✓'});setTimeout(function(){b.textContent='Copy link'},1800)});
 })();</script>

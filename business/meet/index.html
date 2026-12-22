@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WHGCXCPZ9L"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WHGCXCPZ9L',{allow_google_signals:false,allow_ad_personalization_signals:false});
+// Count what matters (Nov 16, 2026): taps that move people toward a car or a partnership. No personal info is sent.
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';
+if(/^\/(es\/te-quedan|fit)\//.test(h))gtag('event','see_cars_that_fit',{from:location.pathname});
+else if(/^\/(es\/negocios|partners)\/?(#|$)/.test(h))gtag('event','open_business_page',{from:location.pathname});
+else if(/^\/(es\/autos|cars)\/[^\/]+\/$/.test(h))gtag('event','open_car_guide',{from:location.pathname,guide:h});
+else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:location.pathname});},true);</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carvessa · Meeting</title><link rel="icon" href="/assets/img/favicon.png">
+<script src="/assets/qrcode.min.js"></script>
+<style>
+@font-face{font-family:Michroma;src:url(/assets/fonts/Michroma_400Regular.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(/assets/fonts/Manrope_500Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Manrope;src:url(/assets/fonts/Manrope_800ExtraBold.ttf);font-weight:800;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0B1530;color:#fff;font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+.deck{height:100%;display:flex;transition:transform .45s cubic-bezier(.3,.7,.2,1);touch-action:pan-y}
+.sl{flex:0 0 100%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(70px + env(safe-area-inset-top)) 28px 110px;
+ background:radial-gradient(60% 50% at 80% 10%,rgba(80,130,230,.35),transparent 70%),linear-gradient(160deg,#0D1B3A,#081022);overflow:auto}
+.in{width:100%;max-width:880px;margin:0 auto;display:grid;gap:26px;align-items:center}.two{grid-template-columns:1.05fr .95fr}
+.n{font-weight:800;font-size:13px;letter-spacing:.18em;color:#E8C985}.h{font-weight:800;font-size:clamp(30px,5.4vw,54px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 14px}
+.h b{color:#E8C985}.p{font-size:clamp(17px,2.2vw,21px);line-height:1.5;color:#C9D2E3;margin:0}
+.lap{border:9px solid #000;border-radius:16px;overflow:hidden;background:#0E1116;box-shadow:0 26px 60px rgba(0,0,0,.45);position:relative}.lap img{display:block;width:100%;height:auto}
+.nm{position:absolute;left:12px;top:10px;background:#fff;color:#10151B;font-weight:800;font-size:14px;padding:5px 10px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.3);max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone{width:min(240px,60vw);margin:0 auto;border:9px solid #000;border-radius:30px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.45)}.phone img{display:block;width:100%}
+.ck{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:12px}.ck li{font-size:clamp(17px,2.2vw,21px);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px 14px 48px;position:relative}
+.ck li:before{content:"✓";position:absolute;left:16px;top:13px;width:22px;height:22px;border-radius:50%;background:#E8C985;color:#111;font-weight:800;font-size:13px;display:grid;place-items:center}
+.fine{font-size:14px;color:#9FAAC0;margin-top:14px}
+.qrw{background:#fff;border-radius:22px;padding:16px;width:min(250px,64vw);margin:0 auto;text-align:center;color:#10151B}.qrw svg{width:100%;height:auto;display:block}.qrw small{display:block;font-weight:800;font-size:13px;margin-top:8px}
+.go{display:inline-flex;align-items:center;gap:10px;background:#E8C985;color:#111;font-weight:800;font-size:19px;border-radius:99px;padding:16px 24px;text-decoration:none;margin-top:18px}
+.go2{display:inline-block;margin-top:14px;color:#E8C985;font-weight:800;font-size:16px}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 20px 0;z-index:3;pointer-events:none}
+.lg{font-family:Michroma,sans-serif;font-size:16px;letter-spacing:3px}.lg i{font-style:normal;color:#E8C985}.cnt{font-size:13px;color:#9FAAC0;font-weight:800}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px calc(18px + env(safe-area-inset-bottom));z-index:3;background:linear-gradient(transparent,rgba(8,16,34,.95) 40%)}
+.nav button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:99px;padding:13px 20px;cursor:pointer;min-width:110px}.pv{background:rgba(255,255,255,.12);color:#fff}.nx{background:#E8C985;color:#111}
+.nav button:disabled{opacity:.35;cursor:default}.nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.dots{display:flex;gap:7px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}.dots i.on{background:#E8C985;width:22px;border-radius:4px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.sl{padding-left:20px;padding-right:20px}.ph1{order:-1}.phone{width:min(200px,50vw,21vh);border-width:7px;border-radius:24px}.in{gap:18px}}
+@media (prefers-reduced-motion:reduce){.deck{transition:none}}
+</style><meta name="robots" content="noindex, nofollow">
+</head><body>
+<div class="top"><div class="lg" aria-label="Carvessa">CAR<i>V</i>essa</div><div class="cnt" id="cnt" aria-live="polite">1 / 5</div></div>
+<main class="deck" id="deck">
+<section class="sl" aria-label="Screen 1 of 5"><div class="in"><div><div class="n">FOR <span data-nmu>YOUR BUSINESS</span></div>
+<h1 class="h">When a driver needs help, can they find <b data-nm>your business</b>?</h1>
+<p class="p">Most people look on their phone first. A clear page with your prices, hours and reviews helps them pick you and walk in.</p></div></div></section>
+<section class="sl" aria-label="Screen 2 of 5"><div class="in two"><div><div class="n">THE CARVESSA APP</div><h2 class="h">Drivers will find you in the Carvessa app.</h2>
+<p class="p">Carvessa helps drivers in Atlanta with warning lights, fair prices and good shops, in English and Spanish. When they need a business like yours, your page shows up. We open soon.</p></div>
+<div class="ph1"><div class="phone"><img fetchpriority="high" src="/assets/img/app-home.jpg" alt="The Carvessa app home screen"></div></div></div></section>
+<section class="sl" aria-label="Screen 3 of 5"><div class="in two"><div><div class="n">ALREADY MADE</div><h2 class="h">Your website, already made.</h2>
+<p class="p">This is a sample for <b data-nm style="color:#fff">your business</b>. You add your real photos, prices and hours. Nothing is public until you say yes.</p>
+<a class="go2" id="see" target="_blank" rel="noopener">Open the full sample →</a></div>
+<div class="ph1"><div class="lap"><img loading="lazy" decoding="async" id="dz" src="/assets/designs/clean_shop.jpg" alt="A sample website design"><span class="nm" data-nm>Your business</span></div></div></div></section>
+<section class="sl" aria-label="Screen 4 of 5"><div class="in"><div><div class="n">WHAT'S FREE</div><h2 class="h">Free to start. No card.</h2>
+<ul class="ck"><li>Your own website and web address</li><li>Booking, messages and price requests from your phone</li><li>Reviews on Carvessa and Google, with one link</li><li>Shown to drivers in the Carvessa app when it opens</li><li>English and Spanish</li></ul>
+<p class="fine">Pro ($49.99 a year) adds more designs, a live wait time and a car-ready tracker. Pro payments start after Carvessa LLC is set up; nothing is charged before.</p></div></div></section>
+<section class="sl" aria-label="Screen 5 of 5"><div class="in two"><div><div class="n">2 MINUTES</div><h2 class="h">Make it yours now.</h2>
+<p class="p">Scan with your phone to see your sample, or tap below to start. We check that you're the owner, then your page goes live.</p>
+<a class="go" id="mine">Make it mine, free <span aria-hidden="true">→</span></a></div>
+<div class="ph1"><div class="qrw"><div id="qr"></div><small>Scan to see your sample</small></div></div></div></section>
+</main>
+<nav class="nav" aria-label="Screens"><button type="button" class="pv" id="pv">‹ Back</button><div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><button type="button" class="nx" id="nx">Next ›</button></nav>
+<script>(function(){
+var K={"repair": ["Repair shops", "clean_shop", "repair"], "tires": ["Tire shops", "family", "tires"], "used": ["Used-car dealers", "glass_showroom", "dealer"], "new": ["New-car dealers", "clean_compare", "dealer"], "cu": ["Credit unions", "calm_rates", "credit_union"], "insurance": ["Insurance agents", "calm_trust", "insurance"], "body": ["Body shops", "before_after", "body"], "detail": ["Detailing", "shine", "detail"], "towing": ["Towing", "open247", "tow"], "mobile": ["Mobile mechanics", "mobile", "repair"], "tint": ["Tint and wraps", "street", "repair"]},q=new URLSearchParams(location.search),n=(q.get('n')||'').replace(/\s+/g,' ').trim().slice(0,60),k=K[q.get('k')]?q.get('k'):'repair',c=(q.get('c')||'').trim().slice(0,40),r=/^[a-z0-9]{10}$/.test(q.get('r')||'')?q.get('r'):'';
+if(n.length<2)n='';var kd=K[k];
+document.querySelectorAll('[data-nm]').forEach(function(e){if(n)e.textContent=n});document.querySelectorAll('[data-nmu]').forEach(function(e){e.textContent=n?n.toUpperCase():kd[0].toUpperCase()});
+if(n)document.title='Carvessa · '+n;
+document.getElementById('dz').src='/assets/designs/'+kd[1]+'.jpg';
+var sh=location.origin+'/business/preview/?n='+encodeURIComponent(n||'Your business').replace(/%20/g,'+')+'&k='+k+(c?'&c='+encodeURIComponent(c).replace(/%20/g,'+'):'')+(r?'&r='+r:'');
+document.getElementById('see').href=sh+'&me=1';
+document.getElementById('mine').href='/business/try/?kind='+kd[2]+'&from=sample'+(n?'&name='+encodeURIComponent(n):'')+(r?'&r='+r:'');
+if(window.qrcode){var qr=window.qrcode(0,'M');qr.addData(sh+'&src=meet');qr.make();document.getElementById('qr').innerHTML=qr.createSvgTag({cellSize:6,margin:4,scalable:true});}
+var deck=document.getElementById('deck'),i=0,N=5,dots=[].slice.call(document.querySelectorAll('#dots i')),pv=document.getElementById('pv'),nx=document.getElementById('nx'),cnt=document.getElementById('cnt'),sls=[].slice.call(document.querySelectorAll('.sl'));
+var go=function(t){i=Math.max(0,Math.min(N-1,t));deck.style.transform='translateX('+(-100*i)+'%)';dots.forEach(function(d,j){d.className=j===i?'on':''});pv.disabled=i===0;nx.textContent=i===N-1?'Start over':'Next ›';cnt.textContent=(i+1)+' / '+N;
+ sls.forEach(function(s,j){s.setAttribute('aria-hidden',j!==i);if(j!==i)s.setAttribute('inert','');else s.removeAttribute('inert')})};
+pv.onclick=function(){go(i-1)};nx.onclick=function(){go(i===N-1?0:i+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='PageDown')go(i+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1)});
+var x0=null,y0=0;deck.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+deck.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(dx<0?i+1:i-1);x0=null},{passive:true});
+go(0);
+})();</script></body></html>
