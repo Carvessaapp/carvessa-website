@@ -61,10 +61,13 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
         <ul class="fd-chips"><li>A car that fits your monthly budget</li><li>Warning light help</li><li>Fair prices near you</li><li>Shops and dealers</li></ul>
         <a class="fd-go" href="#buy" data-fdgo="car">Start here <i aria-hidden="true">→</i></a></div></div>
     <div class="fd-p fd-biz" data-fd="biz">
-      <div class="fd-art" aria-hidden="true"><img loading="lazy" decoding="async" class="fd-s2" src="/assets/designs/calm_trust.jpg" alt="" width="640" height="430" decoding="async"><img loading="lazy" decoding="async" class="fd-s1" src="/assets/designs/glass_showroom.jpg" alt="" width="640" height="430" decoding="async"></div>
+      <!-- Picture 452 A (Dec 22, 2026, Loudjier: 'Make this better' → 'Build now and publish'): one big straight sample site,
+           type your name → the 2-minute builder with it, a ✓ list (nothing looks tappable that isn't), Learn more. -->
+      <div class="fd-art" aria-hidden="true"><span class="fd-lap"><img loading="lazy" decoding="async" src="/assets/designs/glass_showroom.jpg" alt="" width="640" height="430" decoding="async"><b class="fd-nm">Peach Street Auto</b></span></div>
       <div class="fd-t"><div class="fd-k">FOR CAR BUSINESSES · FREE SITE</div><h2>Everything for your car business.</h2>
-        <ul class="fd-chips"><li>More customers</li><li>Your website in 2 minutes</li><li>Messages, booking, reviews</li></ul>
-        <a class="fd-go" href="/business/" data-fdgo="biz">For businesses <i aria-hidden="true">→</i></a></div></div>
+        <form class="fd-nf" action="/business/try/" method="get"><label class="fd-nl" for="fdName">Your business name</label><input id="fdName" name="name" maxlength="60" autocomplete="organization" placeholder="Your business name"><button type="submit">See my site <i aria-hidden="true">→</i></button></form>
+        <ul class="fd-ck"><li>More customers from the Carvessa app</li><li>Your website in 2 minutes, free</li><li>Messages, booking and reviews</li></ul>
+        <a class="fd-go fd-more" href="/business/" data-fdgo="biz">Learn more <i aria-hidden="true">→</i></a></div></div>
   </div>
   <div class="fd-trust"><span><b>Free</b> for drivers</span><span><b>English y Español</b></span><span>Safety data from <b>NHTSA</b></span><span><b>Atlanta</b> first · every state</span></div>
   <style>
@@ -87,6 +90,15 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
   .fd-go i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.12)}
   .fd-car .fd-go{background:#E8C985;color:#111}.fd-biz .fd-go{background:#1F5FBF;color:#fff}
   .fd:not(.big-biz) .fd-biz .fd-chips li:nth-child(n+2),.fd.big-biz .fd-car .fd-chips li:nth-child(n+2){opacity:0}
+  .fd-lap{position:absolute;left:50%;top:8%;height:84%;width:auto;aspect-ratio:640/430;max-width:88%;transform:translateX(-50%);border:9px solid #10151B;border-radius:16px;overflow:hidden;background:#0E1116;box-shadow:0 24px 50px rgba(15,27,51,.25);box-sizing:border-box}.fd-lap img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+  .fd-nm{position:absolute;left:12px;top:10px;background:#fff;color:#10151B;font-size:13px;font-weight:800;padding:4px 9px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .fd-nf{display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #1F5FBF;border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 0 0 4px rgba(31,95,191,.1);max-width:520px;margin:0 0 14px;cursor:text}
+  .fd-nf:focus-within{box-shadow:0 0 0 4px rgba(31,95,191,.3)}.fd-nl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .fd-nf input{flex:1 1 auto;min-width:0;border:0;outline:0;font:inherit;font-size:16px;font-weight:600;color:#10151B;background:transparent;padding:8px 0}.fd-nf input::placeholder{color:#5F6B7D}
+  .fd-nf button{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:15px;background:#1F5FBF;color:#fff;border:0;border-radius:11px;padding:11px 14px;cursor:pointer;white-space:nowrap}.fd-nf button:hover{background:#174A96}.fd-nf button i{font-style:normal}
+  .fd-ck{list-style:none;padding:0;margin:0 0 18px;font-size:15px;color:#3A4352;line-height:1.75}.fd-ck li:before{content:"✓ ";color:#14673C;font-weight:800}
+  .fd-biz .fd-go.fd-more{background:#fff;color:#1F5FBF;border:1.5px solid #C9D7EE;box-shadow:none;font-size:16px;padding:11px 18px 11px 20px}.fd-biz .fd-go.fd-more i{background:#E3ECFA}
+  .fd:not(.big-biz) .fd-biz .fd-ck li:nth-child(n+2){opacity:0}.fd-ck li{transition:opacity .35s}
   .fd.big-biz .fd-carimg{transform:translateX(-50%) scale(.9)}.fd:not(.big-biz) .fd-s2{transform:rotate(6deg) translateX(-30%)}
   .fd-p:focus-within{outline:3px solid #1F5FBF;outline-offset:3px}
   .fd-car .fd-t{text-align:center}.fd-car .fd-chips{justify-content:center}
@@ -94,17 +106,17 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
   @media (max-width:760px){.fd{flex-direction:column;height:auto;gap:12px}.fd-p{flex:none!important;justify-content:flex-start}
    .fd-art{position:relative;inset:auto;height:auto}.fd-car .fd-art{height:190px}.fd-biz .fd-art{height:200px}
    .fd-carimg{height:128px;width:auto;max-width:72%;left:50%;top:34px;transform:translateX(-50%)!important}.fd-glow{top:160px;width:72%}
-   .fd-s1{height:150px;width:auto;max-width:none;right:-14%;top:18px;border-width:7px}.fd-s2{height:100px;width:auto;max-width:none;right:50%;top:50px;border-width:6px;transform:rotate(6deg)!important}
+   .fd-lap{position:relative;display:block;left:auto;top:auto;transform:none;width:auto;height:auto;max-width:none;margin:16px 16px 10px;border-width:6px;border-radius:12px}.fd-lap img{height:auto}.fd-biz .fd-art{height:auto!important}.fd-nm{font-size:11px;left:8px;top:7px}.fd-ck li{opacity:1!important}.fd-ck{font-size:14.5px}
    .fd-t{padding:4px 22px 24px}.fd h1{font-size:38px}.fd h2{font-size:29px}.fd-chips li{font-size:13px;padding:7px 11px;opacity:1!important}.fd-go{font-size:16px;padding:13px 18px 13px 22px}
    .fd-trust{font-size:12.5px;gap:4px 14px}}
-  @media (prefers-reduced-motion:reduce){.fd-p,.fd-carimg,.fd-s1,.fd-s2{transition:none}}
+  @media (prefers-reduced-motion:reduce){.fd-p,.fd-carimg,.fd-s1,.fd-s2,.fd-ck li{transition:none}}
   </style>
   <script>(function(){var f=document.getElementById('fd');if(!f)return;var big=function(w){f.classList.toggle('big-biz',w==='biz');};
   try{if(localStorage.getItem('carvessa:who')==='biz')big('biz');}catch(e){}
   var desk=matchMedia('(min-width:761px) and (hover:hover)');
   [].forEach.call(f.querySelectorAll('.fd-p'),function(p){var w=p.getAttribute('data-fd');
    p.addEventListener('mouseenter',function(){if(desk.matches)big(w);});p.addEventListener('focusin',function(){big(w);});
-   p.addEventListener('click',function(e){if(e.target.closest('a'))return;p.querySelector('.fd-go').click();});});
+   p.addEventListener('click',function(e){if(e.target.closest('a,form'))return;p.querySelector('.fd-go').click();});});
   [].forEach.call(f.querySelectorAll('[data-fdgo]'),function(a){a.addEventListener('click',function(){try{localStorage.setItem('carvessa:who',a.getAttribute('data-fdgo'));}catch(e){}});});})();</script>
   <div class="doors">
     <div class="door buy rise" id="buy">
