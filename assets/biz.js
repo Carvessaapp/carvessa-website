@@ -1685,6 +1685,9 @@
   if (mode === 'join') {
     var agreedAt = null;
     var steps = root.querySelectorAll('.bz-steps span'), panes = [root.querySelector('#bzP1'), root.querySelector('#bzP2'), root.querySelector('#bzP3'), root.querySelector('#bzP4')];
+    // 'Links I sent' (Dec 22, 2026): remember the sample-link code (30 days, this browser) so a finished sign-up counts for Lisa's link.
+    var sampleCode = function () { var r = q.get('r') || ''; try { if (/^[a-z0-9]{10}$/.test(r)) { localStorage.setItem('carvessa:samplecode', JSON.stringify({ r: r, at: Date.now() })); return r; } var x = JSON.parse(localStorage.getItem('carvessa:samplecode') || 'null'); return x && Date.now() - x.at < 30 * 864e5 ? x.r : ''; } catch (e) { return /^[a-z0-9]{10}$/.test(r) ? r : ''; } };
+    sampleCode();
     var show = function (n) { panes.forEach(function (p, i) { p.hidden = i !== n; }); steps.forEach(function (s, i) { s.className = i === Math.min(n, 2) ? 'on' : ''; }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     // Planned pilot prices per kind + monthly limit (Dec 1, 2026, picture 322 demo). Estimates, nothing charged yet.
     var PRICES = {
@@ -1754,6 +1757,7 @@
           root.querySelector('#bzDoneLink').href = '/shops/?b=' + encodeURIComponent(r.data.slug);
           if (q.get('trial') === '1') { var dh = root.querySelector('#bzDoneHq'); if (dh) { dh.href = '/business/edit/?trial=1'; dh.textContent = 'Start my free Pro week →'; dh.className = 'bz-btn'; } } // from the Pro card on /business/
           try { localStorage.removeItem('carvessa:pagedraft:more'); localStorage.removeItem('carvessa:trypage:v1'); } catch (err) { /* fine */ }
+          var sc = sampleCode(); if (sc) { sb.rpc('sample_link_hit', { p_r: sc, p_what: 'signup' }).then(function () {}, function () {}); try { localStorage.removeItem('carvessa:samplecode'); } catch (err) { /* fine */ } }
           show(3);
         });
       });

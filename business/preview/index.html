@@ -111,11 +111,11 @@ var sent=function(how){if(!cur||!cur.r)return;var L=LS(),key=(cur.n+'|'+cur.k+'|
 var HOW={texted:'Texted',copied:'Link copied',printed:'Card printed'},ST={};
 var day=function(t){return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 var list=function(){var L=LS(),box=$('pvList');if(!box)return;if(!L.length){box.innerHTML='<p class="pvn">Links you text, copy or print show up here, so you can see who opened them and send them again. They stay on this phone only.</p>';return}
- box.innerHTML=L.map(function(x,i){var s=ST[x.r],tag=!s?'<i class="pvt">Checking…</i>':s.mines?'<i class="pvt g">Tapped “Make it mine”</i>':s.opens?'<i class="pvt b">Opened'+(s.opens>1?' ×'+s.opens:'')+'</i>':'<i class="pvt w">Not opened yet</i>';
+ box.innerHTML=L.map(function(x,i){var s=ST[x.r],tag=!s?'<i class="pvt">Checking…</i>':s.signups?'<i class="pvt g">✓ Signed up</i>':s.mines?'<i class="pvt g">Tapped “Make it mine”</i>':s.opens?'<i class="pvt b">Opened'+(s.opens>1?' ×'+s.opens:'')+'</i>':'<i class="pvt w">Not opened yet</i>';
   return '<div class="pvrow"><div class="pvri"><b>'+esc(x.n)+'</b><span>'+(HOW[x.how]||'Sent')+' '+day(x.at)+' · '+esc(KN[x.k]||x.k)+(x.c?' · '+esc(x.c):'')+(x.es?' · Español':'')+'</span></div>'+tag+
   '<div class="pvra"><button type="button" class="bs-btn soft" data-use="'+i+'">Use this link</button><button type="button" class="bs-btn soft" data-del="'+i+'" aria-label="Remove '+esc(x.n)+' from this list">Remove</button></div></div>'}).join('');
  var need=L.filter(function(x){return !ST[x.r]||Date.now()-(ST[x.r].t||0)>60000}).map(function(x){return x.r});
- if(need.length)rpc('sample_link_status',{p_rs:need}).then(function(r){return r.ok?r.json():[]}).then(function(rows){need.forEach(function(r){ST[r]={opens:0,mines:0,t:Date.now()}});(rows||[]).forEach(function(w){ST[w.r]={opens:w.opens,mines:w.mines,t:Date.now()}});list()}).catch(function(){})};
+ if(need.length)rpc('sample_link_status',{p_rs:need}).then(function(r){return r.ok?r.json():[]}).then(function(rows){need.forEach(function(r){ST[r]={opens:0,mines:0,signups:0,t:Date.now()}});(rows||[]).forEach(function(w){ST[w.r]={opens:w.opens,mines:w.mines,signups:w.signups||0,t:Date.now()}});list()}).catch(function(){})};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-use],[data-del]');if(!b)return;var L=LS();
  if(b.hasAttribute('data-del')){L.splice(+b.getAttribute('data-del'),1);SV(L);list();return}
  var x=L[+b.getAttribute('data-use')];if(!x)return;$('pvN').value=x.n;$('pvK').value=x.k;$('pvC').value=x.c||'';document.querySelector('input[name=pvL][value='+(x.es?'es':'en')+']').checked=true;edited=false;draw();setTimeout(card,0);$('pvOut').scrollIntoView({behavior:'smooth',block:'start'})});

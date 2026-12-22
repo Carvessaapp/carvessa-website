@@ -165,7 +165,7 @@
       localStorage.setItem('carvessa:pagedraft:more', JSON.stringify({ at: Date.now(), extra: {}, photos: [], logo: S.logo || null }));
     } catch (er) { /* private mode: the sign-up still works, they type it again */ }
     var d = DOF[S.design], live = d && d[3] ? S.design : freeFor(S.kind);
-    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '') + (S.slug && S.slug.length >= 3 ? '&slug=' + encodeURIComponent(S.slug) : '') + (ES ? '&lang=es' : '');
+    location.href = '/business/join/?kind=' + encodeURIComponent(S.kind) + '&src=builder&color=' + encodeURIComponent(S.color) + '&design=' + live + '&theme=' + S.theme + (S.pro ? '&trial=1' : '') + (S.slug && S.slug.length >= 3 ? '&slug=' + encodeURIComponent(S.slug) : '') + (ES ? '&lang=es' : '') + (/^[a-z0-9]{10}$/.test(q.get('r') || '') ? '&r=' + q.get('r') : '');
   }
   draw();
 })();
