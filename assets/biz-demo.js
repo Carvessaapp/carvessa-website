@@ -11,6 +11,15 @@
   var DK = (location.search.match(/[?&]demo=(shop|lender|insurance)/) || [])[1];
   var SHOP = !!DK; // every non-dealer demo uses the shop sample data
   var BK = { shop: 'repair', lender: 'credit_union', insurance: 'insurance' }[DK] || 'dealer';
+  // 'Your site is ready' links (picture 450 #2, Dec 22, 2026): a sample site can carry a business's own name (n) and city (c)
+  // from the link. Only shown in this tab; nothing is saved, and the strip says it's a sample.
+  var QP = new URLSearchParams(location.search);
+  var NAME_IN = /[?&]src=sample/.test(location.search) ? (QP.get('n') || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  var CITY_IN = NAME_IN ? (QP.get('c') || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  if (NAME_IN.length < 2) NAME_IN = '';
+  if (NAME_IN) window.CV_NAMED_SAMPLE = true; // a named sample is never shown as 'Verified by Carvessa'
+  var KIND_IN = NAME_IN ? (QP.get('k') || '') : '';
+  var escH = function (t) { return String(t).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
   var hrs = function (h) { return new Date(Date.now() - h * 36e5).toISOString(); };
   var car = function (o) { return Object.assign({ id: uid(), business_id: BIZ, vin: null, trim: null, body: null, color: null, photos: [], clean: {}, note: null, live: true, sold_at: null, source: 'owner', created_at: ago(3), updated_at: ago(1) }, o); };
   var D1 = 'demo-driver-1', D2 = 'demo-driver-2', D3 = 'demo-driver-3';
@@ -45,8 +54,11 @@
       msg(c3, false, 'Do you take trade-ins? I have a 2012 Corolla.', 51), msg(c3, true, 'We do! Bring it by any weekday and we’ll give you a written number.', 50)];
   }
   var name = { shop: 'Sample Auto Repair (demo)', lender: 'Sample Community Credit Union (demo)', insurance: 'Sample Insurance Agency (demo)' }[DK] || 'Sample Motors (demo)';
+  if (NAME_IN) name = NAME_IN;
+  var KMAP = { tires: 'tires', body: 'body', detail: 'detail', towing: 'tow' };
+  if (SHOP && KMAP[KIND_IN]) BK = KMAP[KIND_IN];
   var DB = {
-    businesses: [{ id: BIZ, owner: USER.id, slug: SHOP ? 'demo-auto-repair' : 'demo-motors', name: name, kind: BK, status: 'live', city: 'Marietta, GA', state: 'GA', address: '1 Example Way', phone: '(555) 010-0100', website: null,
+    businesses: [{ id: BIZ, owner: USER.id, slug: SHOP ? 'demo-auto-repair' : 'demo-motors', name: name, kind: BK, status: 'live', city: CITY_IN || 'Marietta, GA', state: 'GA', address: '1 Example Way', phone: '(555) 010-0100', website: null,
       hours: 'Mon–Fri 8 AM–6 PM · Sat 9 AM–2 PM', about: DK === 'lender' ? 'A member-owned credit union. Car loans for every credit history, in English and Spanish.' : DK === 'insurance' ? 'Local agency. Car insurance quotes in English and Spanish.' : SHOP ? 'Family shop since 2009. Brakes, tires, oil changes and pre-purchase checks. Hablamos español.' : 'Hand-picked used cars, honest prices. Every car shows Carvessa’s fair-price check.',
       offer: null, photos: SHOP && DK !== 'lender' ? ['demo/w1.jpg', 'demo/w2.jpg', 'demo/w3.jpg', 'demo/w4.jpg', 'demo/w5.jpg', 'demo/w6.jpg'] : [], extra: DK === 'lender' ? { rates: [{ label: 'Used car', apr: 5.49, months: 72 }, { label: 'New car', apr: 4.99, months: 84 }, { label: 'Refinance', apr: 5.25, months: 72 }], rates_on: 'Dec 2026', join: ['Live or work in Cobb County', 'Family of a member'] } : DK === 'insurance' ? { cover: ['Car insurance', 'Rideshare drivers', 'New drivers', 'SR-22', 'Home & renters'], team: [{ n: 'Maria', r: 'Licensed agent' }] } : {}, founding: true, site_design: (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || null, since_year: 2009, photo_style: null, photo_which: 'first', stock_photos: true, plan: /[?&]pro=1/.test(location.search) ? 'pro' : 'free', pro_until: null, brand_color: '#1F5FBF', hq_dark: false, lat: 33.95, lon: -84.55, notify_email: true, created_at: ago(40), updated_at: ago(1), agreed_at: ago(40), since_year: 2009, customer_parts: 'ask', social: {}, header: null, logo: null, trust_score: 80, trust_checks: {} }],
     dealer_cars: cars,
@@ -316,8 +328,9 @@
     b.setAttribute('role', 'note');
     b.style.cssText = 'position:relative;z-index:60;background:#B4500C;color:#fff;font:700 14px/1.35 Manrope,system-ui,sans-serif;padding:9px 16px;text-align:center';
     if (PREVIEW) { b.style.background = '#1F5FBF'; b.innerHTML = 'PREVIEW · how your site could look. Photos, reviews and prices are samples until you add yours. Nothing is public.'; document.body.insertBefore(b, document.body.firstChild); return; }
-    var sd = (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || '', sk = { shop: 'repair', lender: 'credit_union', insurance: 'insurance' }[DK] || 'dealer';
-    b.innerHTML = SAMPLE ? '<span class="dm-s"><b>SAMPLE SITE</b> · A template with a sample business. Look around: this is what your customers see.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '&from=sample">Get this site, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
+    var sd = (/[?&]design=([a-z0-9_]+)/.exec(location.search) || [])[1] || '', sk = BK;
+    b.innerHTML = SAMPLE && NAME_IN ? '<span class="dm-s"><b>Made for ' + escH(NAME_IN) + '</b> · a sample, not live yet. Words, photos, prices and reviews are examples until you add yours.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '&from=sample&name=' + encodeURIComponent(NAME_IN) + '">Make it mine, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
+      : SAMPLE ? '<span class="dm-s"><b>SAMPLE SITE</b> · A template with a sample business. Look around: this is what your customers see.</span><a class="dm-go" href="/business/try/?design=' + sd + '&kind=' + sk + '&from=sample">Get this site, free →</a>' + (SHOP ? '' : ' <small>Car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>')
       : 'DEMO · a sample business with sample customers. Nothing is saved or sent. Reload to start over.' + (SHOP ? '' : ' <small>Sample car photos: Alexander-93 and MercurySable99, Wikimedia Commons, CC BY-SA 4.0.</small>');
     if (SAMPLE) b.className += ' dm-sample';
     document.body.insertBefore(b, document.body.firstChild);
