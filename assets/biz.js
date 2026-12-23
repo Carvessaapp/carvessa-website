@@ -192,6 +192,7 @@
   var openOf = function (b) { var c = closedToday(b); return c ? { open: false, text: 'Closed today' + (c.n ? ' · ' + c.n : '') } : openNow(b.hours); };
   var waitOf = function (b) {
     if (!b || b.wait_min == null || !b.wait_at || closedToday(b) || !proOf(b)) return null; // Pro since Dec 20, 2026
+    var on = b.hours ? openNow(b.hours) : null; if (on && on.open === false) return null; // Dec 23, 2026: no wait time or line while closed by the normal hours
     var age = (Date.now() - new Date(b.wait_at).getTime()) / 60000; if (age > 120 || age < -5) return null;
     var ago = age < 2 ? 'just now' : Math.round(age) + ' min ago';
     var m = b.wait_min;

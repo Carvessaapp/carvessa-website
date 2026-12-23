@@ -342,5 +342,16 @@
       b.innerHTML = h;
     }
     document.body.insertBefore(b, document.body.firstChild);
+    // Picture 464 A (Dec 23, 2026, Loudjier: 'Build the owner bar and the wait fix and publish'): on sample links the bottom bar
+    // is the OWNER's bar ('Make it mine' always in reach); the drivers' Quote/Call/Go bar (.sp-bar) is hidden on samples only.
+    var go = SAMPLE && b.querySelector('.dm-go');
+    if (go) {
+      var es = /[?&]lang=es\b/.test(location.search), ob = document.createElement('div');
+      ob.className = 'dm-owner'; ob.setAttribute('role', 'region'); ob.setAttribute('aria-label', es ? 'Su sitio de muestra' : 'Your sample site');
+      ob.innerHTML = '<div><b>' + (es ? 'Su sitio de muestra' : 'Your sample site') + '</b><span>' + (NAME_IN ? (es ? 'Hecho para ' : 'Made for ') + escH(NAME_IN) : (es ? 'Una plantilla con un negocio de muestra' : 'A template with a sample business')) + '</span></div><a href="' + go.getAttribute('href') + '">' + go.textContent + '</a>';
+      var st = document.createElement('style');
+      st.textContent = '.sp-bar{display:none!important}body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}.dm-owner{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:10px;background:#1F5FBF;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font:500 13px/1.3 Manrope,system-ui,sans-serif;box-shadow:0 -6px 18px rgba(16,21,27,.15)}.dm-owner div{flex:1;min-width:0;max-width:760px;margin-left:auto}.dm-owner b{display:block;font-size:15px;font-weight:800}.dm-owner span{opacity:.95;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-owner a{flex:none;background:#fff;color:#1F5FBF;font-weight:800;font-size:15px;border-radius:12px;padding:12px 14px;text-decoration:none;margin-right:auto}.dm-owner a:focus-visible{outline:3px solid #FFD27A;outline-offset:2px}@media(max-width:360px){.dm-owner a{font-size:14px;padding:11px 10px}.dm-owner b{font-size:14px}}';
+      document.head.appendChild(st); document.body.appendChild(ob);
+    }
   });
 })();
