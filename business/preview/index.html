@@ -58,13 +58,14 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <label><span>Business name</span><input id="pvN" maxlength="60" placeholder="Peach Street Tire" required></label>
 <label><span>What they do</span><select id="pvK"></select></label>
 <label><span>City (optional)</span><input id="pvC" maxlength="40" placeholder="Atlanta, GA"></label>
-<fieldset><legend>Text message language</legend><label class="pvr"><input type="radio" name="pvL" value="en" checked> English</label><label class="pvr"><input type="radio" name="pvL" value="es"> Español</label></fieldset>
+<label><span>Their email (optional)</span><input id="pvE" type="email" maxlength="120" placeholder="owner@theirbusiness.com" autocomplete="off" inputmode="email"></label>
+<fieldset><legend>Message language</legend><label class="pvr"><input type="radio" name="pvL" value="en" checked> English</label><label class="pvr"><input type="radio" name="pvL" value="es"> Español</label></fieldset>
 </form>
 <div id="pvOut" class="pvo" hidden>
 <div class="pvl"><input id="pvLink" readonly aria-label="Sample link"></div>
-<div class="pvb"><a id="pvOpen" class="bs-btn" target="_blank" rel="noopener">Open the sample</a><a id="pvMeet" class="bs-btn soft" target="_blank" rel="noopener">Show in person</a><button type="button" id="pvCopy" class="bs-btn soft">Copy link</button><a id="pvText" class="bs-btn soft">Text it</a><button type="button" id="pvPrint" class="bs-btn soft">Print a card</button></div>
+<div class="pvb"><a id="pvMail" class="bs-btn">Email it</a><a id="pvOpen" class="bs-btn soft" target="_blank" rel="noopener">Open the sample</a><a id="pvMeet" class="bs-btn soft" target="_blank" rel="noopener">Show in person</a><button type="button" id="pvCopy" class="bs-btn soft">Copy link</button><a id="pvText" class="bs-btn soft">Text it</a><button type="button" id="pvPrint" class="bs-btn soft">Print a card</button></div>
 <div class="pvcw" aria-hidden="true"><small>Walk-in card (prints 2 on one page; cut in half)</small><div id="pvCard" class="pvcards"></div></div>
-<label class="pvm"><span>Text message (you can change it)</span><textarea id="pvMsg" rows="4"></textarea></label>
+<label class="pvm"><span>Message (you can change it)</span><textarea id="pvMsg" rows="4"></textarea></label>
 <p class="pvn">Say it's a sample: the words, photos, prices and reviews are examples until they add theirs. Only send it to businesses you talked to.</p>
 </div>
 <section class="pvwk" id="pvWk" aria-labelledby="pvWh" hidden></section>
@@ -99,11 +100,14 @@ var LK='carvessa:pvlinks:v1',LS=function(){try{return JSON.parse(localStorage.ge
 var codeFor=function(n,k,c,es){var key=(n+'|'+k+'|'+c+'|'+(es?'es':'en')).toLowerCase(),L=LS(),f=L.filter(function(x){return x.key===key})[0];if(f)return f.r;var a=new Uint8Array(10),abc='abcdefghijklmnopqrstuvwxyz0123456789',r='';(window.crypto||{getRandomValues:function(v){for(var i=0;i<v.length;i++)v[i]=Math.random()*256;return v}}).getRandomValues(a);for(var i=0;i<10;i++)r+=abc[a[i]%36];return r};
 var short=function(n,k,c,es){return location.origin+'/business/preview/?n='+encodeURIComponent(n).replace(/%20/g,'+')+'&k='+k+(c?'&c='+encodeURIComponent(c).replace(/%20/g,'+'):'')+(es?'&lang=es':'')+'&r='+codeFor(n,k,c,es)};
 var msg=function(n,u,es){return es?'Hola, le escribo de Carvessa. Le preparamos una página web de muestra para '+n+': '+u+' Si le gusta, toque "Make it mine" y es suya, gratis.':'Hi! This is Carvessa. We made a free sample website for '+n+': '+u+' If you like it, tap "Make it mine, free" and it\'s yours.'};
+var subj=function(n,es){return es?'Una página web gratis para '+n:'A free website for '+n};
+var okE=function(e){return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e||'')?e.trim().toLowerCase():''};
+var mailto=function(to,su,body){return 'mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body)};
 var cur=null,edited=false;$('pvMsg').addEventListener('input',function(){edited=true});
 var draw=function(){var n=$('pvN').value.replace(/\s+/g,' ').trim(),k=$('pvK').value,c=$('pvC').value.replace(/\s+/g,' ').trim(),es=document.querySelector('input[name=pvL]:checked').value==='es';
- if(n.length<2){$('pvOut').hidden=true;return}var u=short(n,k,c,es);$('pvOut').hidden=false;$('pvLink').value=u;$('pvOpen').href=u+'&me=1';$('pvMeet').href='/business/meet/?'+u.split('?')[1];cur={n:n,k:k,c:c,es:es,u:u,r:(u.match(/[?&]r=([a-z0-9]{10})/)||[])[1]};if(!edited)$('pvMsg').value=msg(n,u,es);
- $('pvText').href='sms:?&body='+encodeURIComponent($('pvMsg').value)};
-['pvN','pvK','pvC','pvMsg'].forEach(function(i){$(i).addEventListener('input',draw)});document.querySelectorAll('input[name=pvL]').forEach(function(r){r.addEventListener('change',function(){edited=false;draw()})});
+ if(n.length<2){$('pvOut').hidden=true;return}var u=short(n,k,c,es);$('pvOut').hidden=false;$('pvLink').value=u;$('pvOpen').href=u+'&me=1';$('pvMeet').href='/business/meet/?'+u.split('?')[1];cur={n:n,k:k,c:c,es:es,u:u,e:okE($('pvE').value),r:(u.match(/[?&]r=([a-z0-9]{10})/)||[])[1]};if(!edited)$('pvMsg').value=msg(n,u,es);
+ $('pvText').href='sms:?&body='+encodeURIComponent($('pvMsg').value);$('pvMail').href=mailto(cur.e,subj(n,es),$('pvMsg').value)};
+['pvN','pvK','pvC','pvE','pvMsg'].forEach(function(i){$(i).addEventListener('input',draw)});document.querySelectorAll('input[name=pvL]').forEach(function(r){r.addEventListener('change',function(){edited=false;draw()})});
 var esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var card=function(){if(!$('pvCard'))return;var n=$('pvN').value.replace(/\s+/g,' ').trim(),u=$('pvLink').value;if(n.length<2||!u)return;var qr=window.qrcode?window.qrcode(0,'M'):null,svg='';if(qr){qr.addData(u+(u.indexOf('?')>0?'&':'?')+'src=card');qr.make();svg=qr.createSvgTag({cellSize:6,margin:4,scalable:true})}
  var one='<div class="pvc"><div class="wm">CAR<i>V</i>essa</div><h2>Your website<br>is ready.</h2><div class="nm">'+esc(n)+'</div><div class="qr">'+svg+'</div><p>Scan to see it. Free. Make it yours in 2 minutes.<br>Nothing is public until you say yes.</p><p class="es">Escanee para verla · Gratis</p></div>';
@@ -112,14 +116,14 @@ var card=function(){if(!$('pvCard'))return;var n=$('pvN').value.replace(/\s+/g,'
 if($('pvPrint'))$('pvPrint').addEventListener('click',function(){card();document.body.classList.add('pv-printing');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('pv-printing')},500)},50)});
 var KN={};K.forEach(function(x){KN[x[0]]=x[1]});
 var sent=function(how){if(!cur||!cur.r)return;var L=LS(),key=(cur.n+'|'+cur.k+'|'+cur.c+'|'+(cur.es?'es':'en')).toLowerCase(),old=L.filter(function(x){return x.key===key})[0];
- L=L.filter(function(x){return x.key!==key});L.unshift({key:key,r:cur.r,n:cur.n,k:cur.k,c:cur.c,es:cur.es,u:cur.u,how:how,at:Date.now(),first:old?old.first||old.at:Date.now(),sends:(old?SD(old):[]).concat(Date.now()).slice(-20)});SV(L);list()};
+ L=L.filter(function(x){return x.key!==key});L.unshift({key:key,r:cur.r,n:cur.n,k:cur.k,c:cur.c,es:cur.es,u:cur.u,e:cur.e||(old&&old.e)||'',how:how,at:Date.now(),first:old?old.first||old.at:Date.now(),sends:(old?SD(old):[]).concat(Date.now()).slice(-20)});SV(L);list()};
 var SD=function(x){return x.sends||[x.first||x.at,x.at].filter(function(t,i,a){return t&&a.indexOf(t)===i})};
 var ED={},FL={},DAY=864e5;
 var fuMsg=function(x,es,st){return st==='none'?msg(x.n,x.u,es):es?'Hola, ¿pudo ver la página web de muestra que le preparamos para '+x.n+'? '+x.u+' Si quiere, se la dejo lista en 2 minutos. Gratis. – Carvessa':'Hi! Did you get a chance to look at the free website we made for '+x.n+'? '+x.u+' I can set it up with you in 2 minutes. Free. – Carvessa'};
 var fuStage=function(x,s){if(!s||s.signups||x.fd===x.at)return '';var ago=Date.now()-x.at;if(s.opens>0&&ago>=DAY)return 'open';if(!s.opens&&ago>=2*DAY)return 'none';return ''};
 var fuBox=function(x,i,s,st){var es=FL[x.r]!=null?FL[x.r]:!!x.es,t=ED[x.r]!=null?ED[x.r]:fuMsg(x,es,st),d=Math.floor((Date.now()-x.at)/DAY);
  var head=st==='open'?'<b>'+(s.mines?'Tapped “Make it mine”':'Opened'+(s.opens>1?' '+s.opens+' times':''))+', not signed up yet.</b> Send a short follow-up?':'<b>Not opened after '+d+' days.</b> Send the link again?';
- return '<div class="pvfu" role="group" aria-label="Follow up with '+esc(x.n)+'"><p>'+head+'</p><textarea data-fum="'+i+'" rows="5" aria-label="Follow-up text for '+esc(x.n)+' (you can change it)">'+esc(t)+'</textarea><div class="pvra"><a class="bs-btn go" data-fus="'+i+'" href="sms:?&body='+encodeURIComponent(t)+'">'+(st==='open'?'Text it':'Send again')+'</a><button type="button" class="bs-btn soft" data-ful="'+i+'" lang="'+(es?'en':'es')+'">'+(es?'English':'Español')+'</button><button type="button" class="bs-btn soft" data-fud="'+i+'" aria-label="Done, hide this reminder for '+esc(x.n)+'">Done</button></div></div>'};
+ return '<div class="pvfu" role="group" aria-label="Follow up with '+esc(x.n)+'"><p>'+head+'</p><textarea data-fum="'+i+'" rows="5" aria-label="Follow-up text for '+esc(x.n)+' (you can change it)">'+esc(t)+'</textarea><div class="pvra">'+(x.e?'<a class="bs-btn go" data-fus="'+i+'" data-fuk="m" href="'+mailto(x.e,subj(x.n,es),t)+'">'+(st==='open'?'Email it':'Email again')+'</a>':'')+'<a class="bs-btn '+(x.e?'':'go')+'" data-fus="'+i+'" data-fuk="s" href="sms:?&body='+encodeURIComponent(t)+'">'+(st==='open'?'Text it':'Send again')+'</a><button type="button" class="bs-btn soft" data-ful="'+i+'" lang="'+(es?'en':'es')+'">'+(es?'English':'Español')+'</button><button type="button" class="bs-btn soft" data-fud="'+i+'" aria-label="Done, hide this reminder for '+esc(x.n)+'">Done</button></div></div>'};
 var wkStart=function(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 var week=function(L){var box=$('pvWk');if(!box)return;if(!L.length){box.hidden=true;return}var ws=wkStart(),lw=ws-7*DAY,known=L.every(function(x){return ST[x.r]});
  var stat=function(a,b){var nl=L.filter(function(x){var f=x.first||x.at;return f>=a&&f<b}),c=0;L.forEach(function(x){SD(x).forEach(function(t){if(t>=a&&t<b)c++})});
@@ -133,15 +137,15 @@ var week=function(L){var box=$('pvWk');if(!box)return;if(!L.length){box.hidden=t
   '<p class="pvn">Goal from your playbook: 15–20 a week. Follow-ups count too. Opened and signed up are for links first sent this week. Counted from this phone only.</p>'+
   (best?'<div class="pvwr"><b>Best way (last 30 days)</b><span>'+best+'</span></div>':'')+
   (p.contacts?'<div class="pvwr"><b>Last week</b><span>'+p.links+' sent · '+n(p.opened)+' opened · '+n(p.signed)+' signed up</span></div>':'')};
-var HOW={texted:'Texted',copied:'Link copied',printed:'Card printed',shown:'Shown in person'},ST={};
+var HOW={texted:'Texted',emailed:'Emailed',copied:'Link copied',printed:'Card printed',shown:'Shown in person'},ST={};
 var day=function(t){return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
-var list=function(){var L=LS(),box=$('pvList');if(!box)return;if(!L.length){box.innerHTML='<p class="pvn">Links you text, copy or print show up here, so you can see who opened them and send them again. They stay on this phone only.</p>';return}
+var list=function(){var L=LS(),box=$('pvList');if(!box)return;if(!L.length){box.innerHTML='<p class="pvn">Links you email, text, copy or print show up here, so you can see who opened them and send them again. They stay on this phone only.</p>';return}
  box.innerHTML=L.map(function(x,i){var s=ST[x.r],tag=!s?'<i class="pvt">Checking…</i>':s.signups?'<i class="pvt g">✓ Signed up</i>':s.mines?'<i class="pvt g">Tapped “Make it mine”</i>':s.opens?'<i class="pvt b">Opened'+(s.opens>1?' ×'+s.opens:'')+'</i>':'<i class="pvt w">Not opened yet</i>';
-  return '<div class="pvrow"><div class="pvri"><b>'+esc(x.n)+'</b><span>'+(HOW[x.how]||'Sent')+' '+day(x.at)+' · '+esc(KN[x.k]||x.k)+(x.c?' · '+esc(x.c):'')+(x.es?' · Español':'')+'</span></div>'+tag+
+  return '<div class="pvrow"><div class="pvri"><b>'+esc(x.n)+'</b><span>'+(HOW[x.how]||'Sent')+' '+day(x.at)+' · '+esc(KN[x.k]||x.k)+(x.c?' · '+esc(x.c):'')+(x.e?' · '+esc(x.e):'')+(x.es?' · Español':'')+'</span></div>'+tag+
   (function(){var st=fuStage(x,s);return st?fuBox(x,i,s,st):''})()+'<div class="pvra"><button type="button" class="bs-btn soft" data-use="'+i+'">Use this link</button><button type="button" class="bs-btn soft" data-del="'+i+'" aria-label="Remove '+esc(x.n)+' from this list">Remove</button></div></div>'}).join('');week(L);
  var need=L.filter(function(x){return !ST[x.r]||Date.now()-(ST[x.r].t||0)>60000}).map(function(x){return x.r});
  if(need.length)rpc('sample_link_status',{p_rs:need}).then(function(r){return r.ok?r.json():[]}).then(function(rows){need.forEach(function(r){ST[r]={opens:0,mines:0,signups:0,t:Date.now()}});(rows||[]).forEach(function(w){ST[w.r]={opens:w.opens,mines:w.mines,signups:w.signups||0,t:Date.now()}});list()}).catch(function(){})};
-document.addEventListener('input',function(e){var t=e.target.closest('[data-fum]');if(!t)return;var x=LS()[+t.getAttribute('data-fum')];if(!x)return;ED[x.r]=t.value;var a=document.querySelector('[data-fus="'+t.getAttribute('data-fum')+'"]');if(a)a.href='sms:?&body='+encodeURIComponent(t.value)});
+document.addEventListener('input',function(e){var t=e.target.closest('[data-fum]');if(!t)return;var x=LS()[+t.getAttribute('data-fum')];if(!x)return;ED[x.r]=t.value;document.querySelectorAll('[data-fus="'+t.getAttribute('data-fum')+'"]').forEach(function(a){a.href=a.getAttribute('data-fuk')==='m'?mailto(x.e,subj(x.n,FL[x.r]!=null?FL[x.r]:!!x.es),t.value):'sms:?&body='+encodeURIComponent(t.value)})});
 document.addEventListener('click',function(e){var f=e.target.closest('[data-fus],[data-ful],[data-fud]');if(f){var L=LS(),i,x;
  if(f.hasAttribute('data-ful')){x=L[+f.getAttribute('data-ful')];if(!x)return;FL[x.r]=!(FL[x.r]!=null?FL[x.r]:!!x.es);delete ED[x.r];list();var nb=document.querySelector('[data-ful="'+f.getAttribute('data-ful')+'"]');if(nb)nb.focus();return}
  if(f.hasAttribute('data-fud')){x=L[+f.getAttribute('data-fud')];if(!x)return;x.fd=x.at;SV(L);list();var h=$('pvLh');if(h){h.tabIndex=-1;h.focus()}return}
@@ -149,27 +153,27 @@ document.addEventListener('click',function(e){var f=e.target.closest('[data-fus]
 });
 document.addEventListener('click',function(e){var b=e.target.closest('[data-use],[data-del]');if(!b)return;var L=LS();
  if(b.hasAttribute('data-del')){var dx=L.splice(+b.getAttribute('data-del'),1)[0];if(dx&&TM.ok){try{var g=gone();g.push(toRow(dx));localStorage.setItem(GK,JSON.stringify(g.slice(-100)))}catch(e){}}SV(L);list();return}
- var x=L[+b.getAttribute('data-use')];if(!x)return;$('pvN').value=x.n;$('pvK').value=x.k;$('pvC').value=x.c||'';document.querySelector('input[name=pvL][value='+(x.es?'es':'en')+']').checked=true;edited=false;draw();setTimeout(card,0);$('pvOut').scrollIntoView({behavior:'smooth',block:'start'})});
-$('pvText').addEventListener('click',function(){sent('texted')});$('pvMeet').addEventListener('click',function(){sent('shown')});if($('pvPrint'))$('pvPrint').addEventListener('click',function(){sent('printed')});
+ var x=L[+b.getAttribute('data-use')];if(!x)return;$('pvN').value=x.n;$('pvK').value=x.k;$('pvC').value=x.c||'';$('pvE').value=x.e||'';document.querySelector('input[name=pvL][value='+(x.es?'es':'en')+']').checked=true;edited=false;draw();setTimeout(card,0);$('pvOut').scrollIntoView({behavior:'smooth',block:'start'})});
+$('pvText').addEventListener('click',function(){sent('texted')});$('pvMail').addEventListener('click',function(){sent('emailed')});$('pvMeet').addEventListener('click',function(){sent('shown')});if($('pvPrint'))$('pvPrint').addEventListener('click',function(){sent('printed')});
 
 var TM={sb:null,ok:false,email:'',busy:0},GK='carvessa:pvgone:v1';
 var gone=function(){try{return JSON.parse(localStorage.getItem(GK)||'[]')}catch(e){return[]}};
 var urlOf=function(x){return location.origin+'/business/preview/?n='+encodeURIComponent(x.n).replace(/%20/g,'+')+'&k='+x.k+(x.c?'&c='+encodeURIComponent(x.c).replace(/%20/g,'+'):'')+(x.es?'&lang=es':'')+'&r='+x.r};
-var toRow=function(x){return {r:x.r,n:x.n,k:x.k,c:x.c||'',es:!!x.es,how:x.how,first:x.first||x.at,at:x.at,sends:SD(x),fd:x.fd||null,removed:false}};
+var toRow=function(x){return {r:x.r,n:x.n,k:x.k,c:x.c||'',e:x.e||'',es:!!x.es,how:x.how,first:x.first||x.at,at:x.at,sends:SD(x),fd:x.fd||null,removed:false}};
 var tbox=function(h){var b=$('pvTeam');if(b)b.innerHTML=h};
 var tDraw=function(st){
  if(st==='ok')tbox('<p class="ok">✓ Saving this list to HQ</p><p class="pvn">Signed in as '+esc(TM.email)+'. Loudjier and HQ can see who opened your links and who needs a follow-up. <a href="https://hq.carvessa.app/#/links" target="_blank" rel="noopener">Open in HQ ↗</a> · <a href="#" data-tm="out">Sign out</a></p>');
  else if(st==='notteam')tbox('<p><b>This account isn&#39;t on the Carvessa team.</b></p><p class="pvn">Signed in as '+esc(TM.email)+'. Use the account you use for HQ. <a href="#" data-tm="out">Sign out</a></p>');
  else if(st==='err')tbox('<p><b>Couldn&#39;t save to HQ right now.</b> Your list is still on this phone. It will try again next time.</p>');
- else tbox('<p><b>Save this list to HQ</b></p><p class="pvn">Then Loudjier sees who opened your links and who needs a follow-up, and your list is safe if you change phones. Sign in once with your HQ account. Business names only; no phone numbers are saved.</p><div class="pvb"><button type="button" class="bs-btn" data-tm="google">Continue with Google</button><button type="button" class="bs-btn soft" data-tm="email">Use email and password</button></div><div id="pvTmf"></div>')};
+ else tbox('<p><b>Save this list to HQ</b></p><p class="pvn">Then Loudjier sees who opened your links and who needs a follow-up, and your list is safe if you change phones. Sign in once with your HQ account. Business names, and their email if you typed one; no phone numbers are saved.</p><div class="pvb"><button type="button" class="bs-btn" data-tm="google">Continue with Google</button><button type="button" class="bs-btn soft" data-tm="email">Use email and password</button></div><div id="pvTmf"></div>')};
 var lib=function(cb){if(TM.sb)return cb();var go=function(){TM.sb=window.supabase.createClient('https://psviaekoxhmwdijdnjjw.supabase.co','sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F');cb()};if(window.supabase&&window.supabase.createClient)return go();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=go;s.onerror=function(){tDraw('err')};document.head.appendChild(s)};
 var pushAll=function(){if(!TM.ok)return;var rows=LS().map(toRow).concat(gone().map(function(x){x.removed=true;return x}));if(!rows.length)return;
  TM.sb.schema('hq').rpc('sample_links_save',{p:rows.slice(0,200)}).then(function(r){if(r.error){tDraw('err');return}try{localStorage.removeItem(GK)}catch(e){}})};
 var soon=function(){clearTimeout(TM.busy);TM.busy=setTimeout(pushAll,800)};
 var pull=function(){return TM.sb.schema('hq').rpc('sample_links_list',{mine:true}).then(function(r){if(r.error||!r.data)return;var L=LS(),have={};L.forEach(function(x){have[x.r]=x});var g={};gone().forEach(function(x){g[x.r]=1});var add=0;
  r.data.forEach(function(w){if(g[w.r])return;var ms=function(t){return t?new Date(t).getTime():0},sends=(w.sends||[]).map(ms),h=have[w.r];
-  if(h){h.sends=SD(h).concat(sends).filter(function(t,i,a){return a.indexOf(t)===i}).sort().slice(-20);h.at=Math.max(h.at,ms(w.last_at));if(w.fu_done_at&&ms(w.fu_done_at)>=h.at)h.fd=h.at;return}
-  var x={key:(w.name+'|'+w.kind+'|'+(w.city||'')+'|'+w.lang).toLowerCase(),r:w.r,n:w.name,k:w.kind,c:w.city||'',es:w.lang==='es',how:w.how,at:ms(w.last_at),first:ms(w.first_at),sends:sends};
+  if(h){if(!h.e&&w.email)h.e=w.email;h.sends=SD(h).concat(sends).filter(function(t,i,a){return a.indexOf(t)===i}).sort().slice(-20);h.at=Math.max(h.at,ms(w.last_at));if(w.fu_done_at&&ms(w.fu_done_at)>=h.at)h.fd=h.at;return}
+  var x={key:(w.name+'|'+w.kind+'|'+(w.city||'')+'|'+w.lang).toLowerCase(),r:w.r,n:w.name,k:w.kind,c:w.city||'',e:w.email||'',es:w.lang==='es',how:w.how,at:ms(w.last_at),first:ms(w.first_at),sends:sends};
   if(w.fu_done_at&&ms(w.fu_done_at)>=x.at)x.fd=x.at;x.u=urlOf(x);L.push(x);add++});
  L.sort(function(a,b){return b.at-a.at});SV(L);list()})};
 var signedIn=function(sess){if(!sess){TM.ok=false;tDraw('');return}TM.email=(sess.user&&sess.user.email)||'';
