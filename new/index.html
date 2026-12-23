@@ -251,7 +251,7 @@ document.querySelectorAll('.bp-form').forEach(function(f){var i=f.querySelector(
  // The address follows the name the same way the database makes it (dashes between words); 'Edit ✎' lets them pick their own,
  // shorter one (Dec 19, 2026, Loudjier: 'if the name is too long they can edit it… they can choose and come up with their shorter name').
  var ed=f.querySelector('.bp-ed'),own=f.querySelector('.bp-own'),oi=own.querySelector('input'),hint=own.querySelector('small'),mine=false;
- var auto=function(){return (i.value||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50);};
+ var auto=function(){return (i.value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50);};
  var clean=function(v){return (v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').replace(/-{2,}/g,'-').slice(0,40);};
  var up=function(){if(mine)return;var v=auto();s.textContent=v||'yourshop';ed.textContent=v.length>20?'Shorten it ✎':'Edit ✎';};
  i.addEventListener('input',up);

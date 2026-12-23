@@ -8,7 +8,7 @@
   var DOF = {}; D.forEach(function (d) { DOF[d[0]] = d; });
   var KEY = 'carvessa:bstart:v1', q = new URLSearchParams(location.search);
   // Their own web address (Dec 19, 2026): empty = made from the name; else 3-40 letters, numbers or dashes (the database checks it again).
-  var slugAuto = function (n) { return (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); };
+  var slugAuto = function (n) { return (n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); };
   var slugClean = function (v) { return (v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').replace(/-{2,}/g, '-').slice(0, 40); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // Spanish (picture 450 #1, Dec 22, 2026): /es/negocios/empezar/ is the same builder with <html lang="es">.
