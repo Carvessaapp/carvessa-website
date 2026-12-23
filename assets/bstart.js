@@ -80,7 +80,7 @@
       h += '<h1>What’s your business called?</h1><p class="bt-lead">We look it up on the map and fill in the rest. Nothing is public until you sign up.</p>' +
         '<label class="bt-f"><span>Business name</span><input id="btName" maxlength="80" autocomplete="off" value="' + esc(S.name) + '" placeholder="Peach Street Auto"></label><div class="bt-sug" id="btSug" hidden></div>' +
         '<span class="bt-l">What kind of business?</span><div class="bt-chips" id="btKind">' + KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="' + (S.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>' +
-        '<label class="bt-f"><span>Your web address (optional: pick your own, shorter one)</span><span class="bt-slug"><input id="btSlug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(S.slug || '') + '" placeholder="' + esc(slugAuto(S.name) || (ES ? 'sunegocio' : 'yourshop')) + '"><i>.carvessa.app</i></span><small class="bt-sh" id="btSh">' + (S.slug ? 'Your page: ' + esc(S.slug) + '.carvessa.app' : 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.') + '</small></label>' +
+        '<label class="bt-f"><span>Your web address (optional: pick your own, shorter one)</span><span class="bt-slug"><i>carvessa.app/b/</i><input id="btSlug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(S.slug || '') + '" placeholder="' + esc(slugAuto(S.name) || (ES ? 'sunegocio' : 'yourshop')) + '"></span><small class="bt-sh" id="btSh">' + (S.slug ? 'Your page: carvessa.app/b/' + esc(S.slug) : 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.') + '</small></label>' +
         '<div class="bt-two"><label class="bt-f"><span>City (optional)</span><input id="btCity" maxlength="60" value="' + esc(S.city) + '" placeholder="Marietta, GA"></label><label class="bt-f"><span>Phone (optional)</span><input id="btPhone" maxlength="30" inputmode="tel" value="' + esc(S.phone) + '" placeholder="(404) 555-0123"></label></div>' +
         nav(1, 'Next: pick a design ›');
     } else if (S.step === 1) {
@@ -94,7 +94,7 @@
         '<span class="bt-l">Look</span><div class="bt-chips" id="btTheme">' + [['bold', 'Bold'], ['clean', 'Clean'], ['night', 'Night']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.theme === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<p class="bt-fine">Some designs have their own dark look (Garage Night, Showroom, Street, Glass Showroom, Coverage Bento, Dark Fintech).</p>' + nav(3, 'See my site ›');
     } else {
-      h += '<h1>Your site</h1><p class="bt-lead">' + esc(S.name || 'Your business') + ' · <b>' + esc((S.name || 'yourshop').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30) || 'yourshop') + '.carvessa.app</b> (your address after sign-up)</p>' +
+      h += '<h1>Your site</h1><p class="bt-lead">' + esc(S.name || 'Your business') + ' · <b>carvessa.app/b/' + esc((S.name || 'yourshop').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30) || 'yourshop') + '</b> (your address after sign-up)</p>' +
         '<div class="bt-tools"><div class="bt-chips" id="btView"><button type="button" data-v="desktop" class="' + (view === 'desktop' ? 'on' : '') + '">Computer</button><button type="button" data-v="phone" class="' + (view === 'phone' ? 'on' : '') + '">Phone</button></div>' +
         '<div class="bt-chips bt-dsw" id="btDsw">' + D.map(function (d) { return '<button type="button" data-d="' + d[0] + '" class="' + (S.design === d[0] ? 'on' : '') + '">' + esc(d[1]) + (d[3] ? '' : ' <em>PRO</em>') + '</button>'; }).join('') + '</div></div>' +
         proNote() + '<div class="bt-frame ' + view + '" id="btFrame"><iframe title="Preview of your site" src="' + frameUrl() + '" loading="lazy"></iframe></div>' +
@@ -128,7 +128,7 @@
     var id = e.target.id;
     if (id === 'btName') { S.name = e.target.value; save(); var nx = root.querySelector('[data-go="1"]'); if (nx) nx.disabled = S.name.trim().length < 2; clearTimeout(timer); timer = setTimeout(suggest, 500); }
     if (id === 'btCity') { S.city = e.target.value; save(); }
-    if (id === 'btSlug') { var sc = slugClean(e.target.value); if (sc !== e.target.value) e.target.value = sc; S.slug = sc.replace(/-+$/, ''); save(); var sh = root.querySelector('#btSh'); if (sh) sh.textContent = tx(!S.slug ? 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.' : S.slug.length < 3 ? 'At least 3 letters or numbers.' : 'Your page: ' + S.slug + '.carvessa.app'); }
+    if (id === 'btSlug') { var sc = slugClean(e.target.value); if (sc !== e.target.value) e.target.value = sc; S.slug = sc.replace(/-+$/, ''); save(); var sh = root.querySelector('#btSh'); if (sh) sh.textContent = tx(!S.slug ? 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.' : S.slug.length < 3 ? 'At least 3 letters or numbers.' : 'Your page: carvessa.app/b/' + S.slug); }
     if (id === 'btName') { var si = root.querySelector('#btSlug'); if (si) si.placeholder = slugAuto(e.target.value) || 'yourshop'; }
     if (id === 'btPhone') { S.phone = e.target.value; save(); }
   });

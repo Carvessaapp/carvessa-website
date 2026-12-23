@@ -2546,7 +2546,7 @@
       }
       async function hqPlan(el) {
         var pro = proOf(cur), team = (await sb.rpc('preview_user')).data === true;
-        var FREE = ['Your own site in 3 designs, your colors and logo', 'Your own address: ' + esc(cur.slug) + '.carvessa.app', '10 photos, gallery, before and after', 'Booking calendar with reminders', 'Dealers: up to 100 cars with our fair-price tag', 'Messages, price and inspection requests', 'Reviews and replies', 'Shown in Find car help, verified badge in Car Talk', 'English and Spanish'];
+        var FREE = ['Your own site in 3 designs, your colors and logo', 'Your own address: carvessa.app/b/' + esc(cur.slug), '10 photos, gallery, before and after', 'Booking calendar with reminders', 'Dealers: up to 100 cars with our fair-price tag', 'Messages, price and inspection requests', 'Reviews and replies', 'Shown in Find car help, verified badge in Car Talk', 'English and Spanish'];
         var PRO = ['Every design (Free has the free ones)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', '200 photos and 2,000 cars', 'Live wait time and Get in line for walk-ins', 'Car-ready tracker: “checked in”, “working on it”, “ready”', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Loyalty cards', 'Printable QR flyers for your counter'];
         var li = function (x) { return '<li><i>✓</i>' + x + '</li>'; };
         el.innerHTML = head('YOUR PLAN', pro ? 'You’re on Pro' : 'You’re on Free', pro ? (cur.pro_until ? 'until ' + new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pro') : 'Free') +
