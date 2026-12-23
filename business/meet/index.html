@@ -65,6 +65,7 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <nav class="nav" aria-label="Screens"><button type="button" class="pv" id="pv">‹ Back</button><div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><button type="button" class="nx" id="nx">Next ›</button></nav>
 <script>(function(){
 var K={"repair": ["Repair shops", "clean_shop", "repair"], "tires": ["Tire shops", "family", "tires"], "used": ["Used-car dealers", "glass_showroom", "dealer"], "new": ["New-car dealers", "clean_compare", "dealer"], "cu": ["Credit unions", "calm_rates", "credit_union"], "insurance": ["Insurance agents", "calm_trust", "insurance"], "body": ["Body shops", "before_after", "body"], "detail": ["Detailing", "shine", "detail"], "towing": ["Towing", "open247", "tow"], "mobile": ["Mobile mechanics", "mobile", "repair"], "tint": ["Tint and wraps", "street", "repair"]},q=new URLSearchParams(location.search),n=(q.get('n')||'').replace(/\s+/g,' ').trim().slice(0,60),k=K[q.get('k')]?q.get('k'):'repair',c=(q.get('c')||'').trim().slice(0,40),r=/^[a-z0-9]{10}$/.test(q.get('r')||'')?q.get('r'):'';
+if(q.get('lang')==='es'&&location.pathname.indexOf('/es/')!==0){location.replace('/es/negocios/reunion/'+location.search);return}
 if(n.length<2)n='';var kd=K[k];
 document.querySelectorAll('[data-nm]').forEach(function(e){if(n)e.textContent=n});document.querySelectorAll('[data-nmu]').forEach(function(e){e.textContent=n?n.toUpperCase():kd[0].toUpperCase()});
 if(n)document.title='Carvessa · '+n;
