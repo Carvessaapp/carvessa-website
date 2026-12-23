@@ -1137,3 +1137,6 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 @media print{body.ls-printing{margin:0}body.ls-printing .ls-page{zoom:1;width:auto}body.ls-printing .ls-half .ls-sign:nth-child(2){margin-bottom:0}body.ls-printing .ls-sign{box-shadow:none;break-inside:avoid}html:has(body.ls-printing),body.ls-printing,body.ls-printing main,body.ls-printing .bz{padding:0!important;margin:0!important;min-height:0!important;height:auto!important}body.ls-printing .bz-pre,body.ls-printing [role=note]{display:none!important}}
 .ls-sign .ls-lo{display:grid!important;place-items:center;text-align:center;line-height:1}
 .ls-nudge{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:14px;background:#FFF4D6;color:#5B4300;border:1.5px solid #F2C94C}.ls-nudge>div{flex:1 1 200px}.ls-nudge b{display:block;font-size:15px}.ls-nudge small{font-size:13px}
+
+/* picture 465 A (Dec 23, 2026): free plan first on sign-up step 1 */
+.bz-free .big{font-size:30px;font-weight:800;letter-spacing:-.5px;color:#10151B;margin:2px 0}.bz-free ul{margin:8px 0 6px;padding-left:20px}.bz-free li{margin:3px 0}

@@ -18,7 +18,7 @@
     ['Leave it empty to use your name. 3 to 40 letters, numbers or dashes.', 'Déjela vacía para usar su nombre. De 3 a 40 letras, números o guiones.'], ['At least 3 letters or numbers.', 'Al menos 3 letras o números.'], ['Your page: ', 'Su página: '],
     ['City (optional)', 'Ciudad (opcional)'], ['Phone (optional)', 'Teléfono (opcional)'], ['Next: pick a design ›', 'Siguiente: elija un diseño ›'], ['‹ Back', '‹ Atrás'],
     ['<h1>Pick a design</h1>', '<h1>Elija un diseño</h1>'], ['>Made for you<', '>Hechos para usted<'], ['>More designs<', '>Más diseños<'],
-    [' is a Pro design.</b> Try it here. It goes live with Pro ($49.99 a year, opens after Carvessa LLC is set up). Until then your site uses ', ' es un diseño Pro.</b> Pruébelo aquí. Se publica con Pro ($49.99 al año, se abre cuando Carvessa LLC esté lista). Hasta entonces su sitio usa '],
+    [' is a Pro design.</b> Try it here. It goes live with Pro ($49.99 a year). Until then your site uses ', ' es un diseño Pro.</b> Pruébelo aquí. Se publica con Pro ($49.99 al año). Hasta entonces su sitio usa '],
     [', and you can switch any time.</p>', ', y puede cambiarlo cuando quiera.</p>'], ['Next: color and logo ›', 'Siguiente: color y logo ›'], ['Your color and logo', 'Su color y logo'],
     ['One color for your buttons and header. We keep the words easy to read.', 'Un color para sus botones y el encabezado. Mantenemos las letras fáciles de leer.'],
     ['Any color ', 'Cualquier color '], ['Logo (optional)', 'Logo (opcional)'], ['＋ Add your logo', '＋ Agregue su logo'], ['>Remove<', '>Quitar<'], ['alt="Your logo"', 'alt="Su logo"'],
@@ -64,7 +64,7 @@
   }
   function proNote() {
     var d = DOF[S.design]; if (!d || d[3]) return '';
-    return '<p class="bt-pro"><b>' + esc(d[1]) + ' is a Pro design.</b> Try it here. It goes live with Pro ($49.99 a year, opens after Carvessa LLC is set up). Until then your site uses ' + esc(DOF[freeFor(S.kind)][1]) + ', and you can switch any time.</p>';
+    return '<p class="bt-pro"><b>' + esc(d[1]) + ' is a Pro design.</b> Try it here. It goes live with Pro ($49.99 a year). Until then your site uses ' + esc(DOF[freeFor(S.kind)][1]) + ', and you can switch any time.</p>';
   }
   function card(d) {
     return '<button type="button" class="bt-dz' + (S.design === d[0] ? ' on' : '') + '" data-d="' + d[0] + '" aria-pressed="' + (S.design === d[0]) + '"><img src="/assets/designs/' + d[0] + '.jpg" alt="" loading="lazy"><span class="bt-tag' + (d[3] ? ' f' : '') + '">' + (d[3] ? 'FREE' : 'PRO') + '</span><b>' + esc(d[1]) + '</b><small>' + esc(d[2]) + '</small></button>';
