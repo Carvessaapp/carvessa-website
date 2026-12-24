@@ -33,3 +33,7 @@
 
 /* picture 462 A: what to have ready */
 .bt-ready{margin:4px 0 14px;background:#F4F7FC;border:1px solid #DDE5F2;border-radius:14px;padding:10px 14px}.bt-ready summary{font-weight:800;cursor:pointer;color:#123A78}.bt-ready ul{margin:8px 0 6px;padding-left:20px;line-height:1.6}.bt-ready p{margin:0}.bt-ready a{color:#1F5FBF;text-decoration:underline;font-weight:700}
+
+/* Business-kind icons in the kind picker (picture 482 A) */
+.kic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;flex:none}
+.bt-chips button.kbtn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:6px 12px 6px 6px}

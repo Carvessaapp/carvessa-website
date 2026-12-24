@@ -28,7 +28,30 @@
     night: 'linear-gradient(135deg,#0B1026,#1B2F66 60%,#5A3D6E)',
     steel: 'linear-gradient(135deg,#2B3A55,#5E6F8E 60%,#A9B4C6)'
   };
-  var KINDS = [['repair', 'Repair shop'], ['tires', 'Tire shop'], ['dealer', 'Car dealer'], ['credit_union', 'Credit union / lender'], ['insurance', 'Insurance'], ['body', 'Body shop'], ['tow', 'Towing'], ['detail', 'Detailing / car wash'], ['other', 'Other']];
+  // Dec 24, 2026 (picture 481 A): car wash, mobile car wash, mobile mechanic, auto glass, window tint (migration 090).
+  var KINDS = [['repair', 'Repair shop'], ['tires', 'Tire shop'], ['dealer', 'Car dealer'], ['body', 'Body shop'], ['tow', 'Towing'], ['detail', 'Detailing'], ['wash', 'Car wash'], ['mobile_wash', 'Mobile car wash'], ['mobile_mech', 'Mobile mechanic'], ['glass', 'Auto glass'], ['tint', 'Window tint'], ['credit_union', 'Credit union / lender'], ['insurance', 'Insurance'], ['other', 'Other']];
+  // Businesses that come to you: their page shows “Where we go” (extra.area) instead of an address and directions.
+  var MOBILE = { mobile_wash: 1, mobile_mech: 1 };
+  // Kinds with a place drivers can walk into (the "Do you take walk-ins?" question).
+  var WALKIN_KINDS = { repair: 1, tires: 1, body: 1, detail: 1, wash: 1, glass: 1, tint: 1, other: 1 };
+  // Badges under the name (picture 481 A). Each one turns on from what the business filled in; "why" says how we know.
+  var badgesOf = function (b, svcs) {
+    var x = xOf(b), out = [];
+    if (arr(x.langs).indexOf('Spanish') >= 0) out.push(['g', 'Se habla español', 'The business listed Spanish as a language they speak.']);
+    if (MOBILE[b.kind]) out.push(['b', 'Comes to you', 'A mobile business: they come to where your car is.']);
+    else if (x.walkins === true && b.wait_min !== -1) out.push(['b', 'Walk-ins welcome', 'The business said it takes walk-ins.']);
+    if ((svcs || []).filter(function (v) { return v.price_from != null; }).length >= 3) out.push(['b', 'Prices on the page', 'At least 3 services on this page show a price.']);
+    if (b.founding) out.push(['o', '★ Founding Shop', 'One of the first businesses to join Carvessa, before we open to drivers.']);
+    return out;
+  };
+  var badgesHtml = function (b, svcs) {
+    var l = badgesOf(b, svcs);
+    return l.length ? '<div class="bdg-row">' + l.map(function (x) { return '<button type="button" class="bdg ' + x[0] + '" data-why="' + esc(x[2]) + '" aria-label="' + esc(x[1] + '. ' + x[2]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div><p class="bdg-why" hidden></p>' : '';
+  };
+  // Business-kind icons (picture 482 A, Dec 24, 2026): our own line drawings in soft color squares.
+  var KICON = {"repair": ["<path d=\"M14.5 5.5a4 4 0 0 0-5 5L4 16l1.8 1.8 2.2 2.2 5.5-5.5a4 4 0 0 0 5-5l-2.6 2.6-2.4-.6-.6-2.4z\"/>", "#E3ECFA", "#1F5FBF"], "tires": ["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1L18 18M18 6l-3.9 3.9M9.9 14.1L6 18\"/>", "#ECEEF2", "#2B3440"], "dealer": ["<g transform=\"translate(0 6) scale(0.72)\" stroke-width=\"2.64\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M14 2.5h7v7l-5.5 5.5-7-7z\"/><circle cx=\"18.2\" cy=\"5.3\" r=\".7\"/>", "#FFF1D6", "#8A6420"], "body": ["<g transform=\"translate(0 6) scale(0.72)\" stroke-width=\"2.64\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M17.5 2.5l3.5 3.5-4.5 4.5-3.5-3.5zM19.3 4.3l2.2-2.2M13.5 8.5l-2.5 1 1-2.5\"/>", "#FDE7E7", "#B3412F"], "tow": ["<path d=\"M2 17V9h7l3 4h3v4\"/><path d=\"M15 13l5-7 2 2\"/><path d=\"M20 6v6\"/><path d=\"M20 12a1.5 1.5 0 1 1-1.5 1.5\"/><circle cx=\"6\" cy=\"17.5\" r=\"2\"/><circle cx=\"13\" cy=\"17.5\" r=\"2\"/><path d=\"M8 17.5h3M2 17.5h2\"/>", "#FFEBD9", "#B4500C"], "detail": ["<g transform=\"translate(1.2 5) scale(0.9)\" stroke-width=\"2.11\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M18.5 1.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8zM5.5 1.8l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z\"/>", "#F1E8FF", "#6A3FC0"], "wash": ["<g transform=\"translate(1.2 5) scale(0.9)\" stroke-width=\"2.11\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M7 1.5c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4zM12 1c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4zM17 1.5c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4z\"/>", "#DDF3FB", "#0E7490"], "mobile_wash": ["<path d=\"M2 16V8a1.5 1.5 0 0 1 1.5-1.5H14l4 4.5h2.5A1.5 1.5 0 0 1 22 12.5V16z\"/><path d=\"M14 6.5V11h4\"/><circle cx=\"6.5\" cy=\"17\" r=\"2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2\"/><path d=\"M7 9.5c0 .9-.9 1.4-.9 2.1a.9.9 0 0 0 1.8 0c0-.7-.9-1.2-.9-2.1zM10.5 9.5c0 .9-.9 1.4-.9 2.1a.9.9 0 0 0 1.8 0c0-.7-.9-1.2-.9-2.1z\"/>", "#DDF3FB", "#0E7490"], "mobile_mech": ["<path d=\"M2 16V8a1.5 1.5 0 0 1 1.5-1.5H14l4 4.5h2.5A1.5 1.5 0 0 1 22 12.5V16z\"/><path d=\"M14 6.5V11h4\"/><circle cx=\"6.5\" cy=\"17\" r=\"2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2\"/><path d=\"M10.5 8.3a2 2 0 0 0-2.5 2.5l-2.2 2.2.9.9 2.2-2.2a2 2 0 0 0 2.5-2.5l-1.2 1.2-.9-.3-.3-.9z\"/>", "#E3ECFA", "#1F5FBF"], "glass": ["<path d=\"M3.5 8.5C7 6.5 17 6.5 20.5 8.5L19 17H5z\"/><path d=\"M12 9.5l-1.2 2.5 2 1-1.5 2.5M12.8 12l2 .5\"/>", "#E3F6F2", "#0F766E"], "tint": ["<path d=\"M3.5 8.5C7 6.5 17 6.5 20.5 8.5L19 17H5z\"/><path d=\"M4.3 12.5h15.4\" /><path d=\"M5 17l.4-4.5h13.2L19 17z\" fill=\"currentColor\" fill-opacity=\".35\" stroke=\"none\"/><path d=\"M8 9.5l2-1.5M12 9.5l2-1.5\"/>", "#ECEEF2", "#2B3440"], "credit_union": ["<path d=\"M3 9l9-5 9 5\"/><path d=\"M4 9h16M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 17h18M2 20h20\"/>", "#E7F6EE", "#1C6B43"], "insurance": ["<path d=\"M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "#E7F6EE", "#1C6B43"], "other": ["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 8v8M8 12h8\"/>", "#ECEEF2", "#556274"]};
+  var kIcon = function (k, s) { var x = KICON[k] || KICON.other; s = s || 20; return '<span class="kic" style="background:' + x[1] + ';color:' + x[2] + '"><svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[0] + '</svg></span>'; };
+
   // Free header photos (CC BY, found with Openverse). Credit is shown under the header.
   var FREE = {
     repair: ['Ivan Radic', 'https://www.flickr.com/photos/26344495@N05/51316529244'],
@@ -51,6 +74,11 @@
     body: { svc: 'Services and prices', tip: ['Estimate from photos', 'Take 3 clear photos of the damage (close, middle, far) and send them when you call or message.'], first: 'call' },
     tow: { svc: 'Prices', tip: ['Ask the price before they come', 'Tell them where you are and what happened. If you’re on a highway, stay safe away from traffic.'], first: 'call' },
     detail: { svc: 'Packages', tip: ['Selling or trading your car?', 'A clean car can help when you trade it in or sell it.'], first: 'call' },
+    wash: { svc: 'Washes and prices', tip: ['Ask about a monthly plan', 'Many washes have a monthly plan. Ask what it covers before you sign up.'], first: 'directions' },
+    mobile_wash: { svc: 'Washes and prices', tip: ['They come to you', 'Tell them where the car is parked and if there’s water and power nearby.'], first: 'call' },
+    mobile_mech: { svc: 'Services and prices', tip: ['Bring your mechanic note', 'Used Carvessa’s car help? Send the note so they know what to bring.'], first: 'call' },
+    glass: { svc: 'Glass services and prices', tip: ['Chip or crack?', 'A small chip can often be fixed before it spreads. Send a photo with a coin next to it for size.'], first: 'call' },
+    tint: { svc: 'Tint and prices', tip: ['Ask about the legal limit', 'Each state has its own tint rules. Ask the shop what’s legal for your windows.'], first: 'call' },
     other: { svc: 'Services and prices', tip: null, first: 'call' }
   };
   // Business HQ looks (picture 278). #1 is the default.
@@ -398,6 +426,8 @@
     function draw() {
       host.innerHTML = '<div class="hq-card mx-ed" id="hqXtra"><h3>More about your business</h3><p class="hq-fine">Pages with photos, prices, a team and answers get more taps. Everything here shows on your page as written by you.</p>' +
         '<div class="bz-f"><span>Languages you speak</span>' + chipSet('langs', MX.langs) + '</div>' +
+        (WALKIN_KINDS[k] ? '<div class="bz-f"><span>Do you take walk-ins?</span><div class="mx-yn" id="mxWalk"><button type="button" data-yn="1" class="' + (x.walkins === true ? 'on' : '') + '">Yes</button><button type="button" data-yn="0" class="' + (x.walkins === false ? 'on' : '') + '">No, by appointment</button></div><small>“Yes” shows a “Walk-ins welcome” badge on your page.</small></div>' : '') +
+        (MOBILE[k] ? '<h4 class="hq-k" style="margin-top:14px">WHERE WE GO</h4><div class="bz-two"><label class="bz-f"><span>How far do you go? (miles)</span><select id="mxMiles">' + [5, 10, 15, 20, 25, 30, 40, 50].map(function (n) { return '<option' + (Number((x.area || {}).miles || 15) === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><label class="bz-f"><span>From (your town, not your home address)</span><input id="mxBase" maxlength="60" placeholder="Chamblee" value="' + esc((x.area || {}).base || cur.city || '') + '"></label></div><label class="bz-f"><span>Towns you cover (one per line)</span><textarea id="mxTowns" maxlength="400" placeholder="Doraville\nBrookhaven\nDunwoody">' + esc(arr((x.area || {}).towns).join('\n')) + '</textarea></label><p class="hq-fine">Your page shows this instead of a street address and directions.</p>' : '') +
         '<label class="bz-f"><span>Cars you work on or sell</span><input id="mxMakes" maxlength="120" placeholder="All makes · Toyota, Honda, Ford, Hyundai" value="' + esc(x.makes || '') + '"></label>' +
         '<div class="bz-f"><span>Ways to pay</span>' + chipSet('pay', MX.pay) + '</div>' +
         (k === 'credit_union' || k === 'insurance' ? '' : '<div class="bz-f"><span>While customers wait</span>' + chipSet('amen', MX.amen) + '</div>') +
@@ -417,6 +447,8 @@
       x.warranty = v('mxWar'); x.reply = v('mxRep');
       if (v('mxJoin') !== undefined) x.join = v('mxJoin').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
       if (v('mxClaims') !== undefined) x.claims = v('mxClaims');
+      var yn = host.querySelector('#mxWalk .on'); if (yn) x.walkins = yn.getAttribute('data-yn') === '1';
+      if (v('mxBase') !== undefined) x.area = { miles: Number(v('mxMiles')) || 15, base: v('mxBase'), towns: v('mxTowns').split('\n').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 20) };
       [].forEach.call(host.querySelectorAll('.mx-rows'), function (box) {
         var key = box.getAttribute('data-rows');
         [].forEach.call(box.querySelectorAll('[data-f]'), function (inp) { var i = +inp.getAttribute('data-i'), f = inp.getAttribute('data-f'), val = inp.value.trim(); x[key][i][f] = /^(y|mi|pr|months)$/.test(f) ? (val.replace(/[^\d]/g, '') ? Number(val.replace(/[^\d]/g, '')) : '') : f === 'apr' ? (val.replace(/[^\d.]/g, '') ? Number(val.replace(/[^\d.]/g, '')) : '') : val; });
@@ -424,6 +456,7 @@
     }
     draw();
     host.addEventListener('click', async function (e) {
+      var ynb = e.target.closest('#mxWalk button'); if (ynb) { [].forEach.call(ynb.parentNode.children, function (c) { c.classList.toggle('on', c === ynb); }); return; }
       var pb = e.target.closest('.mx-pick button');
       if (pb) { read(); var key = pb.parentNode.getAttribute('data-key'), val = pb.getAttribute('data-v'), on = arr(x[key]).slice(); var at = on.indexOf(val); if (at >= 0) on.splice(at, 1); else on.push(val); x[key] = on; pb.classList.toggle('on'); return; }
       var add = e.target.getAttribute('data-add'); if (add) { read(); x[add] = arr(x[add]).concat([{}]); draw(); var r = host.querySelectorAll('[data-rows="' + add + '"] .mx-row'); if (r.length) r[r.length - 1].querySelector('input').focus(); return; }
@@ -1009,7 +1042,7 @@
       '</div><aside class="pf-side" aria-label="Live preview"><div class="pf-lab">LIVE PREVIEW · YOUR PAGE</div><div class="pf-pv" id="fPv"></div></aside></div>';
     var $ = function (id) { return host.querySelector('#' + id); };
     function drawKinds() {
-      $('fKind').innerHTML = KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="' + (st.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('');
+      $('fKind').innerHTML = KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="kbtn' + (st.kind === k[0] ? ' on' : '') + '">' + kIcon(k[0], 18) + '<span>' + k[1] + (MOBILE[k[0]] ? '<small>Comes to you</small>' : '') + '</span></button>'; }).join('');
       $('fSvcLab').textContent = (KINFO[st.kind] || KINFO.other).svc + ' (you set them)';
     }
     function drawSvcs() {
@@ -1267,7 +1300,7 @@
 
 
   // ---------- Messages + quote requests (step 4): one chat thread, used by drivers and by the business ----------
-  var QUOTE_KINDS = { repair: 1, tires: 1, body: 1, detail: 1, tow: 1, insurance: 1, other: 1 };
+  var QUOTE_KINDS = { repair: 1, tires: 1, body: 1, detail: 1, tow: 1, insurance: 1, other: 1, wash: 1, mobile_wash: 1, mobile_mech: 1, glass: 1, tint: 1 };
   var when = function (d) { var t = new Date(d), n = new Date(); return t.toDateString() === n.toDateString() ? t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
   // ---------- Offers in the chat (picture 293 part 2): a price card the driver can accept. Pay at the shop. ----------
   // Picture 428 cards in a chat (Dec 19, 2026): tracker steps, a due reminder, a photo check report.
@@ -3466,8 +3499,8 @@
   }
 
   // ---------- Drivers ask, shops answer (Nov 20, 2026): ask once, shops near you send a price ----------
-  var ASK_KINDS = [['tires', 'Tires'], ['repair', 'Repair'], ['inspect', 'Check a car before I buy'], ['body', 'Body work'], ['detail', 'Detailing'], ['tow', 'Towing'], ['insurance', 'Insurance'], ['loan', 'Car loan'], ['dealer', 'Buying a car']];
-  var ASK_HINT = { tires: 'Price for 4 tires, size 225/65R17, installed.', repair: 'Brakes squeal when I stop. Front pads?', body: 'Dent on the back door, about the size of a fist.', detail: 'Full detail inside and out, dog hair.', tow: 'Car won’t start in my driveway, need a tow to a shop.', insurance: 'Quote for a 2019 RAV4, one driver, clean record.', dealer: 'Looking for a 2019–2021 RAV4 under $22,000 out the door.', inspect: 'I’m about to buy this car. Can you check it before I pay? The seller is in Marietta.', loan: 'Car loan for a used car around $20,000, about $2,000 down. What rates do you offer?' };
+  var ASK_KINDS = [['tires', 'Tires'], ['repair', 'Repair'], ['inspect', 'Check a car before I buy'], ['body', 'Body work'], ['detail', 'Detailing'], ['wash', 'Car wash'], ['glass', 'Glass'], ['tint', 'Window tint'], ['tow', 'Towing'], ['insurance', 'Insurance'], ['loan', 'Car loan'], ['dealer', 'Buying a car']];
+  var ASK_HINT = { tires: 'Price for 4 tires, size 225/65R17, installed.', repair: 'Brakes squeal when I stop. Front pads?', body: 'Dent on the back door, about the size of a fist.', detail: 'Full detail inside and out, dog hair.', tow: 'Car won’t start in my driveway, need a tow to a shop.', insurance: 'Quote for a 2019 RAV4, one driver, clean record.', dealer: 'Looking for a 2019–2021 RAV4 under $22,000 out the door.', wash: 'Hand wash inside and out for a 2019 RAV4, this Saturday.', glass: 'Small chip in the windshield, passenger side.', tint: 'Tint the back windows of a 2021 Civic.', inspect: 'I’m about to buy this car. Can you check it before I pay? The seller is in Marietta.', loan: 'Car loan for a used car around $20,000, about $2,000 down. What rates do you offer?' };
   // Every kind of help, grouped like the big repair chains' menus (Dec 16, 2026, Loudjier: 'list box instead with every
   // type of help… check most of the top repairs what they offer'; from Firestone, Meineke, Pep Boys, Midas, Christian
   // Brothers service menus). Each service goes to one kind of business (request kind → migration 052 routing).
@@ -3483,8 +3516,8 @@
     ['Heating and A/C', [['ac', 'repair', 'A/C recharge or repair'], ['heat', 'repair', 'Heater not working']]],
     ['Exhaust and emissions', [['exhaust', 'repair', 'Muffler or exhaust'], ['cat', 'repair', 'Catalytic converter'], ['emis', 'repair', 'Emissions test']]],
     ['Hybrid and electric', [['ev', 'repair', 'Hybrid or electric car service']]],
-    ['Body and glass', [['dent', 'body', 'Dent, scratch or paint'], ['collision', 'body', 'Collision repair'], ['glass', 'body', 'Windshield or window glass']]],
-    ['Cleaning', [['detail', 'detail', 'Detailing inside and out']]],
+    ['Body and glass', [['dent', 'body', 'Dent, scratch or paint'], ['collision', 'body', 'Collision repair'], ['glass', 'glass', 'Windshield or window glass'], ['tint', 'tint', 'Window tint']]],
+    ['Cleaning', [['wash', 'wash', 'Car wash (at a wash or one that comes to you)'], ['detail', 'detail', 'Detailing inside and out']]],
     ['Stuck right now', [['tow', 'tow', 'Tow'], ['jump', 'tow', 'Jump start, lockout or flat tire help']]],
     ['Something else', [['other', 'repair', 'Something else (tell us below)']]]
   ];
@@ -4016,6 +4049,11 @@
         insurance: ['shield', 'Quote for a car you’re looking at', 'Tell them the car. Your agent answers here; your phone and email stay private until you share them.', 'Ask for a quote', 'quote', 'insurance'],
         body: ['wrench', 'Estimate from 3 photos', 'Close, middle and far away. They answer with a price here.', 'Send photos', 'quote', 'body'],
         detail: ['star', 'Book a detail', 'Tell them your car and when you’d like to come.', 'Ask for a time', 'message', 'detail'],
+        wash: ['star', 'Wash prices and times', 'Ask how long the line is or about a monthly plan.', 'Ask a question', 'message', 'detail'],
+        mobile_wash: ['star', 'Book a wash where your car is', 'Tell them your car, where it’s parked, and a good time.', 'Ask for a time', 'message', 'detail'],
+        mobile_mech: ['wrench', 'Something wrong? They come to you', 'Tell them what’s going on and where the car is. Used Carvessa’s car help? Paste your mechanic note.', 'Get a quote', 'quote', 'repair'],
+        glass: ['wrench', 'Chip or crack in the glass?', 'Send a close photo with a coin for size. They answer with a price here.', 'Send photos', 'quote', 'body'],
+        tint: ['star', 'Tint prices for your car', 'Tell them your car and which windows. Ask what’s legal in your state.', 'Get tint prices', 'quote', 'detail'],
         tow: ['phone', 'Need a tow now?', 'Tell them where you are and what happened. On a highway, stay in the car with your belt on.', 'Call now', 'call', 'tow']
       }[b.kind];
       var kindHtml = KH ? '<section class="sp-kind"><div class="sp-kh">' + icon(KH[0], 20) + '<b>' + KH[1] + '</b></div><p>' + KH[2] + '</p>' +
@@ -4154,6 +4192,14 @@
       var hoursCard = b.hours ? '<div class="shop-card sp-hours" id="hours"><h2>Hours' + (openState ? ' <span class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</span>' : '') + '</h2>' + (waitOf(b) ? '<div class="sp-wait ' + waitOf(b).cls + '"><b>' + esc(waitOf(b).text) + '</b><small>' + esc(waitOf(b).ago) + '</small></div>' + (lineOpen(b) ? '<div class="sp-line" id="spLine"></div>' : '') : '') + (closedSoon(b).length ? '<div class="sp-closed"><b>Closed days coming up</b>' + closedSoon(b).map(function (x) { return '<span>' + esc(x.d === today() ? 'Today' : shortDay(x.d)) + (x.n ? ' · ' + esc(x.n) : '') + '</span>'; }).join('') + '</div>' : '') + b.hours.split(/\s*·\s*|\s*;\s*|\n/).filter(Boolean).map(function (h) { return '<div class="sp-hr">' + esc(h) + '</div>'; }).join('') + '<div class="shop-note">Hours set by the business. Holidays can change them.</div></div>' : '';
       var contactCard = '<div class="shop-card"><h2>Find us</h2><div class="shop-kv">' + (b.address ? '<span>Address</span><div>' + esc(b.address) + (b.city ? ', ' + esc(b.city) : '') + '</div>' : b.city ? '<span>Area</span><div>' + esc(b.city) + '</div>' : '') + (b.phone ? '<span>Phone</span><div><a href="tel:' + esc(tel) + '" data-c="call">' + esc(b.phone) + '</a></div>' : '') + (web ? '<span>Website</span><div><a href="' + esc(web) + '" target="_blank" rel="noopener nofollow" data-c="website">' + esc(b.website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></div>' : '') + '</div>' +
         socialRow(b.social) + '<a class="sp-btn soft sp-wide" style="margin-top:10px" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a></div>';
+      // Mobile businesses (picture 481 A): "Where we go" instead of an address and directions.
+      if (MOBILE[b.kind]) {
+        var ar = xOf(b).area || {}, mi = Number(ar.miles) || 15, base = ar.base || b.city || '';
+        contactCard = '<div class="shop-card sp-area" id="where"><h2>Where we go</h2><p>' + (base ? 'Up to ' + mi + ' miles from ' + esc(base) : 'Up to ' + mi + ' miles') + '</p><div class="sp-ring" aria-hidden="true"><i></i><b></b></div>' +
+          (arr(ar.towns).length ? '<div class="mx-chips">' + ar.towns.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+          '<div class="shop-kv" style="margin-top:10px">' + (b.phone ? '<span>Phone</span><div><a href="tel:' + esc(tel) + '" data-c="call">' + esc(b.phone) + '</a></div>' : '') + (web ? '<span>Website</span><div><a href="' + esc(web) + '" target="_blank" rel="noopener nofollow" data-c="website">' + esc(b.website.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></div>' : '') + '</div>' + socialRow(b.social) +
+          '<div class="shop-note">They come to you. Tell them where your car is parked.</div></div>';
+      }
       // "Our locations" (picture 427 A): this one first, then the others, each with open now, call, directions and its page.
       var locsCard = LOCS.length ? '<div class="shop-card sp-locs" id="locations"><h2>' + icon('pin', 18) + ' Our ' + LOCS.length + ' locations</h2>' +
         LOCS.slice().sort(function (x, y) { return (y.id === b.id) - (x.id === b.id); }).map(function (x) {
@@ -4168,9 +4214,9 @@
           '<div class="s2-cta">' + (tel ? '<a class="sp-btn soft s2-call" href="tel:' + esc(tel) + '" data-c="call" aria-label="Call ' + esc(b.phone) + '">' + icon('phone', 16) + '<span>' + esc(b.phone) + '</span></a>' : '') + mainBtn + (isOwner ? '<a class="sp-btn" href="/business/edit/">' + icon('wrench', 16) + 'Edit</a>' : '') + '</div></div></header>' +
         '<section class="s2-hero" id="top" style="background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 70%),' + hv.css.replace(/"/g, "'") + '"><div class="s2-in"><div class="s2-hid">' +
           logoHtml(b, 's2-hlo') + '<h1>' + esc(b.name) + '</h1>' +
-          '<p class="s2-line">' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</p>' +
+          '<p class="s2-line">' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</p>' + badgesHtml(b, svcs) +
           '<div class="s2-chips">' + (waitOf(b) ? '<a href="#ov" class="wt ' + waitOf(b).cls + '">' + esc(waitOf(b).text) + '</a>' : '') + (openState ? '<a href="#ov" class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</a>' : '') + (reviews.length ? '<a href="#reviews">★ ' + avg.toFixed(1) + ' (' + reviews.length + ')</a>' : '') + (live && !window.CV_NAMED_SAMPLE ? '<span class="v">' + icon('check', 13) + 'Verified by Carvessa</span>' : '') + mh.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
-          '<div class="s2-acts">' + mainBtn + (tel ? '<a class="sp-btn s2-glass" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 16) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + '<a class="sp-btn s2-glass" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a>' + (talk ? followBtn() : '') + '<button type="button" class="sp-btn s2-glass" id="spShare" aria-label="Share this page">' + icon('share', 16) + '<span class="s2-sh">Share</span></button></div>' +
+          '<div class="s2-acts">' + mainBtn + (tel ? '<a class="sp-btn s2-glass" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 16) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + (MOBILE[b.kind] ? '' : '<a class="sp-btn s2-glass" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a>') + (talk ? followBtn() : '') + '<button type="button" class="sp-btn s2-glass" id="spShare" aria-label="Share this page">' + icon('share', 16) + '<span class="s2-sh">Share</span></button></div>' +
         '</div></div>' + (hv.credit ? '<a class="shop-credit" href="' + esc(hv.credit[1]) + '" target="_blank" rel="noopener nofollow">Photo: ' + esc(hv.credit[0]) + (hv.credit[0] === 'Pexels' ? '' : ' · CC BY') + '</a>' : '') + '</section>' +
         '<div class="s2-in s2-body">' +
           (!live ? '<div class="shop-pre">Preview: only you can see this page. It goes live after we confirm you’re the owner (we’ll email you).</div>' : '') +
@@ -4199,7 +4245,7 @@
           '</aside></div></div>' +
         '<footer class="s2-foot"><span>© ' + new Date().getFullYear() + ' ' + esc(b.name) + '</span><span><a href="/" class="s2-by">Page on <span class="fy-logo">CAR<i>V</i>essa</span></a> · <a href="/business/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <button type="button" class="linkish" id="s2Rep">Report this page</button></span>' +
           '<small>Carvessa doesn’t rank businesses by who pays. Reviews are never removed for being negative or because a business pays. <a href="/business/edit/">Is this your business?</a></small></footer>' +
-        '<div class="sp-bar">' + (live ? '<button type="button" class="sp-b pr" data-chat-kind="' + (QUOTE_KINDS[b.kind] ? 'quote' : 'message') + '">' + icon('msg', 18) + (QUOTE_KINDS[b.kind] ? 'Quote' : 'Message') + '</button>' : '') + (tel ? '<a class="sp-b" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 18) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + '<a class="sp-b" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 18) + 'Go</a></div>';
+        '<div class="sp-bar">' + (live ? '<button type="button" class="sp-b pr" data-chat-kind="' + (QUOTE_KINDS[b.kind] ? 'quote' : 'message') + '">' + icon('msg', 18) + (QUOTE_KINDS[b.kind] ? 'Quote' : 'Message') + '</button>' : '') + (tel ? '<a class="sp-b" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 18) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + (MOBILE[b.kind] ? '' : '<a class="sp-b" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 18) + 'Go</a>') + '</div>';
       wireMore(root);
       if (root.querySelector('#s2All')) root.querySelector('#s2All').onclick = function () { root.querySelector('.s2-gal').classList.add('all'); this.remove(); };
       root.querySelector('#s2Rep').onclick = async function () {
@@ -4254,6 +4300,7 @@
       var tabs = root.querySelector('.sp-tabs');
       var secs = tabsList.map(function (t) { return root.querySelector('#' + t[0]); });
       window.addEventListener('scroll', function () { var y = tabs.getBoundingClientRect().bottom + 10, on = 0; secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= y) on = i; }); [].forEach.call(tabs.children, function (a, i) { a.classList.toggle('on', i === on); }); }, { passive: true });
+      [].forEach.call(root.querySelectorAll('.bdg'), function (bt) { bt.onclick = function () { var w = bt.parentNode.nextElementSibling; if (!w) return; var same = !w.hidden && w.textContent === bt.getAttribute('data-why'); w.textContent = bt.getAttribute('data-why'); w.hidden = same; }; });
       root.querySelector('#spShare').onclick = async function () {
         var url = shortUrl(b.slug);
         if (navigator.share) { try { await navigator.share({ title: b.name, url: url }); } catch (err) { /* closed */ } return; }

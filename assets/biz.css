@@ -1155,3 +1155,18 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 /* Picture 470 (Dec 24, 2026): two-column cards on Home no longer push past the screen on phones; plan card trial days. */
 .hq-two>*{min-width:0}
 .hq-pl-left{color:#1F5FBF}
+
+/* Business-kind icons (picture 482 A) + badges and Where we go (picture 481 A) */
+.kic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;flex:none}
+#fKind{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px}
+#fKind button.kbtn{display:flex;align-items:center;gap:8px;text-align:left;border-radius:14px;padding:7px 10px 7px 7px;min-height:46px}
+#fKind button.kbtn small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.bdg-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.bdg{font:inherit;font-size:12.5px;font-weight:800;border:0;border-radius:99px;padding:5px 11px;cursor:pointer;line-height:1.2}
+.bdg.g{background:#E7F6EE;color:#14593A}.bdg.b{background:#E3ECFA;color:#173F80}.bdg.o{background:#FFF1D6;color:#6B4C12}
+.bdg-why{margin:6px 0 0;font-size:13px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:6px 10px;display:inline-block;max-width:420px}
+.bdg-why[hidden]{display:none}
+.sp-ring{position:relative;height:120px;border-radius:14px;margin:8px 0;background:repeating-linear-gradient(0deg,rgba(127,140,160,.18) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(127,140,160,.18) 0 1px,transparent 1px 24px)}
+.sp-ring i{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:color-mix(in srgb,var(--brand,#1F5FBF) 16%,transparent);border:2px solid var(--brand,#1F5FBF)}
+.sp-ring b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--brand,#1F5FBF)}
+.mx-yn{display:flex;gap:6px;flex-wrap:wrap}.mx-yn button{font:inherit;font-weight:700;font-size:14px;border:1.5px solid #D6DEE8;background:#fff;color:#10151B;border-radius:99px;padding:8px 14px;cursor:pointer}.mx-yn button.on{border-color:#1F5FBF;background:#E3ECFA;color:#123A78}

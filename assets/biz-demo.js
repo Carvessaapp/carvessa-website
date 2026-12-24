@@ -249,7 +249,8 @@
       if (pv.hours) bz.hours = String(pv.hours).slice(0, 200);
       if (/^#[0-9A-Fa-f]{6}$/.test(pv.color || '')) bz.brand_color = pv.color;
       if (/^(bold|clean|night)$/.test(pv.theme || '')) bz.page_theme = pv.theme;
-      if (/^(repair|tires|body|detail|tow)$/.test(pv.kind || '') && SHOP) bz.kind = pv.kind;
+      if (/^(repair|tires|body|detail|tow|wash|mobile_wash|mobile_mech|glass|tint)$/.test(pv.kind || '') && SHOP) bz.kind = pv.kind;
+      if (/^mobile_/.test(bz.kind)) bz.extra = Object.assign({}, bz.extra || {}, { area: { miles: 15, base: bz.city || 'your town', towns: [] } });
       if (/^data:image\//.test(pv.logo || '')) { PH['preview/logo'] = pv.logo; bz.logo = 'preview/logo'; }
     }
   }
