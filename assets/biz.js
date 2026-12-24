@@ -189,8 +189,10 @@
   };
   var holidaysSoon = function (days) { var t = today(), z = addDays(days || 120), y = +t.slice(0, 4); return usHolidays(y).concat(usHolidays(y + 1)).filter(function (h) { return h[0] >= t && h[0] <= z; }); };
   var closedSoon = function (b) { var t = today(), z = addDays(30); return ((b && b.closed_days) || []).filter(function (x) { return x.d >= t && x.d <= z; }); };
-  var openOf = function (b) { var c = closedToday(b); return c ? { open: false, text: 'Closed today' + (c.n ? ' · ' + c.n : '') } : openNow(b.hours); };
+  // Picture 468 A (Dec 24, 2026): the builder preview has no Open/Closed or wait chip until the owner adds their own hours.
+  var openOf = function (b) { if (window.CV_PV_NOHOURS) return null; var c = closedToday(b); return c ? { open: false, text: 'Closed today' + (c.n ? ' · ' + c.n : '') } : openNow(b.hours); };
   var waitOf = function (b) {
+    if (window.CV_PV_NOHOURS) return null;
     if (!b || b.wait_min == null || !b.wait_at || closedToday(b) || !proOf(b)) return null; // Pro since Dec 20, 2026
     var on = b.hours ? openNow(b.hours) : null; if (on && on.open === false) return null; // Dec 23, 2026: no wait time or line while closed by the normal hours
     var age = (Date.now() - new Date(b.wait_at).getTime()) / 60000; if (age > 120 || age < -5) return null;

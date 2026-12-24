@@ -51,7 +51,8 @@
   if (DOF[q.get('design')]) { S.design = q.get('design'); if (S.step > 1) S.step = 1; }
   if (q.get('from') === 'sample') S.step = 0; // 'Get this site' on a sample site: start at 'What's your business called?' (Dec 20, 2026)
   if (!fits(DOF[S.design], S.kind)) S.design = freeFor(S.kind);
-  var view = 'desktop', found = [], timer = null;
+  var view = (window.matchMedia && matchMedia('(max-width: 700px)').matches) ? 'phone' : 'desktop', // picture 468 A: phones open in Phone view
+    found = [], timer = null;
 
   function load() { try { var x = JSON.parse(localStorage.getItem(KEY) || 'null'); return x && Date.now() - (x.at || 0) < 30 * 864e5 ? x : null; } catch (e) { return null; } }
   function save() { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: preview falls back to samples */ } }

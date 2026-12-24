@@ -238,6 +238,9 @@
   if (PREVIEW) {
     var pv = null; try { pv = JSON.parse(localStorage.getItem('carvessa:bstart:v1') || 'null'); } catch (e) { pv = null; }
     var bz = DB.businesses[0]; bz.owner = 'someone-else';
+    // Picture 468 A (Dec 24, 2026): the preview of the owner's own site shows only true things: no 'Verified by Carvessa'
+    // (we haven't checked them yet), their city or none (not our sample's), and no Open/Closed or wait chip until they add hours.
+    window.CV_NAMED_SAMPLE = true; bz.city = ''; window.CV_PV_NOHOURS = !(pv && pv.hours);
     if (pv) {
       if (pv.name) bz.name = String(pv.name).slice(0, 80);
       if (pv.city) bz.city = String(pv.city).slice(0, 60);
