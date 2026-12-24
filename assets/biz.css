@@ -1151,3 +1151,7 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 .bz-sv-ok{display:flex;gap:5px;align-items:center;font-size:13px;color:#1E6B3A;font-weight:700}
 .bz-sv-c{font-size:14px;font-weight:700;color:#1F5FBF;flex:none;padding:8px 2px;margin-left:auto}
 .bz-sv-ok svg{flex:none}
+
+/* Picture 470 (Dec 24, 2026): two-column cards on Home no longer push past the screen on phones; plan card trial days. */
+.hq-two>*{min-width:0}
+.hq-pl-left{color:#1F5FBF}

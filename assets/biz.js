@@ -1974,7 +1974,16 @@
             (chats.length ? chats.slice(0, 4).map(function (c) { var un = !c.biz_seen_at || c.last_at > c.biz_seen_at; return '<button type="button" class="hq-mrow' + (un ? ' new' : '') + '" data-chat="' + c.id + '"><span class="av">' + esc((c.driver_name || '?')[0]) + '</span><span class="tx"><b>' + esc(c.driver_name || 'Driver') + (c.car ? ' · ' + esc(c.car) : '') + '</b><small>' + (c.kind === 'quote' ? 'Quote · ' : '') + esc(c.topic || 'Message') + '</small></span><span class="tm">' + when(c.last_at) + '</span>' + icon('chev', 16) + '</button>'; }).join('') : '<p class="hq-fine">No messages yet. When drivers tap Message or Get a quote on your page, it shows up here.</p>') + '</div>' +
           '<div class="hq-card"><div class="hq-ch"><b>Make your page great</b><span class="hq-pct">' + pct + '%</span></div><div class="hq-prog"><i style="width:' + pct + '%"></i></div>' +
             checks.map(function (c) { return c[1] ? '<div class="hq-ck done"><i>' + icon('check', 12) + '</i>' + c[0] + '</div>' : '<button type="button" class="hq-ck" data-go="' + (c[2] === 'posts' ? 'posts' : 'page:' + c[2]) + '"><i></i>' + c[0] + icon('chev', 14) + '</button>'; }).join('') + '</div></div>' +
-          '<div class="hq-card"><b>Your plan</b><p class="hq-fine" style="margin:4px 0 0">Free during our launch. Your page, deals, reviews and messages stay free. We’ll tell you in writing before any paid option, and you can always say no.</p></div>';
+          // Picture 470 A (Dec 24, 2026, Loudjier: 'Build the plan card with your pick and publish'): the same plan story as sign-up and the Plan tab.
+          (function () {
+            var pro = proOf(cur), trial = pro && cur.pro_trial_at && cur.pro_until, left = trial ? Math.max(1, Math.ceil((new Date(cur.pro_until) - new Date()) / 864e5)) : 0;
+            var t = pro ? (trial ? 'Pro trial' : 'Pro') : 'Free';
+            var w = !pro ? 'Your site, deals, reviews and messages are free, with no card. Pro ($49.99 a year) adds ' + (WAIT_KINDS.indexOf(cur.kind) >= 0 ? 'the wait time, the line, ' : '') + 'more designs and tools. It’s optional.'
+              : trial ? '<b class="hq-pl-left">' + left + ' day' + (left > 1 ? 's' : '') + ' left</b> of your free week. Nothing is charged; after that you go back to Free by yourself and keep what you built.'
+              : (cur.pro_until ? 'Pro until ' + esc(new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '.' : 'You’re on Pro.');
+            return '<div class="hq-card hq-plan"><b>Your plan · ' + t + '</b><p class="hq-fine" style="margin:4px 0 0">' + w + '</p>' +
+              (allowed(cur, 'plan') ? '<button type="button" class="bz-btn soft bz-small" style="margin-top:10px" data-go="plan">See plans ›</button>' : '') + '</div>';
+          })();
         el.querySelector('#hqShare').onclick = sharePage;
         var wbox = el.querySelector('#hqWait'); if (wbox) waitCard(wbox);
         var lbox = el.querySelector('#hqLine'); if (lbox) lineCard(lbox);
