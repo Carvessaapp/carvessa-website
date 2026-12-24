@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help us test Carvessa</title><meta name="description" content="Private test of the Carvessa app.">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<style>
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#F4F6FA;--card:#fff;--ink:#10151B;--mut:#5F6B7A;--line:#CBD3DF;--blue:#1F5FBF;--soft:#E3ECFA;--green:#167443;--gsoft:#E7F6EE;--red:#B42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,Arial,sans-serif}
+.L-es{display:none}html.es .L-es{display:inline}html.es .L-en{display:none}
+main{max-width:480px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+@font-face{font-family:Michroma;src:url(/assets/fonts/michroma-latin-400-normal.woff2) format("woff2")}
+.logo{display:inline-flex;align-items:baseline;font-family:Michroma,sans-serif;font-size:17px;letter-spacing:.06em;color:var(--ink);text-decoration:none;white-space:nowrap}.logo .essa{color:#86652B}.logo .v{width:.815em;height:.75em;fill:#86652B;margin:0 .07em 0 .12em}
+.lang{display:flex;gap:4px}.lang button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:700 13px Manrope,sans-serif;cursor:pointer;color:var(--ink)}
+.lang button[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+h1{font-size:27px;line-height:1.2;margin:6px 0 6px}.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid #E5E9F0;border-radius:18px;padding:16px;margin:12px 0}
+.step{display:flex;gap:12px;margin:4px 0 14px}.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--blue);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.step>div:last-child{flex:1;min-width:0}label{font-weight:800;display:block;margin-bottom:4px}
+input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:500 16px Manrope,sans-serif;margin:4px 0;color:var(--ink);background:#fff}
+input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;font:700 15px Manrope,sans-serif;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.btn{display:block;width:100%;border:0;background:var(--blue);color:#fff;border-radius:14px;padding:14px;font:800 17px Manrope,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.6}.ghost{background:var(--soft);color:var(--blue)}
+.m{min-height:22px;font-weight:700;margin-top:8px}.bad{color:var(--red)}
+.done{display:none}.isdone .done{display:block}.isdone #f{display:none}
+.ok{background:var(--gsoft);border-color:#BFE6CF}.ok h2{margin:0 0 4px;font-size:21px}
+ol{padding-left:20px;margin:8px 0}li{margin:5px 0}.fine{color:var(--mut);font-size:13.5px}
+.only-a,.only-i{display:none}.pa .only-a,.pi .only-i{display:block}
+a{color:var(--blue)}
+</style><meta name="robots" content="noindex, nofollow">
+</head><body><main id="pg">
+<div class="top"><a class="logo" aria-label="Carvessa" href="/"><span class="car">CAR</span><svg class="v" viewBox="0 0 100 92" aria-hidden="true"><polygon points="0,0 27,0 52,70 40,92"/><polygon points="100,0 73,0 48,70 60,92"/></svg><span class="essa">essa</span></a><div class="lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div></div>
+<h1><span class="L-en">Help us test Carvessa</span><span class="L-es" lang="es">Ayúdenos a probar Carvessa</span></h1>
+<p class="sub"><span class="L-en">2 weeks · free · about 5 minutes a few times a week. Carvessa helps you find a car you can really afford, check a car before you buy, and understand warning lights. Your honest opinion makes it better.</span><span class="L-es" lang="es">2 semanas · gratis · unos 5 minutos unas veces por semana. Carvessa le ayuda a encontrar un carro que de verdad puede pagar, revisar un carro antes de comprarlo y entender las luces del tablero. Su opinión sincera lo mejora.</span></p>
+<form id="f" class="card" novalidate>
+ <div class="step"><div class="n">1</div><div><label for="fn"><span class="L-en">Your first name and email</span><span class="L-es" lang="es">Su nombre y correo</span></label>
+  <input id="fn" autocomplete="given-name" maxlength="40" placeholder="First name"><input id="em" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="Email"></div></div>
+ <div class="step"><div class="n">2</div><div><label><span class="L-en">Your phone</span><span class="L-es" lang="es">Su teléfono</span></label>
+  <div class="seg"><button type="button" data-ph="android" aria-pressed="false">Android</button><button type="button" data-ph="iphone" aria-pressed="false">iPhone</button></div></div></div>
+ <div class="step"><div class="n">3</div><div><label><span class="L-en">Language for the app</span><span class="L-es" lang="es">Idioma de la app</span></label>
+  <div class="seg"><button type="button" data-ln="en" aria-pressed="true">English</button><button type="button" data-ln="es" aria-pressed="false">Español</button></div></div></div>
+ <button class="btn" id="go" type="submit"><span class="L-en">Join the test</span><span class="L-es" lang="es">Unirme a la prueba</span></button>
+ <div class="m" id="m" role="status" aria-live="polite"></div>
+ <p class="fine"><span class="L-en">We only use your email for this test. We never sell or share it.</span><span class="L-es" lang="es">Solo usamos su correo para esta prueba. Nunca lo vendemos ni lo compartimos.</span></p>
+</form>
+<div class="done">
+ <div class="card ok"><h2><span class="L-en">✓ You’re in! Thank you.</span><span class="L-es" lang="es">✓ ¡Ya está dentro! Gracias.</span></h2>
+  <div class="fine" style="color:#1d3b2b"><span class="L-en">Two steps and you’re testing:</span><span class="L-es" lang="es">Dos pasos y ya está probando:</span></div></div>
+ <div class="card only-a"><label><span class="L-en">1 · Install the test app</span><span class="L-es" lang="es">1 · Instale la app de prueba</span></label>
+  <a class="btn" id="apk" href="https://expo.dev/artifacts/eas/2FXKYkeAJ5lbsLgYoA1tFkaf6nrLN2ZOA2isdDFH7ok.apk"><span class="L-en">Install the test app</span><span class="L-es" lang="es">Instalar la app de prueba</span></a>
+  <p class="fine"><span class="L-en">It’s our early test version, so it isn’t in the Play Store yet. If your phone asks, tap <b>Settings</b> and allow installing from your browser, then tap <b>Install</b>.</span><span class="L-es" lang="es">Es nuestra versión de prueba, todavía no está en Play Store. Si su teléfono pregunta, toque <b>Configuración</b> y permita instalar desde el navegador, y luego <b>Instalar</b>.</span></p></div>
+ <div class="card only-i"><label><span class="L-en">1 · Open it on your iPhone</span><span class="L-es" lang="es">1 · Ábrala en su iPhone</span></label>
+  <a class="btn" href="/try/"><span class="L-en">Open Carvessa</span><span class="L-es" lang="es">Abrir Carvessa</span></a>
+  <ol class="fine"><li><span class="L-en">Open this page in <b>Safari</b>.</span><span class="L-es" lang="es">Abra esta página en <b>Safari</b>.</span></li><li><span class="L-en">Tap Share (the square with the arrow), then <b>Add to Home Screen</b>.</span><span class="L-es" lang="es">Toque Compartir (el cuadro con la flecha) y luego <b>Agregar a inicio</b>.</span></li><li><span class="L-en">Open Carvessa from your Home Screen like any app.</span><span class="L-es" lang="es">Abra Carvessa desde su pantalla de inicio como cualquier app.</span></li></ol></div>
+ <div class="card"><label><span class="L-en">2 · Make a free account with this same email</span><span class="L-es" lang="es">2 · Cree una cuenta gratis con este mismo correo</span> (<span id="me"></span>)</label>
+  <p class="fine"><span class="L-en">In the app: Me › Create free account. That’s how we know you’re a tester and can count your days. Then just use it for 2 weeks and tap <b>Something’s wrong or confusing</b> whenever something bugs you.</span><span class="L-es" lang="es">En la app: Yo › Crear cuenta gratis. Así sabemos que es probador y contamos sus días. Luego úsela 2 semanas y toque <b>Algo está mal o confuso</b> cuando algo le moleste.</span></p></div>
+ <p class="fine"><span class="L-en">Questions?</span><span class="L-es" lang="es">¿Preguntas?</span> <a href="mailto:hello@carvessa.app">hello@carvessa.app</a></p>
+</div>
+</main>
+<script>(function(){var H=document.documentElement,P=document.getElementById('pg'),lang='en',app='en',ph='';
+var W={en:{fn:'First name',em:'Email',name:'Please type your first name.',bad:'Please type a real email.',phone:'Pick Android or iPhone.',saving:'Saving…',err:'That didn’t work. Please try again.',net:'Can’t reach Carvessa right now. Please try again.'},
+es:{fn:'Nombre',em:'Correo',name:'Escriba su nombre.',bad:'Escriba un correo real.',phone:'Elija Android o iPhone.',saving:'Guardando…',err:'No funcionó. Intente otra vez.',net:'No podemos conectar con Carvessa ahora. Intente otra vez.'}};
+var f=document.getElementById('f'),m=document.getElementById('m'),b=document.getElementById('go'),fn=document.getElementById('fn'),em=document.getElementById('em');
+function press(sel,attr,val){[].forEach.call(document.querySelectorAll(sel),function(x){x.setAttribute('aria-pressed',String(x.dataset[attr]===val))})}
+function paint(){H.lang=lang;H.classList.toggle('es',lang==='es');fn.placeholder=W[lang].fn;em.placeholder=W[lang].em;press('[data-lang]','lang',lang);press('[data-ln]','ln',app);press('[data-ph]','ph',ph)}
+try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('carvessa:lang');lang=q==='es'||q==='en'?q:s==='es'||s==='en'?s:(navigator.language||'').toLowerCase().indexOf('es')===0?'es':'en'}catch(e){}
+app=lang;var ua=navigator.userAgent||'';ph=/iPhone|iPad|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'';
+[].forEach.call(document.querySelectorAll('[data-lang]'),function(x){x.addEventListener('click',function(){lang=x.dataset.lang;app=lang;try{localStorage.setItem('carvessa:lang',lang)}catch(e){}m.textContent='';paint()})});
+[].forEach.call(document.querySelectorAll('[data-ln]'),function(x){x.addEventListener('click',function(){app=x.dataset.ln;paint()})});
+[].forEach.call(document.querySelectorAll('[data-ph]'),function(x){x.addEventListener('click',function(){ph=x.dataset.ph;m.textContent='';paint()})});
+paint();
+function done(email){document.getElementById('me').textContent=email;P.classList.add('isdone',ph==='iphone'?'pi':'pa');window.scrollTo(0,0)}
+f.addEventListener('submit',function(ev){ev.preventDefault();var w=W[lang],name=fn.value.trim(),email=em.value.trim().toLowerCase();m.className='m';
+ if(!name){m.className='m bad';m.textContent=w.name;fn.focus();return}
+ if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)){m.className='m bad';m.textContent=w.bad;em.focus();return}
+ if(!ph){m.className='m bad';m.textContent=w.phone;return}
+ b.disabled=true;m.textContent=w.saving;
+ fetch('https://psviaekoxhmwdijdnjjw.supabase.co/rest/v1/testers',{method:'POST',headers:{'apikey':'sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({first_name:name.slice(0,40),email:email,phone:ph,lang:app})})
+ .then(function(r){if(r.status===201||r.status===409){done(email)}else{m.className='m bad';m.textContent=w.err}})
+ .catch(function(){m.className='m bad';m.textContent=w.net}).finally(function(){b.disabled=false})});})();</script>
+</body></html>
