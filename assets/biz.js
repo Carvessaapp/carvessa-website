@@ -1691,7 +1691,28 @@
     // 'Links I sent' (Dec 22, 2026): remember the sample-link code (30 days, this browser) so a finished sign-up counts for Lisa's link.
     var sampleCode = function () { var r = q.get('r') || ''; try { if (/^[a-z0-9]{10}$/.test(r)) { localStorage.setItem('carvessa:samplecode', JSON.stringify({ r: r, at: Date.now() })); return r; } var x = JSON.parse(localStorage.getItem('carvessa:samplecode') || 'null'); return x && Date.now() - x.at < 30 * 864e5 ? x.r : ''; } catch (e) { return /^[a-z0-9]{10}$/.test(r) ? r : ''; } };
     sampleCode();
-    var show = function (n) { panes.forEach(function (p, i) { p.hidden = i !== n; }); steps.forEach(function (s, i) { s.className = i === Math.min(n, 2) ? 'on' : ''; }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    // Picture 469 B (Dec 24, 2026, Loudjier: 'Build the saved site card with design picture and publish'): coming from the builder,
+    // steps 1 and 2 show the site they just made (name, address, design + its picture) so sign-up never feels like starting over.
+    // Everything comes from what the builder saved on this phone (carvessa:pagedraft:v1) and the link; nothing is sent anywhere.
+    var savedCard = (function () {
+      if (q.get('src') !== 'builder') return null;
+      var dr = null; try { dr = JSON.parse(localStorage.getItem('carvessa:pagedraft:v1') || 'null'); } catch (e) { dr = null; }
+      var nm = dr && dr.v && dr.v.fName ? String(dr.v.fName).slice(0, 80) : '';
+      if (!nm) return null;
+      var dz = DESIGNS.filter(function (d) { return d[0] === q.get('design'); })[0];
+      var sl = (q.get('slug') || '').toLowerCase();
+      if (!/^[a-z0-9-]{3,40}$/.test(sl)) sl = nm.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+      var es = /[?&]lang=es\b/.test(location.search) || document.documentElement.lang === 'es';
+      var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+      var el = document.createElement('div'); el.className = 'bz-saved';
+      el.innerHTML = (dz ? '<img src="/assets/designs/' + dz[0] + '.jpg" alt="" width="64" height="64">' : '<span class="bz-sv-i" aria-hidden="true">' + esc(ini) + '</span>') +
+        '<div class="bz-sv-t"><b>' + esc(nm) + '</b><span>' + (sl.length >= 3 ? 'carvessa.app/b/<wbr>' + esc(sl) : '') + (dz ? (sl.length >= 3 ? ' · ' : '') + esc(dz[1]) : '') + '</span>' +
+        '<span class="bz-sv-ok">' + icon('check', 13) + '<span>Your site is saved on this phone.</span></span></div>' +
+        '<a class="bz-sv-c" href="' + (es ? '/es/negocios/empezar/' : '/business/try/') + '">Change</a>';
+      var st = root.querySelector('.bz-steps'); if (st) st.parentNode.insertBefore(el, st.nextSibling);
+      return el;
+    })();
+    var show = function (n) { if (savedCard) savedCard.hidden = n > 1; panes.forEach(function (p, i) { p.hidden = i !== n; }); steps.forEach(function (s, i) { s.className = i === Math.min(n, 2) ? 'on' : ''; }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     // Planned pilot prices per kind + monthly limit (Dec 1, 2026, picture 322 demo). Estimates, nothing charged yet.
     var PRICES = {
       shop: { name: 'Repair or tire shop', price: '$5–$10', unit: 'per new customer who walks in', pays: ['A new customer walks in and shows their Carvessa code at the counter', 'The code proves they came from Carvessa, so you never pay for a guess'], other: 'Google or Yelp ads often cost $20–$50+ per new customer (estimate).' },

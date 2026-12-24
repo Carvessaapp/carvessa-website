@@ -1140,3 +1140,14 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 
 /* picture 465 A (Dec 23, 2026): free plan first on sign-up step 1 */
 .bz-free .big{font-size:30px;font-weight:800;letter-spacing:-.5px;color:#10151B;margin:2px 0}.bz-free ul{margin:8px 0 6px;padding-left:20px}.bz-free li{margin:3px 0}
+
+/* Picture 469 B (Dec 24, 2026): the site they just made, on sign-up steps 1 and 2 (from the builder). */
+.bz-saved{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:#E3ECFA;border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.bz-saved img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid #fff;flex:none}
+.bz-sv-i{width:44px;height:44px;border-radius:10px;background:#1F5FBF;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.bz-sv-t{flex:1 1 170px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bz-sv-t b{color:#10151B;font-size:16px;overflow-wrap:anywhere}
+.bz-sv-t>span:not(.bz-sv-ok){font-size:13px;color:#1F3F75;overflow-wrap:anywhere}
+.bz-sv-ok{display:flex;gap:5px;align-items:center;font-size:13px;color:#1E6B3A;font-weight:700}
+.bz-sv-c{font-size:14px;font-weight:700;color:#1F5FBF;flex:none;padding:8px 2px;margin-left:auto}
+.bz-sv-ok svg{flex:none}
