@@ -43,7 +43,7 @@ form button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:1
 .big{display:block;max-width:520px;text-align:center;border-radius:14px;padding:14px;font-weight:800;font-size:16px;margin:12px 0 10px;background:#fff;color:#10151B;text-decoration:none}.big:hover{background:#E9FFF5}
 .m{min-height:22px;margin:10px 0 0;font-weight:800;font-size:14.5px}.m.good{color:var(--acc)}.m.bad{color:#FFB4A8}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.prev{position:relative;height:500px}.phone{position:absolute;right:90px;top:0;width:250px;border-radius:36px;border:9px solid #0B0F18;overflow:hidden;box-shadow:0 30px 80px #000a,0 0 60px #8FF0C833;background:#fff;animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-10px)}}.phone img{width:100%;display:block}
+.prev{position:relative;height:540px}.phone{position:absolute;right:90px;top:0;width:262px;padding:6px;border-radius:48px;background:linear-gradient(145deg,#F6E7C4 0%,#C9A66B 22%,#F3DFB4 45%,#A9864D 70%,#E8D2A2 100%);box-shadow:0 30px 80px #000a,0 0 60px #E3C48A40,inset 0 0 0 1px #FFF4D980;animation:fl 6s ease-in-out infinite}.phone::before,.phone::after{content:'';position:absolute;width:4px;border-radius:2px;background:linear-gradient(#E9D3A6,#A9864D)}.phone::before{left:-3px;top:110px;height:54px;box-shadow:0 70px 0 #B8955A}.phone::after{right:-3px;top:150px;height:78px}.scr{position:relative;border-radius:42px;overflow:hidden;background:#fff;border:5px solid #07080B;padding-top:30px}.scr img{width:100%;display:block}.island{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:74px;height:22px;border-radius:99px;background:#000;z-index:2}@keyframes fl{50%{transform:translateY(-10px)}}
 .coming{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:30px 48px 60px}.coming h2{font-size:38px;letter-spacing:-.02em;margin:8px 0 22px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}.c{border-radius:24px;padding:20px;background:var(--card);border:1px solid var(--cardB)}.c.wide{grid-column:1/-1;display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;align-items:center}
 .c h3{font-weight:800;font-size:20px;margin:0}.c p{color:var(--mut);font-size:15px;line-height:1.5;margin:6px 0 12px}
@@ -78,7 +78,7 @@ form button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:1
 <form id="soon" novalidate><label class="sr" for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" required placeholder="Your email"><button type="submit" id="go">Join first</button></form>
 <p class="m" id="m" role="status" aria-live="polite"></p>
 </div>
-<div class="prev" aria-hidden="true"><div class="phone"><img src="/assets/img/soon-app.jpg" alt="" width="250"></div></div>
+<div class="prev" aria-hidden="true"><div class="phone"><div class="scr"><span class="island"></span><img src="/assets/img/soon-app.jpg" alt="" width="250"></div></div></div>
 </main></div>
 <section class="coming" aria-labelledby="wc"><div class="k"><span class="L-en">WHAT’S COMING</span><span class="L-es" lang="es">LO QUE VIENE</span></div><h2 id="wc"><span class="L-en">Everything for your car, in one place.</span><span class="L-es" lang="es">Todo para su carro, en un solo lugar.</span></h2>
 <div class="cards">
