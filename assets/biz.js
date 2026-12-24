@@ -2016,7 +2016,9 @@
               : (cur.pro_until ? 'Pro until ' + esc(new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '.' : 'You’re on Pro.');
             return '<div class="hq-card hq-plan"><b>Your plan · ' + t + '</b><p class="hq-fine" style="margin:4px 0 0">' + w + '</p>' +
               (allowed(cur, 'plan') ? '<button type="button" class="bz-btn soft bz-small" style="margin-top:10px" data-go="plan">See plans ›</button>' : '') + '</div>';
-          })();
+          })() +
+          // Picture 484 piece 1: the Founding Shop window sign, once the page is live.
+          (cur.founding && cur.status === 'live' ? '<div class="hq-card hq-fsg"><b>★ You’re a Founding Atlanta Shop</b><p class="hq-fine" style="margin:4px 0 0">Print your “Find us on Carvessa” sign for your door or counter. Its QR code opens your page, in English and Spanish.</p><a class="bz-btn soft bz-small" style="margin-top:10px" href="/business/flyer/?founding=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 16) + 'Print my Founding Shop sign</a></div>' : '');
         el.querySelector('#hqShare').onclick = sharePage;
         var wbox = el.querySelector('#hqWait'); if (wbox) waitCard(wbox);
         var lbox = el.querySelector('#hqLine'); if (lbox) lineCard(lbox);
@@ -3935,6 +3937,24 @@
       document.body.classList.add('ls-printing');
       var fit = function () { var pg = root.querySelector('.ls-page'); if (pg) pg.style.setProperty('--lsz', Math.min(1, (document.documentElement.clientWidth - 24) / 749).toFixed(3)); }; fit(); addEventListener('resize', fit);
       root.querySelector('#lsPrint').onclick = function () { try { localStorage.setItem('carvessa:signprinted:' + b.id, new Date().toISOString()); } catch (e) { /* private mode */ } window.print(); };
+    })();
+    return;
+  }
+  if (mode === 'flyer' && q.get('founding')) {
+    // Founding Shop window sign (picture 484 piece 1, Dec 24, 2026): "Find us on Carvessa", English and Spanish,
+    // the gold Founding Shop badge and a QR code that opens their own page (counted as a QR visit).
+    (async function () {
+      var b = (await sb.from('businesses').select(PUB).eq('slug', q.get('founding')).maybeSingle()).data;
+      if (!b) { root.innerHTML = '<div class="bz"><h1>This sign isn’t available</h1><p class="lead">Your page must be live first.</p><a class="bz-btn" href="/business/edit/">Open Business HQ</a></div>'; return; }
+      var url = 'https://carvessa.app/b/' + b.slug + '?src=qr', qr = window.qrcode ? window.qrcode(0, 'M') : null;
+      if (qr) { qr.addData(url); qr.make(); }
+      root.innerHTML = '<div class="fy-tools"><button type="button" class="bz-btn" onclick="window.print()">' + icon('print', 18) + 'Print</button><a class="bz-btn soft" href="/business/edit/">Back to Business HQ</a></div>' +
+        '<div class="fy fsg"><div class="fsg-logo">CAR<i>V</i>essa</div>' + (b.founding ? '<div class="fsg-badge">★ FOUNDING ATLANTA SHOP</div>' : '') +
+        '<h1>Find us on Carvessa</h1><p class="fsg-es" lang="es">Encuéntrenos en Carvessa</p>' +
+        '<div class="fsg-qr">' + (qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '') + '</div>' +
+        '<p class="fsg-url">carvessa.app/b/' + esc(b.slug) + '</p><p class="fsg-what">Prices, hours and messages · <span lang="es">Precios, horario y mensajes</span></p>' +
+        '<p class="fsg-scan">Scan with your phone camera · <span lang="es">Escanee con la cámara de su teléfono</span></p>' +
+        '<div class="fsg-who"><b>' + esc(b.name) + '</b>' + (b.city ? '<span>' + esc(b.city) + '</span>' : '') + '</div></div>';
     })();
     return;
   }

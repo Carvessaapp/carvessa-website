@@ -1170,3 +1170,12 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 .sp-ring i{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:color-mix(in srgb,var(--brand,#1F5FBF) 16%,transparent);border:2px solid var(--brand,#1F5FBF)}
 .sp-ring b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--brand,#1F5FBF)}
 .mx-yn{display:flex;gap:6px;flex-wrap:wrap}.mx-yn button{font:inherit;font-weight:700;font-size:14px;border:1.5px solid #D6DEE8;background:#fff;color:#10151B;border-radius:99px;padding:8px 14px;cursor:pointer}.mx-yn button.on{border-color:#1F5FBF;background:#E3ECFA;color:#123A78}
+/* Founding Shop window sign (picture 484 piece 1) */
+.fsg{text-align:center;padding:48px 36px 36px;max-width:620px}
+.fsg-logo{font-family:Michroma,sans-serif;font-size:30px;letter-spacing:6px;color:#10151B}.fsg-logo i{font-style:normal;color:#9A7535}
+.fsg-badge{display:inline-block;margin-top:16px;background:#FFF1D6;color:#6B4C12;font-weight:800;font-size:15px;letter-spacing:.06em;border-radius:99px;padding:7px 16px}
+.fsg h1{font-size:46px;line-height:1.05;margin:20px 0 4px;color:#10151B}.fsg-es{font-size:28px;font-weight:800;color:#4A5563;margin:0}
+.fsg-qr{width:260px;margin:26px auto 12px}.fsg-qr svg{width:100%;height:auto;display:block}
+.fsg-url{font-weight:800;font-size:18px;color:#1F5FBF;margin:0}.fsg-what,.fsg-scan{font-size:15px;color:#4A5563;margin:8px 0 0}
+.fsg-who{margin-top:26px;padding-top:16px;border-top:1px solid #E1E6EE;display:flex;flex-direction:column;gap:2px}.fsg-who b{font-size:20px}.fsg-who span{color:#4A5563}
+@media print{.fsg{padding:30px 20px}}
