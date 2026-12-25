@@ -37,3 +37,6 @@
 /* Business-kind icons in the kind picker (picture 482 A) */
 .kic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;flex:none}
 .bt-chips button.kbtn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:6px 12px 6px 6px}
+
+/* Dec 25, 2026: space between the kind buttons and the web address (Loudjier screenshot) */
+.bt-chips+.bt-f{margin-top:20px}
