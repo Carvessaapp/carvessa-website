@@ -158,7 +158,7 @@ function wow(){b.classList.remove('btn-pop');void b.offsetWidth;b.classList.add(
  function upd(){raf=0;gl.forEach(function(g){var r=g.getBoundingClientRect();g.style.setProperty('--gx',(px-r.left)+'px');g.style.setProperty('--gy',(py-r.top)+'px')});
   if(ph&&pv){var r=pv.getBoundingClientRect(),dx=Math.max(-1,Math.min(1,(px-(r.left+r.width/2))/(innerWidth/2))),dy=Math.max(-1,Math.min(1,(py-(r.top+r.height/2))/(innerHeight/2)));ph.style.setProperty('--ry',(dx*16)+'deg');ph.style.setProperty('--rx',(-dy*10)+'deg')}}
  function mv(x,y){px=x;py=y;if(!raf)raf=requestAnimationFrame(upd)}
- addEventListener('pointermove',function(e){mv(e.clientX,e.clientY)},{passive:true});addEventListener('touchmove',function(e){var t=e.touches[0];if(t)mv(t.clientX,t.clientY)},{passive:true});
+ addEventListener('pointermove',function(e){mv(e.clientX,e.clientY)},{passive:true});addEventListener('pointerdown',function(e){mv(e.clientX,e.clientY)},{passive:true});addEventListener('touchmove',function(e){var t=e.touches[0];if(t)mv(t.clientX,t.clientY)},{passive:true});
  if(ph&&!matchMedia('(hover:hover)').matches){var t0=performance.now();(function drift(t){ph.style.setProperty('--ry',(Math.sin((t-t0)/1500)*12)+'deg');ph.style.setProperty('--rx',(4+Math.cos((t-t0)/1900)*4)+'deg');requestAnimationFrame(drift)})(t0)}})();
 f.addEventListener('submit',function(ev){ev.preventDefault();var w=W[lang],email=em.value.trim().toLowerCase();m.className='m';
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)){m.className='m bad';m.textContent=w.bad;em.focus();return}
