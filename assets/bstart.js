@@ -4,6 +4,15 @@
 (function () {
   'use strict';
   var root = document.getElementById('bt'); if (!root) return;
+  // Dark glass builder with a live phone (picture 493 A, Dec 25, 2026, Loudjier: 'Build the dark glass builder with the live phone').
+  document.documentElement.classList.add('btdark');
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, FX = '';
+  (function () {
+    if (RM) return; var g = document.createElement('div'); g.className = 'bt-pglow'; g.setAttribute('aria-hidden', 'true'); document.body.insertBefore(g, document.body.firstChild);
+    var raf = 0, px = 0, py = 0, upd = function () { raf = 0; g.style.setProperty('--px', px + 'px'); g.style.setProperty('--py', py + 'px'); };
+    var mv = function (x, y) { px = x; py = y; if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener('pointermove', function (e) { mv(e.clientX, e.clientY); }, { passive: true }); addEventListener('pointerdown', function (e) { mv(e.clientX, e.clientY); }, { passive: true });
+  })();
   var D = JSON.parse(root.getAttribute('data-designs') || '[]');  // [id, name, for, free]
   var DOF = {}; D.forEach(function (d) { DOF[d[0]] = d; });
   var KEY = 'carvessa:bstart:v1', q = new URLSearchParams(location.search);
@@ -79,6 +88,23 @@
     return '/shops/?b=' + (k === 'dealer' ? 'demo-motors' : 'demo-auto-repair') + '&demo=' + demo + '&pro=1&preview=1&design=' + S.design + (ES ? '&lang=es' : '') + '&t=' + Date.now();
   }
 
+  // The live phone: a small version of their site, redrawn from what they type and pick (steps 1 to 3).
+  var SVC = { repair: 'Brakes · Oil change · Check engine light', tires: 'New tires · Flat repair · Alignment', dealer: 'Used cars · Financing help · Trade-ins', body: 'Collision repair · Paint · Dent removal', tow: '24/7 towing · Jump starts · Lockouts', detail: 'Full detail · Interior · Ceramic coat', wash: 'Express wash · Interior clean · Wax', mobile_wash: 'We come to you · Wash · Interior', mobile_mech: 'We come to you · Brakes · Diagnostics', glass: 'Windshield · Chip repair · Mobile service', tint: 'Window tint · Ceramic film · Clear bra', credit_union: 'Auto loans · Refinance · Low rates', insurance: 'Car insurance · Quotes · Claims help' };
+  function phName() { return S.name && S.name.trim() ? esc(S.name.trim()) : '<span class="bt-ph-ph">Your business</span>'; }
+  function phAddr() { return 'carvessa.app/b/' + esc(S.slug || slugAuto(S.name) || (ES ? 'sunegocio' : 'yourshop')); }
+  function phone() {
+    var d = DOF[S.design], night = S.theme === 'night';
+    return '<aside class="bt-ph' + (FX === 'col' ? ' fx-glow' : '') + '" aria-label="Live preview of your site"><div class="bt-ph-cap">Live preview</div><div class="bt-ph-frame"><div class="bt-ph-scr' + (night ? ' night' : '') + '">' +
+      '<div class="bt-ph-hd" style="background:' + esc(S.color) + '">' + (S.logo ? '<img class="bt-ph-logo" src="' + S.logo + '" alt="">' : '') + '<div class="bt-ph-nm" id="btPhName">' + phName() + '</div><div class="bt-ph-kd"><span>' + esc(KN[S.kind] || 'Business') + '</span> · <span id="btPhCity">' + esc(S.city || 'Atlanta, GA') + '</span></div></div>' +
+      '<div class="bt-ph-bt"><span style="background:' + esc(S.color) + '">Call</span><span>Directions</span><span>Website</span></div>' +
+      '<div class="bt-ph-sec"><b>Open today</b>' + esc(S.hours || '8 AM – 6 PM') + '</div>' +
+      '<div class="bt-ph-sec' + (FX === 'kind' ? ' fx-in' : '') + '"><b>Services</b>' + esc(SVC[S.kind] || 'Your services and prices') + '</div>' +
+      '<div class="bt-ph-sec"><b>★ Founding Atlanta Shop</b>One of the first on Carvessa</div>' +
+      '<div class="bt-ph-ad" id="btPhAddr">' + phAddr() + '</div></div></div>' +
+      (d ? '<div class="bt-ph-cap' + (FX === 'design' ? ' fx-in' : '') + '">Design: <b>' + esc(d[1]) + '</b> · you’ll see it full size in step 4</div>' : '') + '</aside>';
+  }
+  function updPhone() { var n = root.querySelector('#btPhName'), c = root.querySelector('#btPhCity'), a = root.querySelector('#btPhAddr'); if (n) n.innerHTML = phName(); if (c) c.textContent = S.city || 'Atlanta, GA'; if (a) a.innerHTML = phAddr(); }
+
   function draw() {
     var h = bar();
     if (S.step === 0) {
@@ -107,7 +133,8 @@
         '<div class="bt-keep"><div><b>Like it? Make it yours.</b><span>Free · sign up in a minute · we confirm you’re the owner, then it goes live.</span></div><button type="button" class="bt-btn" id="btKeep">Make it mine, free →</button></div>' +
         '<div class="bt-nav"><button type="button" class="bt-btn soft" data-go="2">‹ Back</button><span></span></div>';
     }
-    root.innerHTML = '<div class="bt">' + tx(h) + '</div>';
+    root.innerHTML = '<div class="bt">' + tx(S.step < 3 ? '<div class="bt-live"><div class="bt-form">' + h + '</div>' + phone() + '</div>' : h) + '</div>';
+    FX = '';
     if (S.step === 3) fit();
   }
   // Computer view: draw the site at 1280 px wide and scale it down to fit.
@@ -121,10 +148,10 @@
   root.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-go')) { if (!t.disabled) go(+t.getAttribute('data-go')); return; }
-    if (t.hasAttribute('data-k')) { var old = S.kind; S.kind = t.getAttribute('data-k'); if ((DOF[S.design] && DOF[S.design][3] && S.design === freeFor(old)) || !fits(DOF[S.design], S.kind)) S.design = freeFor(S.kind); save(); draw(); return; }
-    if (t.hasAttribute('data-d')) { S.design = t.getAttribute('data-d'); save(); draw(); return; }
-    if (t.hasAttribute('data-c')) { S.color = t.getAttribute('data-c'); save(); draw(); return; }
-    if (t.hasAttribute('data-t')) { S.theme = t.getAttribute('data-t'); save(); draw(); return; }
+    if (t.hasAttribute('data-k')) { FX = 'kind'; var old = S.kind; S.kind = t.getAttribute('data-k'); if ((DOF[S.design] && DOF[S.design][3] && S.design === freeFor(old)) || !fits(DOF[S.design], S.kind)) S.design = freeFor(S.kind); save(); draw(); return; }
+    if (t.hasAttribute('data-d')) { FX = 'design'; S.design = t.getAttribute('data-d'); save(); draw(); return; }
+    if (t.hasAttribute('data-c')) { FX = 'col'; S.color = t.getAttribute('data-c'); save(); draw(); return; }
+    if (t.hasAttribute('data-t')) { FX = 'col'; S.theme = t.getAttribute('data-t'); save(); draw(); return; }
     if (t.hasAttribute('data-v')) { view = t.getAttribute('data-v'); draw(); return; }
     if (t.hasAttribute('data-pick')) { pick(+t.getAttribute('data-pick')); return; }
     if (t.id === 'btLogoX') { S.logo = ''; save(); draw(); return; }
@@ -137,9 +164,10 @@
     if (id === 'btSlug') { var sc = slugClean(e.target.value); if (sc !== e.target.value) e.target.value = sc; S.slug = sc.replace(/-+$/, ''); save(); var sh = root.querySelector('#btSh'); if (sh) sh.textContent = tx(!S.slug ? 'Leave it empty to use your name. 3 to 40 letters, numbers or dashes.' : S.slug.length < 3 ? 'At least 3 letters or numbers.' : 'Your page: carvessa.app/b/' + S.slug); }
     if (id === 'btName') { var si = root.querySelector('#btSlug'); if (si) si.placeholder = slugAuto(e.target.value) || 'yourshop'; }
     if (id === 'btPhone') { S.phone = e.target.value; save(); }
+    if (id === 'btName' || id === 'btCity' || id === 'btSlug') updPhone();
   });
   root.addEventListener('change', function (e) {
-    if (e.target.id === 'btAny') { S.color = e.target.value; save(); draw(); }
+    if (e.target.id === 'btAny') { FX = 'col'; S.color = e.target.value; save(); draw(); }
     if (e.target.id === 'btLogo' && e.target.files && e.target.files[0]) logo(e.target.files[0]);
   });
   // Logo: shrunk to 256 px (PNG keeps a see-through background) so it fits in the browser's storage.

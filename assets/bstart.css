@@ -40,3 +40,44 @@
 
 /* Dec 25, 2026: space between the kind buttons and the web address (Loudjier screenshot) */
 .bt-chips+.bt-f{margin-top:20px}
+
+/* Dark glass builder + live phone (picture 493 A, Dec 25, 2026). bstart.js adds html.btdark. */
+html.btdark,html.btdark body{background:#0B1330;color:#fff}
+html.btdark body{background:radial-gradient(45% 35% at 12% 8%,#2FD6A340,transparent 70%),radial-gradient(45% 40% at 90% 20%,#6A5CFF40,transparent 70%),linear-gradient(180deg,#060A18,#0B1330 60%);background-attachment:scroll;min-height:100vh}
+html.btdark header,html.btdark footer,html.btdark .legalbar{background:transparent!important;color:#C9D3E6}
+html.btdark header .logo,html.btdark header .logo *{color:#fff}html.btdark header .logo .essa,html.btdark header .logo svg{color:#8FF0C8;fill:#8FF0C8}
+html.btdark main.wrap>div:first-child,html.btdark main.wrap>div:first-child a{color:#C9D3E6!important}
+html.btdark footer a,html.btdark .fpriv a{color:#C9D3E6}
+.bt-pglow{position:fixed;inset:0;z-index:0;pointer-events:none;--px:25vw;--py:25vh;background:radial-gradient(circle 420px at var(--px) var(--py),#8FF0C842,#6E7BFF24 40%,transparent 72%)}
+html.btdark main,html.btdark header,html.btdark footer{position:relative;z-index:1}
+html.btdark .bt h1{color:#fff}html.btdark .bt-lead,html.btdark .bt-fine,html.btdark .bt-sh,html.btdark .bt-slug i{color:#C9D3E6}
+html.btdark .bt-f span,html.btdark .bt-l,html.btdark .bt-any{color:#E6ECF5}
+html.btdark .bt-bar i{background:#ffffff26}html.btdark .bt-bar i.on{background:#8FF0C8;box-shadow:0 0 12px #8FF0C888}
+html.btdark .bt-f input{background:#ffffff12;border-color:#ffffff38;color:#fff}html.btdark .bt-f input::placeholder{color:#9AA6BC}html.btdark .bt-f input:focus{border-color:#8FF0C8;box-shadow:0 0 0 3px #8FF0C833}
+html.btdark .bt-chips button{background:#ffffff12;border-color:#ffffff30;color:#fff}html.btdark .bt-chips button.on{background:#8FF0C8;border-color:#8FF0C8;color:#06120D}
+html.btdark .bt-dz{background:#ffffff10;border-color:#ffffff26;color:#fff}html.btdark .bt-dz small{color:#C9D3E6}html.btdark .bt-dz.on{border-color:#8FF0C8;box-shadow:0 0 0 3px #8FF0C855}
+html.btdark .bt-sug{background:#121B3A;border-color:#ffffff30}html.btdark .bt-sug button{background:#121B3A;color:#fff;border-color:#ffffff1a}html.btdark .bt-sug button:hover{background:#1B2752}html.btdark .bt-sug small,html.btdark .bt-sug span{color:#C9D3E6}
+html.btdark .bt-sw button.on{box-shadow:0 0 0 3px #0B1330,0 0 0 5px #8FF0C8}
+html.btdark .bt-up{background:#ffffff10;border-color:#8FF0C880;color:#8FF0C8}html.btdark .bt-logo img{border-color:#ffffff30}
+html.btdark .bt-btn{background:#8FF0C8;color:#06120D}html.btdark .bt-btn.soft{background:#ffffff1a;color:#fff}
+html.btdark .bt-pro{background:#3A2F10;color:#F6E2A8}html.btdark .bt-keep{background:#ffffff12;border-color:#ffffff30}html.btdark .bt-keep span{color:#C9D3E6}
+html.btdark .bt-ready{background:#ffffff10;border-color:#ffffff30}html.btdark .bt-ready summary{color:#8FF0C8}html.btdark .bt-ready a{color:#8FF0C8}
+html.btdark .bt-frame{border-color:#ffffff30;background:#0E1630}
+/* live phone */
+.bt-live{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:32px;align-items:start}
+.bt-ph{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:22px}
+.bt-ph-cap{font-size:12.5px;font-weight:800;color:#8FF0C8;letter-spacing:.04em;text-align:center}.bt-ph-cap b{color:#fff}.bt-ph>.bt-ph-cap:last-child{font-weight:600;color:#C9D3E6;letter-spacing:0;max-width:270px}
+.bt-ph-frame{width:270px;border-radius:40px;padding:6px;background:linear-gradient(145deg,#F6E7C4 0%,#C9A66B 22%,#F3DFB4 45%,#A9864D 70%,#E8D2A2 100%);box-shadow:0 26px 70px #000a,0 0 50px #E3C48A33}
+.bt-ph-scr{border-radius:34px;overflow:hidden;background:#fff;color:#10151B;border:5px solid #07080B;min-height:470px;padding-bottom:10px}
+.bt-ph-scr.night{background:#11161F;color:#E8EDF5}.bt-ph-scr.night .bt-ph-sec{background:#1B2230}.bt-ph-scr.night .bt-ph-bt span+span{background:#1B2230!important;color:#E8EDF5}.bt-ph-scr.night .bt-ph-ad{color:#9AA6BC}
+.bt-ph-hd{padding:34px 16px 16px;color:#fff;transition:background .5s}
+.bt-ph-logo{width:40px;height:40px;object-fit:contain;border-radius:10px;background:#fff;margin-bottom:8px;display:block}
+.bt-ph-nm{font-size:21px;font-weight:800;line-height:1.15;word-break:break-word}.bt-ph-ph{opacity:.65}
+.bt-ph-kd{font-size:12.5px;opacity:.92;margin-top:3px}
+.bt-ph-bt{display:flex;gap:6px;padding:12px 12px 10px}.bt-ph-bt span{flex:1;text-align:center;border-radius:11px;padding:9px 2px;font-weight:800;font-size:12px;color:#fff;transition:background .5s}.bt-ph-bt span+span{background:#EEF2F7!important;color:#10151B}
+.bt-ph-sec{margin:0 12px 8px;padding:9px 11px;border-radius:12px;background:#F4F6FA;font-size:12px;line-height:1.4}.bt-ph-sec b{display:block;font-size:12.5px}
+.bt-ph-ad{color:#5F6B7A;font-size:11.5px;text-align:center;padding:4px 8px;word-break:break-all}
+.fx-in{animation:btIn .55s cubic-bezier(.2,.8,.3,1) both}@keyframes btIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.fx-glow .bt-ph-frame{animation:btGlow .8s ease-out}@keyframes btGlow{0%{box-shadow:0 26px 70px #000a}40%{box-shadow:0 26px 70px #000a,0 0 0 3px #8FF0C8,0 0 50px #8FF0C899}100%{box-shadow:0 26px 70px #000a,0 0 50px #E3C48A33}}
+@media (max-width:760px){.bt-live{grid-template-columns:1fr;gap:4px}.bt-ph{order:-1;position:sticky;top:6px;z-index:5;margin-top:8px;align-items:stretch}.bt-ph-cap{display:none}.bt-ph-frame{width:auto;border-radius:20px;padding:3px}.bt-ph-scr{min-height:0;border-radius:17px;border-width:0;padding:0}.bt-ph-bt,.bt-ph-sec,.bt-ph-ad{display:none}.bt-ph-hd{padding:10px 14px 10px;position:relative}.bt-ph-nm{font-size:18px;padding-right:56px}.bt-ph-logo{width:30px;height:30px;margin-bottom:4px}.bt-ph-hd::after{content:'LIVE';position:absolute;right:12px;top:12px;font-size:10.5px;font-weight:800;letter-spacing:.08em;background:#ffffff2e;border-radius:99px;padding:3px 8px}}
+@media (prefers-reduced-motion:reduce){.fx-in,.fx-glow .bt-ph-frame{animation:none}.bt-pglow{display:none}}
