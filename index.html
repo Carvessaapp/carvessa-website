@@ -58,6 +58,17 @@ body.moved:not(.isbiz) .flip .back{animation:fOutR .95s cubic-bezier(.4,0,.6,1) 
 body.moved:not(.isbiz) .flip .front{animation:fInL .95s cubic-bezier(.3,.7,.3,1) both,edge 1.3s ease-out both}
 body.moved.isbiz .flip .back::after,body.moved:not(.isbiz) .flip .front::after{animation:sweep .8s .6s ease-in-out both}
 @media (prefers-reduced-motion:reduce){body.moved .flip .hook,body.moved .flip .hook::after{animation:none!important}}
+/* Dec 25, 2026 (Loudjier: 'Build all four, joining sparks and live phone', picture 492): decoding headline, joining sparks,
+   light that follows the finger, and a live phone (tilts with the pointer, screen changes every few seconds). */
+.prev{perspective:1100px;animation:fl 6s ease-in-out infinite}.phone{animation:none;transform:rotateY(var(--ry,-8deg)) rotateX(var(--rx,4deg));transition:transform .35s ease-out}
+.scrs{position:relative}.scrs img{display:block;width:100%;opacity:0;transform:scale(1.04);transition:opacity .8s ease,transform .8s ease}.scrs img+img{position:absolute;left:0;top:0;height:100%}.scrs img.on{opacity:1;transform:none}
+h1 .dc{color:var(--acc);opacity:.85}
+.gl{position:relative}.gl::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(220px circle at var(--gx,-400px) var(--gy,-400px),#8FF0C83d,transparent 62%);pointer-events:none;z-index:0}
+.btn-pop{animation:bpop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes bpop{40%{transform:scale(1.1)}}
+.spark{position:fixed;width:10px;height:10px;box-shadow:0 0 10px currentColor;border-radius:50%;pointer-events:none;z-index:50}
+.m.good.rise{animation:rise .6s .2s cubic-bezier(.2,.8,.3,1) both}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.prev,.phone{animation:none!important;transition:none!important;transform:none!important}.scrs img{transition:none}.gl::before{display:none}}
+
 
 .hook{border-radius:16px;padding:14px 16px;margin:12px 0;max-width:520px;font-size:15px;line-height:1.5;background:var(--card);border:1px solid var(--cardB);color:var(--mut);backdrop-filter:blur(8px)}.hook b{display:block;font-size:16px;margin-bottom:2px;color:var(--acc)}
 
@@ -106,7 +117,7 @@ form button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:1
 <form id="soon" novalidate><label class="sr" for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" required placeholder="Your email"><button type="submit" id="go">Join first</button></form>
 <p class="m" id="m" role="status" aria-live="polite"></p>
 </div>
-<div class="prev" aria-hidden="true"><div class="phone"><div class="scr"><span class="island"></span><img src="/assets/img/soon-app.jpg" alt="" width="244"></div></div></div>
+<div class="prev" aria-hidden="true"><div class="phone"><div class="scr"><span class="island"></span><div class="scrs"><img class="on" src="/assets/img/soon-app-home.jpg" alt="" width="244"><img src="/assets/img/soon-app.jpg" alt="" width="244" loading="lazy"><img src="/assets/img/soon-app-warning.jpg" alt="" width="244" loading="lazy"></div></div></div></div>
 </main></div>
 <section class="coming" aria-labelledby="wc"><div class="k"><span class="L-en">WHAT’S COMING</span><span class="L-es" lang="es">LO QUE VIENE</span></div><h2 id="wc"><span class="L-en">Everything for your car, in one place.</span><span class="L-es" lang="es">Todo para su carro, en un solo lugar.</span></h2>
 <div class="cards">
@@ -135,11 +146,25 @@ try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getIte
 [].forEach.call(document.querySelectorAll('[data-lang]'),function(x){x.addEventListener('click',function(){lang=x.dataset.lang;try{localStorage.setItem('carvessa:lang',lang)}catch(e){}m.textContent='';paint()})});
 [].forEach.call(document.querySelectorAll('[data-who]'),function(x){x.addEventListener('click',function(){if(who===x.dataset.who)return;who=x.dataset.who;m.textContent='';B.classList.remove('moved');void B.offsetWidth;B.classList.add('moved');paint()})});
 paint();
+
+var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wow(){b.classList.remove('btn-pop');void b.offsetWidth;b.classList.add('btn-pop');if(RM||!b.animate)return;var r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ for(var i=0;i<28;i++){(function(i){var d=document.createElement('span');d.className='spark';d.style.background=i%3?'#8FF0C8':'#B9A8FF';d.style.left=cx+'px';d.style.top=cy+'px';document.body.appendChild(d);
+  var a=Math.random()*Math.PI*2,rr=60+Math.random()*90;d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*rr+'px),calc(-50% + '+Math.sin(a)*rr+'px)) scale(.2)',opacity:0}],{duration:700+Math.random()*350,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=function(){d.remove()}})(i)}}
+(function(){if(RM)return;var el=document.querySelector('h1 .L-'+lang)||document.querySelector('h1');if(!el)return;var T=el.textContent,LO='aceimnorsuvxz',UP='ACENORSUVXZ',f=0,n=T.length,end=[],H=el.closest('h1');H.style.minHeight=H.style.maxHeight=H.offsetHeight+'px';
+ for(var i=0;i<n;i++)end.push(6+i*0.9);(function tick(){var o='';for(var i=0;i<n;i++){var c=T[i];o+=(f>=end[i]||c===' ')?c.replace(/[&<>]/g,''):'<span class="dc">'+(/[A-Z]/.test(c)?UP:/[a-z]/.test(c)?LO:'*.')[Math.floor(Math.random()*(/[A-Za-z]/.test(c)?(/[A-Z]/.test(c)?UP.length:LO.length):2))]+'</span>'}el.innerHTML=o;if(f++<end[n-1]+2)requestAnimationFrame(tick);else{el.textContent=T;H.style.minHeight=H.style.maxHeight=''}})()})();
+(function(){var im=[].slice.call(document.querySelectorAll('.scrs img')),k=0;if(im.length>1&&!RM)setInterval(function(){if(document.hidden)return;im[k].classList.remove('on');k=(k+1)%im.length;im[k].classList.add('on')},3200);
+ if(RM)return;var ph=document.querySelector('.phone'),pv=document.querySelector('.prev'),gl=[].slice.call(document.querySelectorAll('.hook,.c,.seg'));gl.forEach(function(g){g.classList.add('gl')});var raf=0,px=0,py=0;
+ function upd(){raf=0;gl.forEach(function(g){var r=g.getBoundingClientRect();g.style.setProperty('--gx',(px-r.left)+'px');g.style.setProperty('--gy',(py-r.top)+'px')});
+  if(ph&&pv){var r=pv.getBoundingClientRect(),dx=Math.max(-1,Math.min(1,(px-(r.left+r.width/2))/(innerWidth/2))),dy=Math.max(-1,Math.min(1,(py-(r.top+r.height/2))/(innerHeight/2)));ph.style.setProperty('--ry',(dx*16)+'deg');ph.style.setProperty('--rx',(-dy*10)+'deg')}}
+ function mv(x,y){px=x;py=y;if(!raf)raf=requestAnimationFrame(upd)}
+ addEventListener('pointermove',function(e){mv(e.clientX,e.clientY)},{passive:true});addEventListener('touchmove',function(e){var t=e.touches[0];if(t)mv(t.clientX,t.clientY)},{passive:true});
+ if(ph&&!matchMedia('(hover:hover)').matches){var t0=performance.now();(function drift(t){ph.style.setProperty('--ry',(Math.sin((t-t0)/1500)*12)+'deg');ph.style.setProperty('--rx',(4+Math.cos((t-t0)/1900)*4)+'deg');requestAnimationFrame(drift)})(t0)}})();
 f.addEventListener('submit',function(ev){ev.preventDefault();var w=W[lang],email=em.value.trim().toLowerCase();m.className='m';
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)){m.className='m bad';m.textContent=w.bad;em.focus();return}
  b.disabled=true;m.textContent=w.saving;var src='soon'+(lang==='es'?'-es':'')+':'+who;
  fetch('https://psviaekoxhmwdijdnjjw.supabase.co/rest/v1/waitlist',{method:'POST',headers:{'apikey':'sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({email:email,source:src})})
- .then(function(r){if(r.status===201){if(window.gtag)gtag('event','sign_up',{method:'waitlist',page:'/coming-soon',who:who,lang:lang});m.className='m good';m.textContent=w.ok;f.reset()}
-  else if(r.status===409){m.className='m good';m.textContent=w.dup}else{m.className='m bad';m.textContent=w.err}})
+ .then(function(r){if(r.status===201){if(window.gtag)gtag('event','sign_up',{method:'waitlist',page:'/coming-soon',who:who,lang:lang});m.className='m good rise';m.textContent=w.ok;f.reset();wow()}
+  else if(r.status===409){m.className='m good rise';m.textContent=w.dup;wow()}else{m.className='m bad';m.textContent=w.err}})
  .catch(function(){m.className='m bad';m.textContent=w.net}).finally(function(){b.disabled=false})});})();</script>
 </body></html>
