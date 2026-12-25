@@ -33,7 +33,11 @@ main{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr
 h1{font-weight:800;font-size:clamp(40px,4.4vw,58px);line-height:1.02;letter-spacing:-.03em;margin:10px 0 14px}
 .sub{font-size:18px;line-height:1.55;margin:0 0 22px;max-width:520px;color:var(--mut)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:16px;padding:5px;max-width:520px;background:var(--card);border:1px solid var(--cardB);backdrop-filter:blur(8px)}
-.seg button{font:inherit;border:0;border-radius:12px;padding:12px 8px;font-weight:800;font-size:15px;color:var(--mut);background:transparent;cursor:pointer;min-height:46px}.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.seg{position:relative}.seg .knob{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 8px);border-radius:12px;background:var(--acc);box-shadow:0 6px 18px #0004;transition:transform .5s cubic-bezier(.22,1.15,.36,1)}body.isbiz .seg .knob{transform:translateX(calc(100% + 6px))}
+.seg button{position:relative;z-index:1;font:inherit;border:0;border-radius:12px;padding:12px 8px;font-weight:800;font-size:15px;color:var(--mut);background:transparent;cursor:pointer;min-height:46px;transition:color .35s}.seg button[aria-pressed=true]{color:var(--accInk)}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes inL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+body.moved.isbiz .biz{animation:inR .5s cubic-bezier(.22,1,.36,1) both}body.moved:not(.isbiz) .drv{animation:inL .5s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){.seg .knob,.seg button{transition:none}}
 .hook{border-radius:16px;padding:14px 16px;margin:12px 0;max-width:520px;font-size:15px;line-height:1.5;background:var(--card);border:1px solid var(--cardB);color:var(--mut);backdrop-filter:blur(8px)}.hook b{display:block;font-size:16px;margin-bottom:2px;color:var(--acc)}
 
 form{display:flex;gap:8px;border-radius:16px;padding:6px;max-width:520px;background:#fff;box-shadow:0 0 0 6px #8FF0C822,0 0 40px #8FF0C833}
@@ -72,7 +76,7 @@ form button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:1
 <div class="k"><span class="L-en">COMING SOON · ATLANTA</span><span class="L-es" lang="es">MUY PRONTO · ATLANTA</span></div>
 <h1><span class="L-en">Something good is coming for your car.</span><span class="L-es" lang="es">Algo bueno viene para su carro.</span></h1>
 <p class="sub"><span class="L-en">Help for drivers and free websites for car businesses, in English and Spanish.</span><span class="L-es" lang="es">Ayuda para conductores y sitios web gratis para negocios de carros, en inglés y español.</span></p>
-<div class="seg" role="group" aria-label="Who are you?"><button type="button" data-who="driver" aria-pressed="true"><span class="L-en">I’m a driver</span><span class="L-es" lang="es">Soy conductor</span></button><button type="button" data-who="business" aria-pressed="false"><span class="L-en">I own a car business</span><span class="L-es" lang="es">Tengo un negocio de carros</span></button></div>
+<div class="seg" role="group" aria-label="Who are you?"><span class="knob" aria-hidden="true"></span><button type="button" data-who="driver" aria-pressed="true"><span class="L-en">I’m a driver</span><span class="L-es" lang="es">Soy conductor</span></button><button type="button" data-who="business" aria-pressed="false"><span class="L-en">I own a car business</span><span class="L-es" lang="es">Tengo un negocio de carros</span></button></div>
 <div class="hook drv"><b><span class="L-en">Be a Founding Member</span><span class="L-es" lang="es">Sea Miembro Fundador</span></b><span class="L-en">Get in first when we open in Atlanta. Free, in English and Spanish.</span><span class="L-es" lang="es">Entre primero cuando abramos en Atlanta. Gratis, en inglés y español.</span></div>
 <div class="hook biz"><b><span class="L-en">Founding Atlanta Shop</span><span class="L-es" lang="es">Negocio Fundador de Atlanta</span></b><span class="L-en">Your free website in English and Spanish, ready before we open to drivers.</span><span class="L-es" lang="es">Su sitio web gratis en inglés y español, listo antes de que abramos a los conductores.</span></div>
 <a class="big biz" id="bizgo" href="/business/try/"><span class="L-en">Start my free page now →</span><span class="L-es" lang="es">Crear mi página gratis ahora →</span></a>
@@ -106,7 +110,7 @@ function paint(){var w=W[lang],isb=who==='business';H.lang=lang;H.classList.togg
  [].forEach.call(document.querySelectorAll('[data-who]'),function(x){x.setAttribute('aria-pressed',String(x.dataset.who===who))});biz()}
 try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('carvessa:lang');lang=q==='es'||q==='en'?q:s==='es'||s==='en'?s:(navigator.language||'').toLowerCase().indexOf('es')===0?'es':'en'}catch(e){}
 [].forEach.call(document.querySelectorAll('[data-lang]'),function(x){x.addEventListener('click',function(){lang=x.dataset.lang;try{localStorage.setItem('carvessa:lang',lang)}catch(e){}m.textContent='';paint()})});
-[].forEach.call(document.querySelectorAll('[data-who]'),function(x){x.addEventListener('click',function(){who=x.dataset.who;m.textContent='';paint()})});
+[].forEach.call(document.querySelectorAll('[data-who]'),function(x){x.addEventListener('click',function(){if(who===x.dataset.who)return;who=x.dataset.who;m.textContent='';B.classList.remove('moved');void B.offsetWidth;B.classList.add('moved');paint()})});
 paint();
 f.addEventListener('submit',function(ev){ev.preventDefault();var w=W[lang],email=em.value.trim().toLowerCase();m.className='m';
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)){m.className='m bad';m.textContent=w.bad;em.focus();return}
