@@ -123,7 +123,7 @@
   // b (optional): an "Other" business shows the words it typed (extra.kind_text, Dec 25, 2026).
   var kindName = function (k, b) { if (k === 'other' && b && xOf(b).kind_text) return xOf(b).kind_text; for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === k) return k === 'other' ? 'Business' : KINDS[i][1]; return 'Business'; };
   // kindmatch.js: picks an icon for what an "Other" business typed (loaded once, only when needed).
-  var kmLoad = function (cb) { if (window.CVKind) return cb(); var e = document.createElement('script'); e.src = '/assets/kindmatch.js?v=1'; e.onload = cb; document.head.appendChild(e); };
+  var kmLoad = function (cb) { if (window.CVKind) return cb(); var e = document.createElement('script'); e.src = '/assets/kindmatch.js?v=2'; e.onload = cb; document.head.appendChild(e); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var photoUrl = function (p) { if (window.BZ_DEMO_PH && window.BZ_DEMO_PH[p]) return window.BZ_DEMO_PH[p]; return C.url + '/storage/v1/object/public/business-photos/' + p.split('/').map(encodeURIComponent).join('/'); };
@@ -1056,7 +1056,7 @@
       $('fSvcLab').textContent = (KINFO[st.kind] || KINFO.other).svc + ' (you set them)';
       var ko = $('fKo');
       if (st.kind !== 'other') ko.innerHTML = '';
-      else if (!ko.querySelector('#fKt')) { ko.innerHTML = '<div class="bz-other"><label class="bz-f"><span>What kind of business is it?</span><input id="fKt" maxlength="40" autocomplete="off" value="' + esc(st.kt) + '" placeholder="Oil change, locksmith, car audio…"></label><div class="bz-km" id="fKm" role="status"></div></div>'; drawKm(); kmLoad(function () { drawKm(); }); }
+      else if (!ko.querySelector('#fKt')) { ko.innerHTML = '<div class="bz-other"><label class="bz-f"><span>What kind of business is it?</span><input id="fKt" maxlength="40" autocomplete="off" value="' + esc(st.kt) + '" placeholder="Oil change, locksmith, car audio…"></label><div class="bz-km" id="fKm" role="status"></div></div>'; drawKm(); kmLoad(function () { drawKm(); var lw = window.CVKind && window.CVKind.loadLearned(); if (lw) lw.then(drawKm); }); }
     }
     // "Other": the icon we picked for their words, and the kind we have when the words mean one.
     function drawKm() {

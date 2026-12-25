@@ -54,7 +54,7 @@
   // "Other" (Dec 25, 2026): they type what they do; kindmatch.js picks the closest icon and, when the words mean a kind
   // we have, offers that kind so drivers' requests reach them. Saved as extra.kind_text + extra.kind_icon.
   var KM = window.CVKind || null;
-  if (!KM) { var kms = document.createElement('script'); kms.src = '/assets/kindmatch.js?v=1'; kms.onload = function () { KM = window.CVKind || null; if (S.kind === 'other') { if (S.kt) S.ki = KM.match(S.kt).icon; draw(); } }; document.head.appendChild(kms); }
+  if (!KM) { var kms = document.createElement('script'); kms.src = '/assets/kindmatch.js?v=2'; kms.onload = function () { KM = window.CVKind || null; if (S.kind === 'other') { if (S.kt) S.ki = KM.match(S.kt).icon; draw(); } var lw = KM && KM.loadLearned(); if (lw) lw.then(function () { if (S.kind === 'other' && S.kt) { S.ki = KM.match(S.kt).icon; draw(); } }); }; document.head.appendChild(kms); }
   var kLabel = function () { return S.kind === 'other' ? (S.kt && S.kt.trim() ? S.kt.trim() : (ES ? 'Negocio' : 'Business')) : (KN[S.kind] || (ES ? 'Negocio' : 'Business')); };
   function kmHtml() {
     var t = (S.kt || '').trim(); if (!t) return '<small>Type it in your words, like “Oil change”, “Locksmith” or “Car audio”. We pick an icon for you.</small>';

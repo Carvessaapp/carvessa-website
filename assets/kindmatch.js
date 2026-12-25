@@ -83,17 +83,50 @@
     }
     return 0;
   }
+  // Words other businesses already typed (Loudjier, Dec 25, 2026: 'save them for next time another member types something
+  // familiar'). Read from live (Carvessa-checked) businesses with kind 'other': their extra.kind_text + extra.kind_icon.
+  // A phrase that is the same, 1 letter off, or inside what's typed gives its icon first. Public data only; no new table.
+  var LEARNED = [];
+  function learn(list) {
+    (list || []).forEach(function (x) {
+      var w = plain(x && x.t), i = x && x.i;
+      if (w.length >= 3 && i && i !== 'other' && !LEARNED.some(function (l) { return l[0] === w; })) LEARNED.push([w, i]);
+    });
+  }
+  var SB = 'https://psviaekoxhmwdijdnjjw.supabase.co/rest/v1/businesses?select=t:extra->>kind_text,i:extra->>kind_icon&kind=eq.other&status=eq.live&limit=500';
+  var KEYP = 'sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F'; // public by design (the database rules decide what it can read)
+  var loading = null;
+  function loadLearned() {
+    if (loading || typeof fetch === 'undefined') return loading;
+    loading = fetch(SB, { headers: { apikey: KEYP } }).then(function (r) { return r.ok ? r.json() : []; }).then(learn).catch(function () { /* the built-in words still work */ });
+    return loading;
+  }
+  function fromLearned(t, words) {
+    var best = null, bs = 0;
+    LEARNED.forEach(function (l) {
+      var w = l[0], sc = 0;
+      if (w === t) sc = 10;
+      else if (w.length >= 5 && near(w, t) === 1) sc = 8;
+      else if (w.length >= 4 && (' ' + t + ' ').indexOf(' ' + w + ' ') >= 0) sc = 4 + w.split(' ').length;
+      else if (words.length && w.indexOf(' ') < 0 && w.length >= 5) words.forEach(function (x) { if (x.length >= 5 && near(x, w) === 1) sc = Math.max(sc, 4); });
+      if (sc > bs) { bs = sc; best = l; }
+    });
+    return best ? { icon: best[1], score: bs } : null;
+  }
   function match(text) {
     var t = plain(text), words = t.split(' ').filter(Boolean), best = null, bs = 0;
     if (!t) return { icon: 'other', kind: null, label: '' };
+    var lr = fromLearned(t, words);
     RULES.forEach(function (r) {
       var s = 0; for (var i = 2; i < r.length; i++) s = Math.max(s, fit(t, words, r[i]));
       if (s > bs) { bs = s; best = r; }
     });
     var label = String(text).trim().replace(/\s+/g, ' ').slice(0, 40);
+    // A saved phrase wins over a weaker built-in guess; the kind suggestion still comes from our own words.
+    if (lr && (lr.score >= 8 || lr.score > bs)) return { icon: lr.icon, kind: best ? best[1] : null, label: label };
     if (!best) return { icon: 'other', kind: null, label: label };
     return { icon: best[0] || best[1], kind: best[1], label: label };
   }
-  var api = { ICONS: ICONS, RULES: RULES, match: match };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CVKind = api;
+  var api = { ICONS: ICONS, RULES: RULES, match: match, learn: learn, loadLearned: loadLearned };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else { root.CVKind = api; loadLearned(); }
 })(this);
