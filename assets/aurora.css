@@ -37,3 +37,13 @@ hr { border-color: var(--glassB); }
 /* forms */
 input, select, textarea { background: rgba(255,255,255,.08) !important; color: var(--ink) !important; border-color: var(--glassB) !important; }
 input::placeholder, textarea::placeholder { color: var(--soft); }
+
+/* Hand fixes where a page swaps its own colors (found on the car pages, Dec 25, 2026) */
+html .getapp { background: var(--blue) !important; color: var(--accInk) !important; border-color: var(--blue) !important; }
+html .gsign { background: var(--card) !important; border: 1px solid var(--glassB) !important; color: var(--ink) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html .gsign h2, html .gsign p, html .gsign label, html .gsign small { color: var(--ink) !important; }
+html .gsign button, html .gsign [type="submit"] { background: var(--blue) !important; color: var(--accInk) !important; }
+html body a.cta.cta.cta { color: var(--blue) !important; }
+/* Home (at launch): the drivers card keeps its mint glow, so its chips and small lines use dark text */
+html .cchips button, html .cchips button * { color: var(--accInk) !important; background: rgba(255,255,255,.38) !important; border-color: rgba(6,18,13,.18) !important; }
+html .fd-t .fd-amn, html .fd-t a { color: #0B1330 !important; }
