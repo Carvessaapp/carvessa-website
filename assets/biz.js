@@ -50,7 +50,7 @@
   };
   // Business-kind icons (picture 482 A, Dec 24, 2026): our own line drawings in soft color squares.
   var KICON = {"repair": ["<path d=\"M14.5 5.5a4 4 0 0 0-5 5L4 16l1.8 1.8 2.2 2.2 5.5-5.5a4 4 0 0 0 5-5l-2.6 2.6-2.4-.6-.6-2.4z\"/>", "#E3ECFA", "#1F5FBF"], "tires": ["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1L18 18M18 6l-3.9 3.9M9.9 14.1L6 18\"/>", "#ECEEF2", "#2B3440"], "dealer": ["<g transform=\"translate(0 6) scale(0.72)\" stroke-width=\"2.64\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M14 2.5h7v7l-5.5 5.5-7-7z\"/><circle cx=\"18.2\" cy=\"5.3\" r=\".7\"/>", "#FFF1D6", "#8A6420"], "body": ["<g transform=\"translate(0 6) scale(0.72)\" stroke-width=\"2.64\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M17.5 2.5l3.5 3.5-4.5 4.5-3.5-3.5zM19.3 4.3l2.2-2.2M13.5 8.5l-2.5 1 1-2.5\"/>", "#FDE7E7", "#B3412F"], "tow": ["<path d=\"M2 17V9h7l3 4h3v4\"/><path d=\"M15 13l5-7 2 2\"/><path d=\"M20 6v6\"/><path d=\"M20 12a1.5 1.5 0 1 1-1.5 1.5\"/><circle cx=\"6\" cy=\"17.5\" r=\"2\"/><circle cx=\"13\" cy=\"17.5\" r=\"2\"/><path d=\"M8 17.5h3M2 17.5h2\"/>", "#FFEBD9", "#B4500C"], "detail": ["<g transform=\"translate(1.2 5) scale(0.9)\" stroke-width=\"2.11\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M18.5 1.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8zM5.5 1.8l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z\"/>", "#F1E8FF", "#6A3FC0"], "wash": ["<g transform=\"translate(1.2 5) scale(0.9)\" stroke-width=\"2.11\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M7 1.5c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4zM12 1c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4zM17 1.5c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4z\"/>", "#DDF3FB", "#0E7490"], "mobile_wash": ["<path d=\"M2 16V8a1.5 1.5 0 0 1 1.5-1.5H14l4 4.5h2.5A1.5 1.5 0 0 1 22 12.5V16z\"/><path d=\"M14 6.5V11h4\"/><circle cx=\"6.5\" cy=\"17\" r=\"2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2\"/><path d=\"M7 9.5c0 .9-.9 1.4-.9 2.1a.9.9 0 0 0 1.8 0c0-.7-.9-1.2-.9-2.1zM10.5 9.5c0 .9-.9 1.4-.9 2.1a.9.9 0 0 0 1.8 0c0-.7-.9-1.2-.9-2.1z\"/>", "#DDF3FB", "#0E7490"], "mobile_mech": ["<path d=\"M2 16V8a1.5 1.5 0 0 1 1.5-1.5H14l4 4.5h2.5A1.5 1.5 0 0 1 22 12.5V16z\"/><path d=\"M14 6.5V11h4\"/><circle cx=\"6.5\" cy=\"17\" r=\"2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2\"/><path d=\"M10.5 8.3a2 2 0 0 0-2.5 2.5l-2.2 2.2.9.9 2.2-2.2a2 2 0 0 0 2.5-2.5l-1.2 1.2-.9-.3-.3-.9z\"/>", "#E3ECFA", "#1F5FBF"], "glass": ["<path d=\"M3.5 8.5C7 6.5 17 6.5 20.5 8.5L19 17H5z\"/><path d=\"M12 9.5l-1.2 2.5 2 1-1.5 2.5M12.8 12l2 .5\"/>", "#E3F6F2", "#0F766E"], "tint": ["<path d=\"M3.5 8.5C7 6.5 17 6.5 20.5 8.5L19 17H5z\"/><path d=\"M4.3 12.5h15.4\" /><path d=\"M5 17l.4-4.5h13.2L19 17z\" fill=\"currentColor\" fill-opacity=\".35\" stroke=\"none\"/><path d=\"M8 9.5l2-1.5M12 9.5l2-1.5\"/>", "#ECEEF2", "#2B3440"], "credit_union": ["<path d=\"M3 9l9-5 9 5\"/><path d=\"M4 9h16M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 17h18M2 20h20\"/>", "#E7F6EE", "#1C6B43"], "insurance": ["<path d=\"M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "#E7F6EE", "#1C6B43"], "other": ["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 8v8M8 12h8\"/>", "#ECEEF2", "#556274"]};
-  var kIcon = function (k, s) { var x = KICON[k] || KICON.other; s = s || 20; return '<span class="kic" style="background:' + x[1] + ';color:' + x[2] + '"><svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[0] + '</svg></span>'; };
+  var kIcon = function (k, s, ik) { var key = k === 'other' && ik ? ik : k, x = KICON[key] || (window.CVKind && window.CVKind.ICONS[key]) || KICON[k] || KICON.other; s = s || 20; return '<span class="kic" style="background:' + x[1] + ';color:' + x[2] + '"><svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[0] + '</svg></span>'; };
 
   // Free header photos (CC BY, found with Openverse). Credit is shown under the header.
   var FREE = {
@@ -120,7 +120,10 @@
   var proMini = function (what) { return '<div class="hq-plk"><span class="pro-tag">PRO</span><span>' + what + '</span><button type="button" class="bz-btn soft bz-small rp-go" data-tab="plan">Try Pro free for 7 days</button></div>'; };
   var STATES = { alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT', delaware: 'DE', 'district of columbia': 'DC', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY' };
 
-  var kindName = function (k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === k) return KINDS[i][1]; return 'Business'; };
+  // b (optional): an "Other" business shows the words it typed (extra.kind_text, Dec 25, 2026).
+  var kindName = function (k, b) { if (k === 'other' && b && xOf(b).kind_text) return xOf(b).kind_text; for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === k) return k === 'other' ? 'Business' : KINDS[i][1]; return 'Business'; };
+  // kindmatch.js: picks an icon for what an "Other" business typed (loaded once, only when needed).
+  var kmLoad = function (cb) { if (window.CVKind) return cb(); var e = document.createElement('script'); e.src = '/assets/kindmatch.js?v=1'; e.onload = cb; document.head.appendChild(e); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var photoUrl = function (p) { if (window.BZ_DEMO_PH && window.BZ_DEMO_PH[p]) return window.BZ_DEMO_PH[p]; return C.url + '/storage/v1/object/public/business-photos/' + p.split('/').map(encodeURIComponent).join('/'); };
@@ -472,6 +475,7 @@
       Object.keys(x).forEach(function (kk) { if (x[kk] === '' || (Array.isArray(x[kk]) && !x[kk].length)) delete x[kk]; });
       if (x.rates) x.rates_on = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); else delete x.rates_on;
       var m = host.querySelector('#mxMsg'); m.className = 'bz-msg'; m.textContent = 'Saving…';
+      var kx = xOf(cur); if (kx.kind_text) { x.kind_text = kx.kind_text; x.kind_icon = kx.kind_icon; } else { delete x.kind_text; delete x.kind_icon; }
       var r = await sb.from('businesses').update({ extra: x }).eq('id', cur.id).select('extra').single();
       if (r.error) { m.className = 'bz-msg bad'; m.textContent = /too large|check/.test(r.error.message) ? 'That’s a lot of text. Please make it a bit shorter.' : 'That didn’t save. Please try again.'; return; }
       cur.extra = r.data.extra; m.className = 'bz-msg good'; m.textContent = 'Saved. It shows on your page now.';
@@ -1002,7 +1006,7 @@
   function form(b, svcs, onSave, host) {
     host = host || root.querySelector('#bzForm');
     var h = b.header || { style: b.id && WALLS[b.wallpaper] && !b.header ? 'legacy' : 'photo' };
-    var st = { kind: b.kind || 'repair', header: { style: h.style || 'photo', pattern: h.pattern || 'fade', c1: hex(h.c1, '#1F3F9F'), c2: hex(h.c2, '#5B8DEF'), photo: h.photo || null }, logo: b.logo || null, photos: (b.photos || []).slice(), svcs: svcs.length ? svcs.map(function (s) { return { name: s.name, price: s.price_from == null ? '' : s.price_from, minutes: s.minutes || '' }; }) : [{ name: '', price: '', minutes: '' }] };
+    var st = { kt: xOf(b).kind_text || '', ki: xOf(b).kind_icon || 'other', kind: b.kind || 'repair', header: { style: h.style || 'photo', pattern: h.pattern || 'fade', c1: hex(h.c1, '#1F3F9F'), c2: hex(h.c2, '#5B8DEF'), photo: h.photo || null }, logo: b.logo || null, photos: (b.photos || []).slice(), svcs: svcs.length ? svcs.map(function (s) { return { name: s.name, price: s.price_from == null ? '' : s.price_from, minutes: s.minutes || '' }; }) : [{ name: '', price: '', minutes: '' }] };
     var f = function (id, label, val, extra) { return '<label class="bz-f"><span>' + label + '</span><input id="' + id + '" value="' + esc(val) + '" ' + (extra || '') + '></label>'; };
     var STEPS = [
       ['Find you', 'Type your business name. We look it up on the map and fill in what we can.'],
@@ -1020,7 +1024,7 @@
       '<details class="pf-pvm"><summary>See your page as you go</summary><div class="pf-pv" id="fPv2"></div></details>' +
       sec(0, '<div class="bz-f bz-namebox"><span>Business name</span><input id="fName" maxlength="80" value="' + esc(b.name) + '" placeholder="Start typing, we’ll look you up"><div class="bz-sug" id="fSug" hidden></div></div>' +
         '<div class="bz-found" id="fFound" hidden></div>') +
-      sec(1, '<div class="bz-f"><span>What kind of business?</span><div class="bz-chips" id="fKind"></div></div>' +
+      sec(1, '<div class="bz-f"><span>What kind of business?</span><div class="bz-chips" id="fKind"></div><div id="fKo"></div></div>' +
         f('fAddr', 'Street address', b.address, 'maxlength="160" autocomplete="street-address"') +
         f('fCity', 'City and state', b.city, 'maxlength="60" placeholder="Atlanta, GA"') +
         f('fPhone', 'Phone', b.phone, 'maxlength="30" inputmode="tel" autocomplete="tel"')) +
@@ -1041,9 +1045,27 @@
       '<div class="bz-row pf-nav"><button type="button" class="bz-btn soft" id="fBack">Back</button><button type="button" class="bz-btn" id="fNext">Next</button><button type="button" class="bz-btn" id="fSave">' + (b.id ? 'Save changes' : 'Send my page for the check') + '</button></div><div class="bz-msg" id="fMsg" role="status"></div>' +
       '</div><aside class="pf-side" aria-label="Live preview"><div class="pf-lab">LIVE PREVIEW · YOUR PAGE</div><div class="pf-pv" id="fPv"></div></aside></div>';
     var $ = function (id) { return host.querySelector('#' + id); };
+    // Keeps every other extra section; adds or removes what an "Other" business typed.
+    function kindExtra() {
+      var x = JSON.parse(JSON.stringify(xOf(b))), t = (st.kt || '').trim();
+      if (st.kind === 'other' && t) { x.kind_text = t.slice(0, 40); x.kind_icon = st.ki || 'other'; } else { delete x.kind_text; delete x.kind_icon; }
+      return Object.keys(x).length ? x : null;
+    }
     function drawKinds() {
-      $('fKind').innerHTML = KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="kbtn' + (st.kind === k[0] ? ' on' : '') + '">' + kIcon(k[0], 18) + '<span>' + k[1] + (MOBILE[k[0]] ? '<small>Comes to you</small>' : '') + '</span></button>'; }).join('');
+      $('fKind').innerHTML = KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '" class="kbtn' + (st.kind === k[0] ? ' on' : '') + '">' + kIcon(k[0], 18, st.ki) + '<span>' + k[1] + (MOBILE[k[0]] ? '<small>Comes to you</small>' : '') + '</span></button>'; }).join('');
       $('fSvcLab').textContent = (KINFO[st.kind] || KINFO.other).svc + ' (you set them)';
+      var ko = $('fKo');
+      if (st.kind !== 'other') ko.innerHTML = '';
+      else if (!ko.querySelector('#fKt')) { ko.innerHTML = '<div class="bz-other"><label class="bz-f"><span>What kind of business is it?</span><input id="fKt" maxlength="40" autocomplete="off" value="' + esc(st.kt) + '" placeholder="Oil change, locksmith, car audio…"></label><div class="bz-km" id="fKm" role="status"></div></div>'; drawKm(); kmLoad(function () { drawKm(); }); }
+    }
+    // "Other": the icon we picked for their words, and the kind we have when the words mean one.
+    function drawKm() {
+      var box = $('fKm'); if (!box) return; var t = (st.kt || '').trim(), m = window.CVKind && t ? window.CVKind.match(t) : { icon: 'other', kind: null };
+      st.ki = t ? m.icon : 'other';
+      var oc = $('fKind').querySelector('[data-k="other"] .kic'); if (oc) oc.outerHTML = kIcon('other', 18, st.ki);
+      box.innerHTML = !t ? '<small>Type it in your words, like “Oil change”, “Locksmith” or “Car audio”. We pick an icon for you.</small>' :
+        '<div class="bz-kmi">' + kIcon('other', 18, st.ki) + '<span>' + (st.ki === 'other' ? 'We’ll use this icon for <b>' + esc(t) + '</b>.' : 'Your icon for <b>' + esc(t) + '</b>.') + '</span></div>' +
+        (m.kind ? '<button type="button" class="bz-btn soft bz-small" data-k="' + m.kind + '">Sounds like a ' + esc(kindName(m.kind).toLowerCase()) + '. Pick that</button><small>Then drivers who ask Carvessa for a ' + esc(kindName(m.kind).toLowerCase()) + ' can reach you.</small>' : '');
     }
     function drawSvcs() {
       var MINS = [['', 'How long?'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hr'], [90, '1½ hr'], [120, '2 hr'], [180, '3 hr'], [240, '4 hr'], [480, 'All day']];
@@ -1184,7 +1206,9 @@
       $('fFound').textContent = n ? '✓ We filled in ' + n + ' thing' + (n > 1 ? 's' : '') + ' from OpenStreetMap (© OpenStreetMap contributors). Check them and fix anything that’s off.' : 'Found you on the map, but there were no extra details. Please fill in the rest.';
       drawHeader(); drawLogo();
     });
-    $('fKind').onclick = function (e) { var k = e.target.getAttribute('data-k'); if (k) { st.kind = k; drawKinds(); drawHeader(); } };
+    $('fKind').onclick = function (e) { var b0 = e.target.closest('[data-k]'), k = b0 && b0.getAttribute('data-k'); if (k) { st.kind = k; drawKinds(); drawHeader(); if (k === 'other') { var ki = $('fKt'); if (ki) ki.focus(); } } };
+    $('fKo').onclick = function (e) { var b0 = e.target.closest('[data-k]'); if (b0) { st.kind = b0.getAttribute('data-k'); drawKinds(); drawHeader(); } };
+    $('fKo').oninput = function (e) { if (e.target.id === 'fKt') { st.kt = e.target.value.slice(0, 40); drawKm(); } };
     $('fSvcs').oninput = $('fSvcs').onchange = function (e) { var i = e.target.getAttribute('data-i'); if (i != null) st.svcs[+i][e.target.getAttribute('data-f')] = e.target.value; };
     $('fSvcs').onclick = function (e) { var i = e.target.getAttribute('data-del'); if (i != null) { st.svcs.splice(+i, 1); if (!st.svcs.length) st.svcs.push({ name: '', price: '', minutes: '' }); drawSvcs(); } };
     $('fAddSvc').onclick = function () { if (st.svcs.length < 30) { st.svcs.push({ name: '', price: '', minutes: '' }); drawSvcs(); } };
@@ -1225,6 +1249,7 @@
       var row = { name: name, kind: st.kind, address: $('fAddr').value.trim() || null, city: $('fCity').value.trim(), phone: phone, website: $('fWeb').value.trim() || null,
         hours: $('fHours').value.trim() || null, about: $('fAbout').value.trim() || null, offer: $('fOffer').value.trim() || null, photos: st.photos, header: header, logo: st.logo,
         social: Object.keys(social).length ? social : null,
+        extra: kindExtra(),
         legal_name: $('fLegal').value.trim() || null, state: $('fRegState').value.trim() || null, control_no: $('fCtrl').value.trim() || null, owner_role: $('fRole').value, since_year: since || null };
       // Map spot for "Deals near you": from the name search, else look the address up (OpenStreetMap).
       var addrKey = [row.address || '', row.city].join('|');
@@ -1800,10 +1825,11 @@
           } catch (err) { /* the logo is a bonus: they can add it in the form */ }
         }
         var pk = GROUP[qk] === jk ? qk : GROUP_KIND[jk], pre = { name: (q.get('name') || '').slice(0, 80), offer: (q.get('offer') || '').slice(0, 120), kind: KINDS.some(function (k) { return k[0] === pk; }) ? pk : undefined };
+        if (more && more.extra && more.extra.kind_text) pre.extra = { kind_text: more.extra.kind_text, kind_icon: more.extra.kind_icon };
         form(pre, [], async function (row, svcs) {
           row.agreed_at = agreedAt; row.terms_version = C.terms; row.source = (q.get('src') || 'website').slice(0, 60);
           row.hq_look = 'racing'; row.monthly_cap = cap;
-          if (more && more.extra && Object.keys(more.extra).length) row.extra = more.extra;
+          if (more && more.extra && Object.keys(more.extra).length) row.extra = Object.assign({}, more.extra, row.extra || {});
           var bc = q.get('color') || ''; if (/^#[0-9A-Fa-f]{6}$/.test(bc)) row.brand_color = bc; // card color picked in the /partners preview (picture 316)
           // Picked in the builder (picture 424). Only free designs start the page; Pro ones wait for Pro.
           var qd = q.get('design') || ''; if (DESIGNS.some(function (d) { return d[0] === qd && d[3] && d[4] && designFits(d, row.kind); })) row.site_design = qd;
@@ -1933,7 +1959,7 @@
           '<button type="button" class="hq-me" id="hqMe" aria-label="Account menu" aria-expanded="false">' + esc(initials(cur.name).slice(0, 1)) + '</button>' +
           '<div class="hq-menu" id="hqMenu" hidden><a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a><button type="button" data-go="account">' + icon('gear', 18) + 'Settings</button><button type="button" data-go="account:hqIdea">' + icon('msg', 18) + 'Send us an idea</button><button type="button" id="hqOut">' + icon('out', 18) + 'Log out</button></div></div></header>' +
           '<div class="hq-body"><aside class="hq-side"><nav class="hq-nav" aria-label="Business HQ">' + navFor(cur).map(function (n) { return '<button type="button" data-tab="' + n[0] + '" class="' + (tab === n[0] ? 'on' : '') + '"' + (tab === n[0] ? ' aria-current="page"' : '') + '>' + icon(n[2], 18) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
-          '<div class="hq-status"><span class="hq-st ' + esc(cur.status) + '">' + (STATUS[cur.status] || cur.status) + '</span><small>' + esc(kindName(cur.kind)) + '</small>' + (cur.role !== 'owner' ? '<small class="hq-role">You’re ' + (cur.role === 'manager' ? 'a Manager' : 'on the Front desk') + '</small>' : '') + '</div>' +
+          '<div class="hq-status"><span class="hq-st ' + esc(cur.status) + '">' + (STATUS[cur.status] || cur.status) + '</span><small>' + esc(kindName(cur.kind, cur)) + '</small>' + (cur.role !== 'owner' ? '<small class="hq-role">You’re ' + (cur.role === 'manager' ? 'a Manager' : 'on the Front desk') + '</small>' : '') + '</div>' +
           '</aside>' +
           '<main class="hq-main" id="hqBody"></main></div>' +
           '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].filter(function (n) { return allowed(cur, n[0]); }).map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['today', 'cars', 'page', 'sales', 'account', 'reviews', 'customers', 'appointments', 'report', 'team', 'plan', 'locations'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
@@ -4066,7 +4092,7 @@
       var KP = { special: 'Special', news: 'News', event: 'Event', hours: 'Hours change' };
       var design = designOf(b), theme = /^(garage_night|showroom|street|glass_showroom|dark_fintech|coverage_bento)$/.test(design) ? 'night' : b.page_theme || 'bold', br = brandOf(b), brText = readable(br, theme === 'night' ? '#0E1116' : '#FFFFFF');
       if (theme === 'night') { var nb = br, nn = 0; while (contrast(nb, '#0E1116') < 4.5 && nn++ < 12) nb = toHex(rgb(nb).map(function (v) { return v + (255 - v) * 0.15; })); brText = nb; }
-      var idHtml = logoHtml(b, 'sp-lo') + '<div><h1>' + esc(b.name) + '</h1><span>' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</span></div>';
+      var idHtml = logoHtml(b, 'sp-lo') + '<div><h1>' + esc(b.name) + '</h1><span>' + esc(kindName(b.kind, b)) + (b.city ? ' · ' + esc(b.city) : '') + '</span></div>';
       // Picture 291: the tool each kind of business needs most, at the top. Uses messages and quotes that already work.
       var KH = {
         repair: ['wrench', 'Something wrong with your car?', 'Tell them what’s going on and get a price here. Used Carvessa’s car help? Paste your mechanic note.', 'Get a quote', 'quote', 'repair'],
@@ -4241,7 +4267,7 @@
           '<div class="s2-cta">' + (tel ? '<a class="sp-btn soft s2-call" href="tel:' + esc(tel) + '" data-c="call" aria-label="Call ' + esc(b.phone) + '">' + icon('phone', 16) + '<span>' + esc(b.phone) + '</span></a>' : '') + mainBtn + (isOwner ? '<a class="sp-btn" href="/business/edit/">' + icon('wrench', 16) + 'Edit</a>' : '') + '</div></div></header>' +
         '<section class="s2-hero" id="top" style="background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 70%),' + hv.css.replace(/"/g, "'") + '"><div class="s2-in"><div class="s2-hid">' +
           logoHtml(b, 's2-hlo') + '<h1>' + esc(b.name) + '</h1>' +
-          '<p class="s2-line">' + esc(kindName(b.kind)) + (b.city ? ' · ' + esc(b.city) : '') + '</p>' + badgesHtml(b, svcs) +
+          '<p class="s2-line">' + esc(kindName(b.kind, b)) + (b.city ? ' · ' + esc(b.city) : '') + '</p>' + badgesHtml(b, svcs) +
           '<div class="s2-chips">' + (waitOf(b) ? '<a href="#ov" class="wt ' + waitOf(b).cls + '">' + esc(waitOf(b).text) + '</a>' : '') + (openState ? '<a href="#ov" class="' + (openState.open ? 'open' : 'closed') + '">' + esc(openState.text) + '</a>' : '') + (reviews.length ? '<a href="#reviews">★ ' + avg.toFixed(1) + ' (' + reviews.length + ')</a>' : '') + (live && !window.CV_NAMED_SAMPLE ? '<span class="v">' + icon('check', 13) + 'Verified by Carvessa</span>' : '') + mh.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
           '<div class="s2-acts">' + mainBtn + (tel ? '<a class="sp-btn s2-glass" href="tel:' + esc(tel) + '" data-c="call">' + icon('phone', 16) + (b.kind === 'tow' ? 'Call now' : 'Call') + '</a>' : '') + (MOBILE[b.kind] ? '' : '<a class="sp-btn s2-glass" href="' + maps + '" target="_blank" rel="noopener" data-c="directions">' + icon('pin', 16) + 'Directions</a>') + (talk ? followBtn() : '') + '<button type="button" class="sp-btn s2-glass" id="spShare" aria-label="Share this page">' + icon('share', 16) + '<span class="s2-sh">Share</span></button></div>' +
         '</div></div>' + (hv.credit ? '<a class="shop-credit" href="' + esc(hv.credit[1]) + '" target="_blank" rel="noopener nofollow">Photo: ' + esc(hv.credit[0]) + (hv.credit[0] === 'Pexels' ? '' : ' · CC BY') + '</a>' : '') + '</section>' +

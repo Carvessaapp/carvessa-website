@@ -1186,3 +1186,5 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 .hq-web-bars{display:flex;gap:4px;align-items:flex-end;height:44px;flex:none}.hq-web-bars i{width:10px;background:rgba(255,255,255,.6);border-radius:3px}
 .hq-noweb{margin:12px 0 4px;border:1.5px dashed var(--line);border-radius:16px;padding:14px;font-size:14px;line-height:1.5}.hq-noweb b{display:block;font-size:15px}.hq-noweb span{color:var(--mut)}
 @media (max-width:420px){.hq-web-bars{display:none}.hq-web-n{font-size:34px}}
+/* Other kind (Dec 25, 2026) */
+.bz-other{margin:10px 0 0;padding:12px 14px;border:1.5px dashed #C9D3E3;border-radius:14px}.bz-other .bz-f{margin-bottom:8px}.bz-km small{display:block;font-size:13px;color:#4A5565;margin-top:6px}.bz-kmi{display:flex;align-items:center;gap:10px;font-size:14.5px}.bz-km .bz-btn{margin-top:10px}
