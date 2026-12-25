@@ -1,0 +1,39 @@
+/* carvessa.app · Glass aurora (Dec 25, 2026, picture 506 A, Loudjier: 'aurora everywhere… i want us to build it'):
+   the Coming soon look on Carvessa's own pages. A layer on top of site.css: it swaps the color tokens, adds the aurora
+   background, glass cards and the light that follows the pointer (aurora.js). Shop pages (/shops) keep the shop's
+   own design and never load this file. Reduce Motion = still. */
+:root { color-scheme: dark;
+  --ink: #F2F5FB; --page: #0B1330; --card: rgba(255,255,255,.075); --blue: #8FF0C8; --fill: rgba(143,240,200,.14);
+  --muted: #C9D3E6; --soft: #A9B3C4; --green: #7FE0AE; --greenbg: rgba(127,224,174,.14); --red: #FF9A8F; --gold: #F3DFB4;
+  --shadow: 0 18px 40px -24px rgba(0,0,0,.7); --glassB: rgba(255,255,255,.18); --accInk: #06120D; --px: 30vw; --py: 20vh; }
+html { background: #060A18; }
+body { background: transparent !important; color: var(--ink); }
+.au-bg { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(40% 35% at 18% 12%, rgba(47,214,163,.30), transparent 70%), radial-gradient(45% 40% at 86% 22%, rgba(106,92,255,.32), transparent 70%), linear-gradient(180deg, #060A18, #0B1330 55%, #0B1330); }
+.au-bg::before, .au-bg::after { content: ''; position: absolute; width: 520px; height: 520px; border-radius: 50%; filter: blur(80px); opacity: .28; animation: auGl 14s ease-in-out infinite alternate; }
+.au-bg::before { background: #2FD6A3; left: -140px; top: -160px; }
+.au-bg::after { background: #6A5CFF; right: -160px; top: 45%; animation-delay: -6s; }
+@keyframes auGl { to { transform: translate(80px, 60px) scale(1.15); } }
+.au-light { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(260px 260px at var(--px) var(--py), rgba(143,240,200,.16), transparent 70%); }
+@media (prefers-reduced-motion: reduce) { .au-bg::before, .au-bg::after { animation: none; } .au-light { display: none; } }
+
+/* text */
+h1, h2, h3, h4, b, strong { color: var(--ink); }
+p, li, td, th, label, small { color: inherit; }
+a { color: var(--blue); }
+.logo .car { color: #fff; } .logo .essa, .logo .v { color: var(--blue); fill: var(--blue); }
+
+/* glass: any light card or panel becomes frosted glass */
+[class*="card"], [class*="box"], [class*="panel"], .faq details, details, table, .sec, section > .in {
+  background-color: var(--card) !important; border-color: var(--glassB) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+[class*="card"]:hover { border-color: rgba(143,240,200,.5) !important; }
+header, .nav, footer, .f4 { background: transparent !important; }
+hr { border-color: var(--glassB); }
+
+/* buttons: mint with dark text; outline buttons glass */
+.btn, button.btn, a.btn, .cta, [class*="btn-primary"], input[type="submit"] { background: var(--blue) !important; color: var(--accInk) !important; border-color: var(--blue) !important; }
+.btn.ghost, .btn.soft, .btn2, [class*="btn-ghost"], [class*="outline"] { background: var(--card) !important; color: var(--ink) !important; border: 1.5px solid var(--glassB) !important; }
+
+/* forms */
+input, select, textarea { background: rgba(255,255,255,.08) !important; color: var(--ink) !important; border-color: var(--glassB) !important; }
+input::placeholder, textarea::placeholder { color: var(--soft); }
