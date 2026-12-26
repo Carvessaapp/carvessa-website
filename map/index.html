@@ -143,7 +143,7 @@ var here=null, place='', map=null, markers=[], shops=[], sel=null, styleCache={}
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var low=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches;
-var d3=localStorage.getItem('carvessa:map3d'); d3=d3===null?!low:d3==='1';
+var d3=localStorage.getItem('carvessa:map3d')==='1'; // opens in 2D (Loudjier, Dec 26, 2026: 'the default for the map is 2D'); 3D only after they tap it
 
 // --- sun: dark between sunset and sunrise where the map is (NOAA short form) ---
 function sunTimes(lat,lon,d){var r=Math.PI/180,n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1+((d.getUTCHours()-12)/24)),
