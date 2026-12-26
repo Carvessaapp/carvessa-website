@@ -39,7 +39,7 @@
     ['aria-label="Live preview of your site"', 'aria-label="Vista previa en vivo de su sitio"'], ['>Live preview<', '>Vista previa en vivo<'], ['">Call</span>', '">Llamar</span>'], ['<span>Directions</span>', '<span>Cómo llegar</span>'], ['<span>Website</span>', '<span>Sitio web</span>'],
     ['<b>Open today</b>', '<b>Abierto hoy</b>'], ['<b>Services</b>', '<b>Servicios</b>'], ['Your services and prices', 'Sus servicios y precios'], ['<b>★ Founding Atlanta Shop</b>One of the first on Carvessa', '<b>★ Negocio fundador de Atlanta</b>Uno de los primeros en Carvessa'],
     ['Design: <b>', 'Diseño: <b>'], [' · you’ll see it full size in step 4', ' · lo verá en tamaño completo en el paso 4'],
-    ['>FREE<', '>GRATIS<'], ['>Your business<', '>Su negocio<'], [' · <b>', ' · <b>']];
+    ['>FREE<', '>GRATIS<'], ['What kind of business is it?', '¿Qué tipo de negocio es?'], ['placeholder="Oil change, locksmith, car audio…"', 'placeholder="Cambio de aceite, cerrajero, audio para carro…"'], ['>Your business<', '>Su negocio<'], [' · <b>', ' · <b>']];
   var tx = function (h) {
     if (!ES) return h;
     h = h.replace(/aria-label="Step (\d) of 4"/, 'aria-label="Paso $1 de 4"').replace(/Made for a (.*?) first\. You’ll see it with your name in step 4, and you can switch any time\./, 'Primero, los hechos para: $1. Lo verá con su nombre en el paso 4 y puede cambiarlo cuando quiera.');
@@ -56,11 +56,15 @@
   var KM = window.CVKind || null;
   if (!KM) { var kms = document.createElement('script'); kms.src = '/assets/kindmatch.js?v=2'; kms.onload = function () { KM = window.CVKind || null; if (S.kind === 'other') { if (S.kt) S.ki = KM.match(S.kt).icon; draw(); } var lw = KM && KM.loadLearned(); if (lw) lw.then(function () { if (S.kind === 'other' && S.kt) { S.ki = KM.match(S.kt).icon; draw(); } }); }; document.head.appendChild(kms); }
   var kLabel = function () { return S.kind === 'other' ? (S.kt && S.kt.trim() ? S.kt.trim() : (ES ? 'Negocio' : 'Business')) : (KN[S.kind] || (ES ? 'Negocio' : 'Business')); };
+  // Spanish kind names for the "Other" helper (Dec 26, 2026 2 AM run), lower case as they sit in a sentence.
+  var KES = { repair: 'taller', tires: 'llantera', dealer: 'concesionario', body: 'taller de carrocería', tow: 'grúa', detail: 'detallado de carros', wash: 'lavado de carros', mobile_wash: 'lavado de carros a domicilio', mobile_mech: 'mecánico a domicilio', glass: 'vidrios para carro', tint: 'polarizado', credit_union: 'cooperativa de crédito', insurance: 'seguros' };
   function kmHtml() {
-    var t = (S.kt || '').trim(); if (!t) return '<small>Type it in your words, like “Oil change”, “Locksmith” or “Car audio”. We pick an icon for you.</small>';
+    var t = (S.kt || '').trim(); if (!t) return ES ? '<small>Escríbalo en sus palabras, como “Cambio de aceite”, “Cerrajero” o “Audio para carro”. Le escogemos un ícono.</small>' : '<small>Type it in your words, like “Oil change”, “Locksmith” or “Car audio”. We pick an icon for you.</small>';
     var m = KM ? KM.match(t) : { icon: 'other', kind: null };
-    return '<div class="bt-kmi">' + kIcon('other', 18) + '<span>' + (m.icon === 'other' ? 'We’ll use this icon for <b>' + esc(t) + '</b>.' : 'Your icon for <b>' + esc(t) + '</b>.') + '</span></div>' +
-      (m.kind ? '<button type="button" class="bt-btn soft bt-kmk" data-k="' + m.kind + '">Sounds like a ' + esc((KN[m.kind] || '').toLowerCase()) + '. Pick that</button><small>Then drivers who ask Carvessa for a ' + esc((KN[m.kind] || '').toLowerCase()) + ' can reach you.</small>' : '');
+    var kn = m.kind ? (ES ? (KES[m.kind] || '') : (KN[m.kind] || '').toLowerCase()) : '';
+    var line = m.icon === 'other' ? (ES ? 'Usaremos este ícono para <b>' + esc(t) + '</b>.' : 'We’ll use this icon for <b>' + esc(t) + '</b>.') : (ES ? 'Su ícono para <b>' + esc(t) + '</b>.' : 'Your icon for <b>' + esc(t) + '</b>.');
+    return '<div class="bt-kmi">' + kIcon('other', 18) + '<span>' + line + '</span></div>' +
+      (m.kind ? '<button type="button" class="bt-btn soft bt-kmk" data-k="' + m.kind + '">' + (ES ? 'Parece: ' + esc(kn) + '. Elegir eso' : 'Sounds like a ' + esc(kn) + '. Pick that') + '</button><small>' + (ES ? 'Así los conductores que le pidan a Carvessa un servicio de ' + esc(kn) + ' lo pueden encontrar.' : 'Then drivers who ask Carvessa for a ' + esc(kn) + ' can reach you.') + '</small>' : '');
   }
   if (ES) KINDS = KINDS.map(function (k) { return [k[0], { repair: 'Taller mecánico', tires: 'Llantera', dealer: 'Concesionario', credit_union: 'Cooperativa de crédito', insurance: 'Seguros', body: 'Carrocería', detail: 'Detallado', tow: 'Grúa', wash: 'Lavado de carros', mobile_wash: 'Lavado a domicilio', mobile_mech: 'Mecánico a domicilio', glass: 'Vidrios para carros', tint: 'Polarizado', other: 'Otro' }[k[0]] || k[1]]; });
   var KN = {}; KINDS.forEach(function (k) { KN[k[0]] = k[1]; });

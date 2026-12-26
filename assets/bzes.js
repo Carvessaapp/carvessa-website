@@ -11,6 +11,11 @@
   document.documentElement.lang = 'es';
 
   var T = {
+    // "Other" kind helper + sell requests (Dec 26, 2026 2 AM run)
+    'What kind of business is it?': '¿Qué tipo de negocio es?',
+    'Type it in your words, like “Oil change”, “Locksmith” or “Car audio”. We pick an icon for you.': 'Escríbalo en sus palabras, como “Cambio de aceite”, “Cerrajero” o “Audio para carro”. Le escogemos un ícono.',
+    'We’ll use this icon for': 'Usaremos este ícono para', 'Your icon for': 'Su ícono para',
+    'Wants to sell this car · make an offer': 'Quiere vender este carro · haga una oferta', 'We’d like to make an offer on your car.': 'Nos gustaría hacerle una oferta por su carro.', 'Send an offer': 'Mandar una oferta',
     // top of the page and the rules
     "Preview: we're finishing our Partner Terms with a lawyer. Pages go live after that, and after we confirm each owner.": 'Vista previa: estamos terminando nuestros Términos para socios con un abogado. Las páginas se publican después, y después de confirmar a cada dueño.',
     '1 · Price and rules': '1 · Precio y reglas', '1 · What you get': '1 · Lo que recibe', 'Your site is saved on this phone.': 'Su sitio está guardado en este teléfono.', 'Change': 'Cambiar', 'Free': 'Gratis', 'Your own site and web address': 'Su propio sitio y dirección web', 'Your services, prices and photos': 'Sus servicios, precios y fotos', 'Booking, messages and price requests': 'Citas, mensajes y pedidos de precio', 'Reviews on Carvessa and Google': 'Reseñas en Carvessa y Google', 'No card. Pro ($49.99 a year) adds more designs and tools, and it’s optional.': 'Sin tarjeta. Pro ($49.99 al año) agrega más diseños y herramientas, y es opcional.', '1 · Your promises': '1 · Sus promesas', '2 · Our promises': '2 · Nuestras promesas', '3 · When we can remove a page': '3 · Cuándo podemos quitar una página', '2 · Your account': '2 · Su cuenta', '3 · Your page': '3 · Su página',
@@ -123,6 +128,7 @@
     'Remove': 'Quitar', 'Add a photo': 'Agregar una foto',
   };
   var A = { // placeholders and screen-reader labels
+    'Oil change, locksmith, car audio…': 'Cambio de aceite, cerrajero, audio para carro…',
     'Start typing, we’ll look you up': 'Empiece a escribir, lo buscamos', 'Atlanta, GA': 'Atlanta, GA', 'Your business': 'Su negocio', 'Your monthly limit': 'Su límite mensual',
     'Monday': 'Lunes', 'Tuesday': 'Martes', 'Wednesday': 'Miércoles', 'Thursday': 'Jueves', 'Friday': 'Viernes', 'Saturday': 'Sábado', 'Sunday': 'Domingo',
     'Family shop since 2009. Tires, brakes and oil changes, most same day. Hablamos español.': 'Taller familiar desde 2009. Llantas, frenos y cambios de aceite, casi todo el mismo día. Hablamos español.',
@@ -132,7 +138,10 @@
     'Live preview': 'Vista previa en vivo', 'Show password': 'Mostrar contraseña', 'Businesses we found': 'Negocios que encontramos',
   };
   var STEP = { 'find you': 'encontrarlo', basics: 'lo básico', hours: 'horario', 'about and links': 'sobre usted y enlaces', 'your look': 'su estilo', 'services and prices': 'servicios y precios', 'owner check': 'confirmar al dueño' };
+  var KES = { 'repair shop': 'taller', 'tire shop': 'llantera', 'car dealer': 'concesionario', 'body shop': 'taller de carrocería', 'towing': 'grúa', 'detailing': 'detallado de carros', 'car wash': 'lavado de carros', 'mobile car wash': 'lavado de carros a domicilio', 'mobile mechanic': 'mecánico a domicilio', 'auto glass': 'vidrios para carro', 'window tint': 'polarizado', 'credit union': 'cooperativa de crédito', 'insurance': 'seguros', 'credit union or lender': 'cooperativa de crédito o prestamista', 'repair or tire shop': 'taller o llantera' };
   var P = [
+    [/^Sounds like a (.+)\. Pick that$/, function (m, k) { return 'Parece: ' + (KES[k] || k) + '. Elegir eso'; }],
+    [/^Then drivers who ask Carvessa for a (.+) can reach you\.$/, function (m, k) { return 'Así los conductores que le pidan a Carvessa un servicio de ' + (KES[k] || k) + ' lo pueden encontrar.'; }],
     [/^You never pay more than \$([\d,]+) a month\. When you reach it, your card still shows, just without the Sponsored spot, until next month\. Pause any time in Business HQ\.$/, function (m, n) { return 'Nunca paga más de $' + n + ' al mes. Cuando llega al límite, su tarjeta se sigue viendo, solo sin el lugar Patrocinado, hasta el próximo mes. Pause cuando quiera en Business HQ.'; }],
     [/^We save the date, time and version of what you agreed to \((.+)\)\.$/, function (m, v) { return 'Guardamos la fecha, la hora y la versión de lo que aceptó (' + v + ').'; }],
     [/^Next: (.+)$/, function (m, s) { return STEP[s] ? 'Siguiente: ' + STEP[s] : m; }],
