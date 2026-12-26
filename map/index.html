@@ -130,11 +130,13 @@ body.night .maplibregl-ctrl-attrib{background:rgba(7,12,30,.6)!important;color:#
 (function(){
 var SB='https://psviaekoxhmwdijdnjjw.supabase.co', PK='sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F', KEY='';
 var q=new URLSearchParams(location.search);
-var KINDS=[['repair','Repair'],['tires','Tires'],['dealer','Dealers'],['body','Body'],['wash','Car wash'],['gas','Gas']];
+var ES=q.get('lang')==='es'||(!q.get('lang')&&/^es/i.test(navigator.language||''));
+function T(en,es){return ES?es:en;}
+var KINDS=ES?[['repair','Taller'],['tires','Llantas'],['dealer','Concesionarios'],['body','Carrocería'],['wash','Lavado'],['gas','Gasolina']]:[['repair','Repair'],['tires','Tires'],['dealer','Dealers'],['body','Body'],['wash','Car wash'],['gas','Gas']];
 var CV_KINDS={repair:['repair','mobile_mech'],tires:['tires'],dealer:['dealer'],body:['body','glass'],wash:['wash','mobile_wash','detail'],gas:[]};
 var OSM_CAT={repair:'service.vehicle.repair',tires:'service.vehicle.repair',body:'service.vehicle.repair',dealer:'commercial.vehicle',wash:'service.vehicle.car_wash',gas:'service.vehicle.fuel'};
 var OSM_WORD={tires:/tire|tyre|llanta|wheel/i,body:/collision|body|paint|glass|dent/i};
-var WORD={repair:'repair shops',tires:'tire shops',dealer:'car dealers',body:'body shops',wash:'car washes',gas:'gas stations'};
+var WORD=ES?{repair:'talleres',tires:'llanterías',dealer:'concesionarios',body:'talleres de carrocería',wash:'lavados de carros',gas:'gasolineras'}:{repair:'repair shops',tires:'tire shops',dealer:'car dealers',body:'body shops',wash:'car washes',gas:'gas stations'};
 var GQ={repair:'auto repair',tires:'tire shop',dealer:'car dealers',body:'auto body shop',wash:'car wash',gas:'gas station'};
 var kind=KINDS.some(function(k){return k[0]===q.get('kind');})?q.get('kind'):'repair';
 var here=null, place='', map=null, markers=[], shops=[], sel=null, styleCache={};
@@ -215,7 +217,7 @@ async function otherShops(){ var c=here, k='carvessa:osm:'+kind+':'+c.lat.toFixe
 
 function same(a,b){return miles(a,b)<0.05||(a.name&&b.name&&a.name.toLowerCase().replace(/[^a-z0-9]/g,'')===b.name.toLowerCase().replace(/[^a-z0-9]/g,''));}
 
-async function load(){ $('#count').textContent='Looking for '+WORD[kind]+'…'; $('#list').innerHTML='';
+async function load(){ $('#count').textContent=T('Looking for ','Buscando ')+WORD[kind]+'…'; $('#list').innerHTML='';
  var both=await Promise.all([carvessaShops(),otherShops()]), cv=both[0], ot=both[1]||[];
  ot=ot.filter(function(o){return !cv.some(function(c){return same(c,o);});});
  shops=cv.concat(ot).map(function(s){s.d=miles(here,s);return s;}).filter(function(s){return s.d<=6;});
@@ -224,19 +226,19 @@ async function load(){ $('#count').textContent='Looking for '+WORD[kind]+'…'; 
  if(shops.length){ var b=new maplibregl.LngLatBounds([here.lon,here.lat],[here.lon,here.lat]); var near=shops.filter(function(s){return s.d<=1.5;}).slice(0,4); if(!near.length) near=shops.slice(0,1); near.forEach(function(s){b.extend([s.lon,s.lat]);}); fitTo(b,Math.round(innerHeight-$('#sheet').getBoundingClientRect().top)+20,d3?14.9:14.2); } }
 
 function drawPins(){ markers.forEach(function(m){m.remove();}); markers=[];
- shops.forEach(function(s,i){ var el=document.createElement('button'); el.className='mk '+(s.cv?'cv':'ot'); el.setAttribute('aria-label',(s.cv?'Carvessa shop: ':'')+s.name);
+ shops.forEach(function(s,i){ var el=document.createElement('button'); el.className='mk '+(s.cv?'cv':'ot'); el.setAttribute('aria-label',(s.cv?T('Carvessa shop: ','Negocio en Carvessa: '):'')+s.name);
   if(s.cv) el.innerHTML='<span class="ring"></span><span class="dotc">★</span>';
   el.onclick=function(e){e.stopPropagation();openCard(i);};
   markers.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([s.lon,s.lat]).addTo(map)); s.el=el; });
  if(here){ if(window._me) window._me.remove(); var me=document.createElement('div'); me.className='me'; me.innerHTML='<i></i>'; window._me=new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(map); } }
 
-function mi(d){return d<0.1?'nearby':(d<10?d.toFixed(1):Math.round(d))+' mi';}
+function mi(d){return d<0.1?T('nearby','muy cerca'):(d<10?d.toFixed(1):Math.round(d))+' mi';}
 function waitOk(s){return s.wait!=null&&s.waitAt&&(Date.now()-new Date(s.waitAt))<2*36e5;}
 function drawList(fail){ var n=shops.length, c=shops.filter(function(s){return s.cv;}).length;
- $('#count').innerHTML=n?n+' '+WORD[kind]+' <span>Closest first</span>':'No '+WORD[kind]+' found here';
- $('#list').innerHTML = n ? shops.slice(0,40).map(function(s,i){return '<button class="it" data-i="'+i+'"><span class="lg'+(s.cv?' cv':'')+'">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><span style="min-width:0"><span class="n">'+esc(s.name)+(s.cv?'<span class="tag">★ CARVESSA</span>':'')+'</span><span class="m" style="display:block">'+esc(s.cv&&waitOk(s)?(s.wait<=0?'No wait right now':'Wait about '+s.wait+' min'):(s.addr||s.city||''))+'</span></span><span class="r">'+mi(s.d)+'</span></button>';}).join('')
-  : '<p class="empty">'+(fail?'We couldn\'t load nearby shops right now. Try again, or see them on Google Maps.':'Try another kind of shop, or see more on Google Maps.')+'</p>';
- $('#note').textContent = c ? 'Gold ★ = on Carvessa. Gray = other shops near you from the free map. No business pays to be higher on this list.' : 'Gray = shops near you from the free map. No Carvessa shops here yet. No business pays to be higher on this list.';
+ $('#count').innerHTML=n?n+' '+WORD[kind]+' <span>'+T('Closest first','Lo más cerca primero')+'</span>':T('No '+WORD[kind]+' found here','No encontramos '+WORD[kind]+' aquí');
+ $('#list').innerHTML = n ? shops.slice(0,40).map(function(s,i){return '<button class="it" data-i="'+i+'"><span class="lg'+(s.cv?' cv':'')+'">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><span style="min-width:0"><span class="n">'+esc(s.name)+(s.cv?'<span class="tag">★ CARVESSA</span>':'')+'</span><span class="m" style="display:block">'+esc(s.cv&&waitOk(s)?(s.wait<=0?T('No wait right now','Sin espera ahora'):T('Wait about ','Espera de unos ')+s.wait+' min'):(s.addr||s.city||''))+'</span></span><span class="r">'+mi(s.d)+'</span></button>';}).join('')
+  : '<p class="empty">'+(fail?T('We couldn\'t load nearby shops right now. Try again, or see them on Google Maps.','No pudimos cargar los negocios cercanos ahora. Intenta otra vez o míralos en Google Maps.'):T('Try another kind of shop, or see more on Google Maps.','Prueba otro tipo de negocio o mira más en Google Maps.'))+'</p>';
+ $('#note').textContent = c ? T('Gold ★ = on Carvessa. Gray = other shops near you from the free map. No business pays to be higher on this list.','Dorado ★ = en Carvessa. Gris = otros negocios cerca de ti del mapa gratis. Ningún negocio paga para salir más arriba en esta lista.') : T('Gray = shops near you from the free map. No Carvessa shops here yet. No business pays to be higher on this list.','Gris = negocios cerca de ti del mapa gratis. Aún no hay negocios de Carvessa aquí. Ningún negocio paga para salir más arriba en esta lista.');
  document.querySelectorAll('.it').forEach(function(b){b.onclick=function(){openCard(+b.dataset.i);};}); }
 
 function gmapsFor(s){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.name+' '+(s.addr||'')+' '+(s.city||''));}
@@ -244,11 +246,11 @@ function dirFor(s){return 'https://www.google.com/maps/dir/?api=1&destination='+
 function openCard(i){ var s=shops[i]; if(!s)return; if(sel&&sel.el)sel.el.classList.remove('sel'); sel=s; s.el&&s.el.classList.add('sel');
  $('#sheet').style.display='none'; var c=$('#card'); c.classList.add('on');
  var tel=String(s.phone||'').replace(/[^\d+]/g,'');
- c.innerHTML='<button class="cx" aria-label="Close">✕</button><div style="display:flex;gap:10px;align-items:center"><span class="lg'+(s.cv?' cv':'')+'" style="width:44px;height:44px">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><div style="min-width:0;padding-right:30px"><h3>'+esc(s.name)+'</h3><div class="cm">'+esc(s.addr||'')+(s.city&&!s.cv?' · '+esc(s.city):'')+' · '+mi(s.d)+'</div></div></div>'
-  +(s.cv?'<div style="margin-top:8px"><span class="tag" style="margin:0">✓ ON CARVESSA</span>'+(waitOk(s)?'<span class="tag g">'+(s.wait<0?'No walk-ins today':s.wait===0?'No wait right now':'Wait about '+s.wait+' min')+'</span>':'')+'</div>':(s.hours?'<div class="cm" style="margin-top:6px">Hours: '+esc(s.hours)+' <span style="opacity:.75">(from the map, may be out of date)</span></div>':''))
-  +'<div class="route" id="rt">Finding the route…</div>'
-  +'<div class="btns">'+(s.cv?'<a class="btn main" href="/shops/?b='+encodeURIComponent(s.slug)+'&src=map">See their page</a>':'')+(tel?'<a class="btn'+(s.cv?'':' main')+'" href="tel:'+tel+'">Call</a>':'')+'<a class="btn'+(!s.cv&&!tel?' main':'')+'" href="'+dirFor(s)+'" target="_blank" rel="noopener">Directions</a>'+(!s.cv&&s.web?'<a class="btn" href="'+esc(s.web)+'" target="_blank" rel="noopener nofollow">Website</a>':'')+'</div>'
-  +(s.cv?'':'<div class="inv">This shop isn\'t on Carvessa yet, so no prices or booking here. <a href="/business/">Know them? Tell them it\'s free ›</a></div><a class="gmrow" href="'+gmapsFor(s)+'" target="_blank" rel="noopener">See it on Google Maps (photos, reviews) ›</a>');
+ c.innerHTML='<button class="cx" aria-label="'+T('Close','Cerrar')+'">✕</button><div style="display:flex;gap:10px;align-items:center"><span class="lg'+(s.cv?' cv':'')+'" style="width:44px;height:44px">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><div style="min-width:0;padding-right:30px"><h3>'+esc(s.name)+'</h3><div class="cm">'+esc(s.addr||'')+(s.city&&!s.cv?' · '+esc(s.city):'')+' · '+mi(s.d)+'</div></div></div>'
+  +(s.cv?'<div style="margin-top:8px"><span class="tag" style="margin:0">'+T('✓ ON CARVESSA','✓ EN CARVESSA')+'</span>'+(waitOk(s)?'<span class="tag g">'+(s.wait<0?T('No walk-ins today','Hoy no atienden sin cita'):s.wait===0?T('No wait right now','Sin espera ahora'):T('Wait about ','Espera de unos ')+s.wait+' min')+'</span>':'')+'</div>':(s.hours?'<div class="cm" style="margin-top:6px">'+T('Hours: ','Horario: ')+esc(s.hours)+' <span style="opacity:.75">'+T('(from the map, may be out of date)','(del mapa, puede no estar al día)')+'</span></div>':''))
+  +'<div class="route" id="rt">'+T('Finding the route…','Buscando la ruta…')+'</div>'
+  +'<div class="btns">'+(s.cv?'<a class="btn main" href="/shops/?b='+encodeURIComponent(s.slug)+'&src=map">'+T('See their page','Ver su página')+'</a>':'')+(tel?'<a class="btn'+(s.cv?'':' main')+'" href="tel:'+tel+'">'+T('Call','Llamar')+'</a>':'')+'<a class="btn'+(!s.cv&&!tel?' main':'')+'" href="'+dirFor(s)+'" target="_blank" rel="noopener">'+T('Directions','Cómo llegar')+'</a>'+(!s.cv&&s.web?'<a class="btn" href="'+esc(s.web)+'" target="_blank" rel="noopener nofollow">'+T('Website','Sitio web')+'</a>':'')+'</div>'
+  +(s.cv?'':'<div class="inv">'+T('This shop isn\'t on Carvessa yet, so no prices or booking here. ','Este negocio aún no está en Carvessa, así que aquí no hay precios ni citas. ')+'<a href="'+T('/business/','/es/negocios/')+'">'+T('Know them? Tell them it\'s free ›','¿Lo conoces? Dile que es gratis ›')+'</a></div><a class="gmrow" href="'+gmapsFor(s)+'" target="_blank" rel="noopener">'+T('See it on Google Maps (photos, reviews) ›','Verlo en Google Maps (fotos, reseñas) ›')+'</a>');
  c.insertAdjacentHTML('beforeend','<p class="note cred">'+$('#sheet .cred').innerHTML+'</p>'); c.querySelector('.cx').onclick=closeCard;
  map.easeTo({center:[(s.lon+here.lon)/2,(s.lat+here.lat)/2],duration:low?0:700});
  route(s);}
@@ -257,7 +259,7 @@ function closeCard(){ $('#card').classList.remove('on'); $('#sheet').style.displ
 async function route(s){ var mode=s.d<0.8?'walk':'drive';
  try{ var r=await fetch('https://api.geoapify.com/v1/routing?waypoints='+here.lat+','+here.lon+'|'+s.lat+','+s.lon+'&mode='+mode+'&apiKey='+KEY); var d=await r.json(); var f=d.features&&d.features[0]; if(!f||sel!==s)return;
   s.route=f.geometry; drawRoute(f.geometry); var m=Math.max(1,Math.round(f.properties.time/60));
-  var el=$('#rt'); if(el) el.textContent=(mode==='walk'?'About '+m+' min walk':'About '+m+' min drive')+' · '+(f.properties.distance/1609.34).toFixed(1)+' mi';
+  var el=$('#rt'); if(el) el.textContent=(mode==='walk'?T('About '+m+' min walk','Unos '+m+' min a pie'):T('About '+m+' min drive','Unos '+m+' min en carro'))+' · '+(f.properties.distance/1609.34).toFixed(1)+' mi';
   var b=new maplibregl.LngLatBounds(); (f.geometry.type==='MultiLineString'?f.geometry.coordinates.flat():f.geometry.coordinates).forEach(function(p){b.extend(p);});
   fitTo(b,330);
  }catch(e){ var el=$('#rt'); if(el) el.textContent=''; } }
@@ -271,17 +273,17 @@ function drawRoute(g){ var n=isNight(), col=n?SKIN.night.route:SKIN.day.route, d
 // --- where to look: link, saved ZIP, phone location (only if already allowed), city from the connection, else Atlanta ---
 async function zipSpot(z){ try{var r=await fetch('https://api.geoapify.com/v1/geocode/search?text='+z+'&type=postcode&filter=countrycode:us&limit=1&apiKey='+KEY); var d=await r.json(); var f=d.features&&d.features[0]; if(!f)return null; return {lat:f.properties.lat,lon:f.properties.lon,name:(f.properties.city||'')+(f.properties.state_code?', '+f.properties.state_code:'')||z};}catch(e){return null;} }
 async function ipCity(){ try{var c=new AbortController(); setTimeout(function(){c.abort();},1800); var r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en',{signal:c.signal}); var d=await r.json(); if(d.countryCode!=='US'||!d.latitude)return null; return {lat:d.latitude,lon:d.longitude,name:(d.city||d.locality||'')+(d.principalSubdivisionCode?', '+d.principalSubdivisionCode.replace('US-',''):''),guess:1};}catch(e){return null;} }
-function locate(){ return new Promise(function(ok){ if(!navigator.geolocation)return ok(null); navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,name:'your location',me:1});},function(){ok(null);},{enableHighAccuracy:false,timeout:12000,maximumAge:600000}); }); }
+function locate(){ return new Promise(function(ok){ if(!navigator.geolocation)return ok(null); navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,name:T('your location','tu ubicación'),me:1});},function(){ok(null);},{enableHighAccuracy:false,timeout:12000,maximumAge:600000}); }); }
 async function start(){
  var lat=parseFloat(q.get('lat')), lon=parseFloat(q.get('lon')), z=(q.get('zip')||'').trim();
- if(isFinite(lat)&&isFinite(lon)) here={lat:lat,lon:lon,name:q.get('place')||'this area'};
+ if(isFinite(lat)&&isFinite(lon)) here={lat:lat,lon:lon,name:q.get('place')||T('this area','esta zona')};
  if(!here&&/^\d{5}$/.test(z)) here=await zipSpot(z);
  if(!here){ var sz=localStorage.getItem('carvessa:mapzip'); if(/^\d{5}$/.test(sz||'')) here=await zipSpot(sz); }
  if(!here&&navigator.permissions){ try{var p=await navigator.permissions.query({name:'geolocation'}); if(p.state==='granted') here=await locate();}catch(e){} }
  if(!here) here=await ipCity();
  if(!here) here={lat:33.7810,lon:-84.3863,name:'Midtown, Atlanta',guess:1};
  whereLine(); setLook(); go(); }
-function whereLine(){ $('#where').innerHTML='📍 '+(here.me?'Near <b>your location</b>':(here.guess?'Near <b>'+esc(here.name)+'</b> (a guess)':'Near <b>'+esc(here.name)+'</b>'))+' <button id="chg">Change</button>'; $('#chg').onclick=openAsk; gmLink(); }
+function whereLine(){ $('#where').innerHTML='📍 '+(here.me?T('Near <b>your location</b>','Cerca de <b>tu ubicación</b>'):T('Near ','Cerca de ')+'<b>'+esc(here.name)+'</b>'+(here.guess?T(' (a guess)',' (aproximado)'):''))+' <button id="chg">'+T('Change','Cambiar')+'</button>'; $('#chg').onclick=openAsk; gmLink(); }
 function openAsk(){ $('#ask').classList.add('on'); $('#zin').value=''; $('#zerr').textContent=''; $('#zin').focus(); }
 function moveTo(p){ here=p; whereLine(); closeCard(); map.flyTo({center:[p.lon,p.lat],zoom:14.8,duration:low?0:1200}); load(); }
 
@@ -295,18 +297,23 @@ async function go(){
  setInterval(setLook,60000); }
 
 function layout(){ var t=$('#top').getBoundingClientRect(); $('#ctl').style.top=(t.bottom+10)+'px'; var s=$('#sheet').getBoundingClientRect(); $('#gm').style.top=Math.max(t.bottom+110,(s.top||innerHeight)-52)+'px'; }
+function applyES(){ if(!ES)return; document.documentElement.lang='es'; document.title='Negocios cerca de ti · Mapa de Carvessa';
+ var S=[['#top h1','Negocios cerca de ti'],['#where','📍 Buscando dónde estás…'],['#count','Cargando…'],['#askt','¿Dónde buscamos?'],['#ask p','Usamos tu ubicación solo para buscar negocios mientras el mapa está abierto. Nunca guardamos tu ubicación exacta.'],['#useme','📍 Usar mi ubicación'],['#zgo','Ver negocios cerca de este código postal'],['#zx','Cancelar']];
+ S.forEach(function(x){var e=$(x[0]); if(e) e.textContent=x[1];});
+ $('#zin').placeholder='Código postal'; $('#zin').setAttribute('aria-label','Código postal'); $('#back').setAttribute('aria-label','Atrás'); $('#north').setAttribute('aria-label','Mirar al norte'); $('#grab').setAttribute('aria-label','Mostrar u ocultar la lista'); $('#map').setAttribute('aria-label','Mapa de negocios cerca de ti'); $('#chips').setAttribute('aria-label','Tipo de negocio');
+ var c=$('#sheet .cred'); if(c) c.innerHTML=c.innerHTML.replace('Map:','Mapa:').replace('OpenStreetMap contributors','colaboradores de OpenStreetMap'); }
 document.addEventListener('DOMContentLoaded',function(){
- chips(); controls(); layout(); addEventListener('resize',layout); new ResizeObserver(layout).observe($('#sheet'));
+ applyES(); chips(); controls(); layout(); addEventListener('resize',layout); new ResizeObserver(layout).observe($('#sheet'));
  $('#d2').onclick=function(){d3=false;localStorage.setItem('carvessa:map3d','0');controls();};
  $('#d3').onclick=function(){d3=true;localStorage.setItem('carvessa:map3d','1');controls();};
  $('#north').onclick=function(){map&&map.easeTo({bearing:0,duration:low?0:600});};
  $('#grab').onclick=function(){$('#sheet').classList.toggle('min');layout();};
  $('#back').onclick=function(e){ if(history.length>1){e.preventDefault();history.back();} };
- $('#useme').onclick=async function(){ $('#zerr').textContent='Finding you…'; var p=await locate(); if(!p){$('#zerr').textContent='We couldn\'t get your location. Type your ZIP instead.';return;} $('#ask').classList.remove('on'); moveTo(p); };
- $('#zgo').onclick=async function(){ var z=$('#zin').value.trim(); if(!/^\d{5}$/.test(z)){$('#zerr').textContent='Please type a 5-digit ZIP.';return;} var p=await zipSpot(z); if(!p){$('#zerr').textContent='We couldn\'t find that ZIP.';return;} localStorage.setItem('carvessa:mapzip',z); $('#ask').classList.remove('on'); moveTo(p); };
+ $('#useme').onclick=async function(){ $('#zerr').textContent=T('Finding you…','Buscándote…'); var p=await locate(); if(!p){$('#zerr').textContent=T('We couldn\'t get your location. Type your ZIP instead.','No pudimos obtener tu ubicación. Escribe tu código postal.');return;} $('#ask').classList.remove('on'); moveTo(p); };
+ $('#zgo').onclick=async function(){ var z=$('#zin').value.trim(); if(!/^\d{5}$/.test(z)){$('#zerr').textContent=T('Please type a 5-digit ZIP.','Escribe un código postal de 5 números.');return;} var p=await zipSpot(z); if(!p){$('#zerr').textContent=T('We couldn\'t find that ZIP.','No encontramos ese código postal.');return;} localStorage.setItem('carvessa:mapzip',z); $('#ask').classList.remove('on'); moveTo(p); };
  $('#zx').onclick=function(){$('#ask').classList.remove('on');};
  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if($('#ask').classList.contains('on'))$('#ask').classList.remove('on'); else if(sel)closeCard(); } });
- if(!KEY||KEY.indexOf('__')===0){ fetch(SB+'/rest/v1/rpc/map_key',{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json();}).then(function(k){KEY=typeof k==='string'?k:'';if(KEY)start();else $('#count').textContent='The map is off right now.';}).catch(function(){$('#count').textContent='The map is off right now.';}); }
+ if(!KEY||KEY.indexOf('__')===0){ fetch(SB+'/rest/v1/rpc/map_key',{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json();}).then(function(k){KEY=typeof k==='string'?k:'';if(KEY)start();else $('#count').textContent=T('The map is off right now.','El mapa no está disponible ahora.');}).catch(function(){$('#count').textContent=T('The map is off right now.','El mapa no está disponible ahora.');}); }
  else start();
 });
 })();
