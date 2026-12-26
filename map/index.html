@@ -29,8 +29,9 @@ body.night .bk{background:rgba(255,255,255,.12)}
 body.night .where{color:#C9D3E6}
 .where b{color:#1F5FBF}body.night .where b{color:#8FF0C8}
 .where button{border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0 0 0 4px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:800 12px Manrope,Arial,sans-serif;padding:7px 11px;border-radius:99px;background:#fff;color:#2A3340;border:1px solid #E1E8F3;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:1px}.chip.x{display:none}.chip.tog{padding:4px 12px;background:transparent;border-style:dashed}body.night .chip.tog{background:transparent}
+@media (min-width:900px){.chip.x{display:inline-flex}.chip.tog{display:none}}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;font:800 12px Manrope,Arial,sans-serif;padding:4px 11px 4px 4px;border-radius:99px;background:#fff;color:#2A3340;border:1px solid #E1E8F3;cursor:pointer}
 .chip.on{background:linear-gradient(135deg,#1F5FBF,#5B7CFF);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(31,95,191,.35)}
 body.night .chip{background:rgba(255,255,255,.08);color:#DCE3F0;border:1px solid rgba(255,255,255,.16)}
 body.night .chip.on{background:#8FF0C8;color:#06120D;border-color:#8FF0C8;box-shadow:0 0 14px rgba(143,240,200,.55)}
@@ -41,21 +42,25 @@ body.night .chip.on{background:#8FF0C8;color:#06120D;border-color:#8FF0C8;box-sh
 .cmp{width:40px;height:40px;border-radius:12px;font-size:14px;display:grid;place-items:center}
 .cmp svg{width:18px;height:18px}
 #gm{position:fixed;right:12px;z-index:5;display:flex;align-items:center;gap:6px;border-radius:99px;padding:8px 12px;font:800 12px Manrope,Arial,sans-serif;text-decoration:none}
-#sheet{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:6;border-radius:22px;padding:8px 12px 12px;max-width:560px;max-height:38vh;display:flex;flex-direction:column}
+#sheet{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:6;border-radius:22px;padding:8px 12px 12px;max-width:560px;max-height:48vh;display:flex;flex-direction:column}
 #sheet .grab{width:38px;height:4px;border-radius:9px;background:#CBD6E8;margin:0 auto 8px;border:0;padding:0;cursor:pointer;flex:none}
 body.night #sheet .grab{background:rgba(255,255,255,.28)}
 #sheet.min #list,#sheet.min .note{display:none}
-.st{font-size:13px;font-weight:800;margin:0 2px 6px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.st{font-size:16px;font-weight:800;margin:2px 4px 8px;display:flex;justify-content:space-between;align-items:center;flex:none}
 .st span{font-weight:600;opacity:.75}
 #list{overflow-y:auto;overscroll-behavior:contain}
-.it{display:flex;gap:10px;padding:8px 4px;align-items:center;border-top:1px solid rgba(31,95,191,.08);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit}
+.it{display:flex;gap:12px;padding:11px 6px;align-items:center;border-top:1px solid rgba(31,95,191,.08);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit}
 body.night .it{border-top-color:rgba(255,255,255,.08)}
-.lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;color:#fff;background:#9AA3B0;overflow:hidden}
+.ki{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--kb);color:var(--kf);flex:none}.ki svg{display:block}
+.chip.on .ki{background:rgba(255,255,255,.92)}body.night .ki{background:rgba(255,255,255,.10);color:#E8EEF8}body.night .chip.on .ki{background:rgba(6,18,13,.14);color:#06120D}
+.lg.ik{background:none}.lg.ik .ki{width:44px;height:44px;border-radius:14px}
+.lg{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;color:#fff;background:#9AA3B0;overflow:hidden}
 .lg img{width:100%;height:100%;object-fit:cover}
 .lg.cv{background:linear-gradient(135deg,#C9A24F,#8A6528)}
 body.night .lg{background:rgba(255,255,255,.14)}body.night .lg.cv{background:linear-gradient(135deg,#E8C985,#B08A45);color:#1C1404}
-.it .n{font-weight:800;font-size:13px}.it .m{font-size:11.5px;margin-top:1px;color:#4A5568}body.night .it .m{color:#B6C1D6}
-.it .r{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap}
+.it .n{font-weight:800;font-size:15.5px;line-height:1.25}.it .m{font-size:13px;margin-top:2px;color:#4A5568}body.night .it .m{color:#B6C1D6}
+.it .r{margin-left:auto;font-size:14px;font-weight:800;white-space:nowrap;padding:5px 9px;border-radius:99px;background:rgba(31,95,191,.08);color:#1F5FBF}body.night .it .r{background:rgba(143,240,200,.12);color:#8FF0C8}
+.it:hover{background:rgba(31,95,191,.05);border-radius:12px}body.night .it:hover{background:rgba(255,255,255,.05)}
 .tag{display:inline-block;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:1px;background:#F5EBD6;color:#7A5716}
 body.night .tag{background:rgba(232,201,133,.18);color:#F2DBA0}
 .tag.g{background:#E7F6EC;color:#167443}body.night .tag.g{background:rgba(143,240,200,.16);color:#8FF0C8}
@@ -132,12 +137,15 @@ var SB='https://psviaekoxhmwdijdnjjw.supabase.co', PK='sb_publishable_VWz6f0GXIm
 var q=new URLSearchParams(location.search);
 var ES=q.get('lang')==='es'||(!q.get('lang')&&/^es/i.test(navigator.language||''));
 function T(en,es){return ES?es:en;}
-var KINDS=ES?[['repair','Taller'],['tires','Llantas'],['dealer','Concesionarios'],['body','Carrocería'],['wash','Lavado'],['gas','Gasolina']]:[['repair','Repair'],['tires','Tires'],['dealer','Dealers'],['body','Body'],['wash','Car wash'],['gas','Gas']];
-var CV_KINDS={repair:['repair','mobile_mech'],tires:['tires'],dealer:['dealer'],body:['body','glass'],wash:['wash','mobile_wash','detail'],gas:[]};
-var OSM_CAT={repair:'service.vehicle.repair',tires:'service.vehicle.repair',body:'service.vehicle.repair',dealer:'commercial.vehicle',wash:'service.vehicle.car_wash',gas:'service.vehicle.fuel'};
-var OSM_WORD={tires:/tire|tyre|llanta|wheel/i,body:/collision|body|paint|glass|dent/i};
-var WORD=ES?{repair:'talleres',tires:'llanterías',dealer:'concesionarios',body:'talleres de carrocería',wash:'lavados de carros',gas:'gasolineras'}:{repair:'repair shops',tires:'tire shops',dealer:'car dealers',body:'body shops',wash:'car washes',gas:'gas stations'};
-var GQ={repair:'auto repair',tires:'tire shop',dealer:'car dealers',body:'auto body shop',wash:'car wash',gas:'gas station'};
+var KINDS=ES?[['repair','Taller'],['tires','Llantas'],['dealer','Concesionarios'],['wash','Lavado'],['gas','Gasolina'],['body','Carrocería'],['tow','Grúa'],['glass','Vidrios'],['tint','Polarizado'],['detail','Detallado'],['mobile_mech','Mecánico a domicilio'],['mobile_wash','Lavado a domicilio'],['credit_union','Cooperativa de crédito'],['insurance','Seguros']]:[['repair','Repair'],['tires','Tires'],['dealer','Dealers'],['wash','Car wash'],['gas','Gas'],['body','Body shop'],['tow','Towing'],['glass','Auto glass'],['tint','Window tint'],['detail','Detailing'],['mobile_mech','Mobile mechanic'],['mobile_wash','Mobile car wash'],['credit_union','Credit union'],['insurance','Insurance']];
+var CV_KINDS={repair:['repair','mobile_mech'],tires:['tires'],dealer:['dealer'],body:['body','glass'],tow:['tow'],glass:['glass'],tint:['tint'],detail:['detail'],wash:['wash','mobile_wash','detail'],mobile_mech:['mobile_mech'],mobile_wash:['mobile_wash'],credit_union:['credit_union'],insurance:['insurance'],gas:[]};
+var OSM_CAT={repair:'service.vehicle.repair',tires:'service.vehicle.repair',body:'service.vehicle.repair',tow:'service.vehicle.repair',glass:'service.vehicle.repair',tint:'service.vehicle.repair',dealer:'commercial.vehicle',detail:'service.vehicle.car_wash',wash:'service.vehicle.car_wash',credit_union:'service.financial.bank',insurance:'office.insurance',gas:'service.vehicle.fuel',mobile_mech:'',mobile_wash:''};
+var OSM_WORD={tires:/tire|tyre|llanta|wheel/i,body:/collision|body|paint|glass|dent/i,tow:/tow|wreck|recovery|roadside/i,glass:/glass|windshield|windscreen/i,tint:/tint/i,detail:/detail/i,credit_union:/credit union|federal credit|\bfcu\b|georgia.s own|delta community|lge community|associated credit/i};
+var OSM_SKIP={repair:/car wash|collision|tint/i,insurance:/health|life|dental|medic|marketplace/i,dealer:/autozone|o.reilly|advance auto|napa|parts/i};
+var WORD=ES?{repair:'talleres',tires:'llanterías',dealer:'concesionarios',body:'talleres de carrocería',tow:'grúas',glass:'vidrios para carro',tint:'polarizados',detail:'detallados',wash:'lavados de carros',mobile_mech:'mecánicos a domicilio',mobile_wash:'lavados a domicilio',credit_union:'cooperativas de crédito',insurance:'aseguradoras',gas:'gasolineras'}:{repair:'repair shops',tires:'tire shops',dealer:'car dealers',body:'body shops',tow:'towing companies',glass:'auto glass shops',tint:'window tint shops',detail:'detailing shops',wash:'car washes',mobile_mech:'mobile mechanics',mobile_wash:'mobile car washes',credit_union:'credit unions',insurance:'insurance agents',gas:'gas stations'};
+var GQ={repair:'auto repair',tires:'tire shop',dealer:'car dealers',body:'auto body shop',tow:'towing service',glass:'auto glass',tint:'window tinting',detail:'car detailing',wash:'car wash',mobile_mech:'mobile mechanic',mobile_wash:'mobile car wash',credit_union:'credit union',insurance:'car insurance agent',gas:'gas station'};
+var ICONS={"repair": ["<path d=\"M14.5 5.5a4 4 0 0 0-5 5L4 16l1.8 1.8 2.2 2.2 5.5-5.5a4 4 0 0 0 5-5l-2.6 2.6-2.4-.6-.6-2.4z\"/>", "#E3ECFA", "#1F5FBF"], "tires": ["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1L18 18M18 6l-3.9 3.9M9.9 14.1L6 18\"/>", "#ECEEF2", "#2B3440"], "dealer": ["<g transform=\"translate(0 6) scale(0.72)\" stroke-width=\"2.64\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M14 2.5h7v7l-5.5 5.5-7-7z\"/><circle cx=\"18.2\" cy=\"5.3\" r=\".7\"/>", "#FFF1D6", "#8A6420"], "body": ["<g transform=\"translate(0 6) scale(0.72)\" stroke-width=\"2.64\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M17.5 2.5l3.5 3.5-4.5 4.5-3.5-3.5zM19.3 4.3l2.2-2.2M13.5 8.5l-2.5 1 1-2.5\"/>", "#FDE7E7", "#B3412F"], "tow": ["<path d=\"M2 17V9h7l3 4h3v4\"/><path d=\"M15 13l5-7 2 2\"/><path d=\"M20 6v6\"/><path d=\"M20 12a1.5 1.5 0 1 1-1.5 1.5\"/><circle cx=\"6\" cy=\"17.5\" r=\"2\"/><circle cx=\"13\" cy=\"17.5\" r=\"2\"/><path d=\"M8 17.5h3M2 17.5h2\"/>", "#FFEBD9", "#B4500C"], "detail": ["<g transform=\"translate(1.2 5) scale(0.9)\" stroke-width=\"2.11\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M18.5 1.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8zM5.5 1.8l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z\"/>", "#F1E8FF", "#6A3FC0"], "wash": ["<g transform=\"translate(1.2 5) scale(0.9)\" stroke-width=\"2.11\"><path d=\"M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11\"/><rect x=\"3.5\" y=\"11\" width=\"17\" height=\"6\" rx=\"2\"/><path d=\"M6 17v2.2M18 17v2.2M3.5 11H2M22 11h-1.5\"/><circle cx=\"7.5\" cy=\"14\" r=\"1\"/><circle cx=\"16.5\" cy=\"14\" r=\"1\"/></g><path d=\"M7 1.5c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4zM12 1c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4zM17 1.5c0 1-1 1.6-1 2.4a1 1 0 0 0 2 0c0-.8-1-1.4-1-2.4z\"/>", "#DDF3FB", "#0E7490"], "mobile_wash": ["<path d=\"M2 16V8a1.5 1.5 0 0 1 1.5-1.5H14l4 4.5h2.5A1.5 1.5 0 0 1 22 12.5V16z\"/><path d=\"M14 6.5V11h4\"/><circle cx=\"6.5\" cy=\"17\" r=\"2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2\"/><path d=\"M7 9.5c0 .9-.9 1.4-.9 2.1a.9.9 0 0 0 1.8 0c0-.7-.9-1.2-.9-2.1zM10.5 9.5c0 .9-.9 1.4-.9 2.1a.9.9 0 0 0 1.8 0c0-.7-.9-1.2-.9-2.1z\"/>", "#DDF3FB", "#0E7490"], "mobile_mech": ["<path d=\"M2 16V8a1.5 1.5 0 0 1 1.5-1.5H14l4 4.5h2.5A1.5 1.5 0 0 1 22 12.5V16z\"/><path d=\"M14 6.5V11h4\"/><circle cx=\"6.5\" cy=\"17\" r=\"2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2\"/><path d=\"M10.5 8.3a2 2 0 0 0-2.5 2.5l-2.2 2.2.9.9 2.2-2.2a2 2 0 0 0 2.5-2.5l-1.2 1.2-.9-.3-.3-.9z\"/>", "#E3ECFA", "#1F5FBF"], "glass": ["<path d=\"M3.5 8.5C7 6.5 17 6.5 20.5 8.5L19 17H5z\"/><path d=\"M12 9.5l-1.2 2.5 2 1-1.5 2.5M12.8 12l2 .5\"/>", "#E3F6F2", "#0F766E"], "tint": ["<path d=\"M3.5 8.5C7 6.5 17 6.5 20.5 8.5L19 17H5z\"/><path d=\"M4.3 12.5h15.4\" /><path d=\"M5 17l.4-4.5h13.2L19 17z\" fill=\"currentColor\" fill-opacity=\".35\" stroke=\"none\"/><path d=\"M8 9.5l2-1.5M12 9.5l2-1.5\"/>", "#ECEEF2", "#2B3440"], "credit_union": ["<path d=\"M3 9l9-5 9 5\"/><path d=\"M4 9h16M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 17h18M2 20h20\"/>", "#E7F6EE", "#1C6B43"], "insurance": ["<path d=\"M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "#E7F6EE", "#1C6B43"], "other": ["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 8v8M8 12h8\"/>", "#ECEEF2", "#556274"], "gas": ["<path d=\"M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10\"/><path d=\"M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3\"/>", "#FFEBD9", "#B4500C"]};
+function icon(k,s){var x=ICONS[k]||ICONS.other;s=s||16;return '<span class="ki" style="--kb:'+x[1]+';--kf:'+x[2]+'"><svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[0]+'</svg></span>';}
 var kind=KINDS.some(function(k){return k[0]===q.get('kind');})?q.get('kind'):'repair';
 var here=null, place='', map=null, markers=[], shops=[], sel=null, styleCache={};
 var $=function(s){return document.querySelector(s);};
@@ -194,8 +202,12 @@ function setLook(){var n=isNight(); document.body.classList.toggle('night',n);
 function controls(){ $('#d2').classList.toggle('on',!d3); $('#d3').classList.toggle('on',d3); document.body.classList.toggle('d3',d3);
  if(map){ map.easeTo({pitch:d3?60:0,bearing:d3?-17:0,duration:low?0:900}); if(map.getLayer('cv-bld')) map.setLayoutProperty('cv-bld','visibility',d3?'visible':'none'); } }
 
-function chips(){ $('#chips').innerHTML=KINDS.map(function(k){return '<button class="chip'+(k[0]===kind?' on':'')+'" data-k="'+k[0]+'" aria-pressed="'+(k[0]===kind)+'">'+k[1]+'</button>';}).join('');
- document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){kind=b.dataset.k;chips();closeCard();load();};}); gmLink(); }
+var SHOW=5, open=false;
+function chips(){ var pos=KINDS.findIndex(function(k){return k[0]===kind;});
+ $('#chips').innerHTML=KINDS.map(function(k,i){var hide=!open&&i>=SHOW&&i!==pos;return '<button class="chip'+(k[0]===kind?' on':'')+(i>=SHOW?' more':'')+(hide?' x':'')+'" data-k="'+k[0]+'" aria-pressed="'+(k[0]===kind)+'">'+icon(k[0],15)+'<span>'+k[1]+'</span></button>';}).join('')
+  +'<button class="chip tog" id="ctog" aria-expanded="'+open+'">'+(open?T('Less ▴','Menos ▴'):T('+'+(KINDS.length-SHOW-(pos>=SHOW?1:0))+' more ▾','+'+(KINDS.length-SHOW-(pos>=SHOW?1:0))+' más ▾'))+'</button>';
+ document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){kind=b.dataset.k;open=false;chips();closeCard();load();};});
+ $('#ctog').onclick=function(){open=!open;chips();layout();}; gmLink(); if(typeof layout==='function')layout(); }
 
 function gmLink(){ var c=here||{lat:33.749,lon:-84.388}; $('#gm').href='https://www.google.com/maps/search/'+encodeURIComponent(GQ[kind])+'/@'+c.lat+','+c.lon+',14z'; }
 
@@ -207,12 +219,13 @@ async function carvessaShops(){ var ks=CV_KINDS[kind]; if(!ks.length)return [];
  try{var r=await fetch(u,{headers:{apikey:PK}}); if(!r.ok)return []; var a=await r.json();
   return a.filter(function(b){return b.lat&&!/^demo-|carvessa-demo/.test(b.slug||'');}).map(function(b){return {cv:1,id:b.id,slug:b.slug,name:b.name,addr:b.address||b.city||'',phone:b.phone,web:b.website,lat:+b.lat,lon:+b.lon,logo:b.logo,wait:b.wait_min,waitAt:b.wait_at};});}catch(e){return [];}}
 
-async function otherShops(){ var c=here, k='carvessa:osm:'+kind+':'+c.lat.toFixed(2)+','+c.lon.toFixed(2), hit=sessionStorage.getItem(k);
+async function otherShops(){ if(!OSM_CAT[kind])return [];
+ var c=here, k='carvessa:osm:'+kind+':'+c.lat.toFixed(2)+','+c.lon.toFixed(2), hit=sessionStorage.getItem(k);
  if(hit) try{return JSON.parse(hit);}catch(e){}
  var u='https://api.geoapify.com/v2/places?categories='+OSM_CAT[kind]+'&filter=circle:'+c.lon+','+c.lat+',8000&bias=proximity:'+c.lon+','+c.lat+'&limit=60&apiKey='+KEY;
  try{var r=await fetch(u); var d=await r.json(); var a=(d.features||[]).map(function(f){var p=f.properties;return {name:p.name,addr:[p.housenumber,p.street].filter(Boolean).join(' ')||p.address_line2||'',city:p.city,phone:p.contact&&p.contact.phone||p.datasource&&p.datasource.raw&&p.datasource.raw.phone||'',web:p.website||'',hours:p.opening_hours||'',lat:p.lat,lon:p.lon};})
    .filter(function(s){return s.name&&(!OSM_WORD[kind]||OSM_WORD[kind].test(s.name));});
-  if(kind==='repair') a=a.filter(function(s){return !/car wash|collision|tint/i.test(s.name);});
+  if(OSM_SKIP[kind]) a=a.filter(function(s){return !OSM_SKIP[kind].test(s.name);});
   sessionStorage.setItem(k,JSON.stringify(a)); return a;}catch(e){return null;}}
 
 function same(a,b){return miles(a,b)<0.05||(a.name&&b.name&&a.name.toLowerCase().replace(/[^a-z0-9]/g,'')===b.name.toLowerCase().replace(/[^a-z0-9]/g,''));}
@@ -236,7 +249,7 @@ function mi(d){return d<0.1?T('nearby','muy cerca'):(d<10?d.toFixed(1):Math.roun
 function waitOk(s){return s.wait!=null&&s.waitAt&&(Date.now()-new Date(s.waitAt))<2*36e5;}
 function drawList(fail){ var n=shops.length, c=shops.filter(function(s){return s.cv;}).length;
  $('#count').innerHTML=n?n+' '+WORD[kind]+' <span>'+T('Closest first','Lo más cerca primero')+'</span>':T('No '+WORD[kind]+' found here','No encontramos '+WORD[kind]+' aquí');
- $('#list').innerHTML = n ? shops.slice(0,40).map(function(s,i){return '<button class="it" data-i="'+i+'"><span class="lg'+(s.cv?' cv':'')+'">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><span style="min-width:0"><span class="n">'+esc(s.name)+(s.cv?'<span class="tag">★ CARVESSA</span>':'')+'</span><span class="m" style="display:block">'+esc(s.cv&&waitOk(s)?(s.wait<=0?T('No wait right now','Sin espera ahora'):T('Wait about ','Espera de unos ')+s.wait+' min'):(s.addr||s.city||''))+'</span></span><span class="r">'+mi(s.d)+'</span></button>';}).join('')
+ $('#list').innerHTML = n ? shops.slice(0,40).map(function(s,i){return '<button class="it" data-i="'+i+'">'+(s.cv?'<span class="lg cv">'+(s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span>':'<span class="lg ik">'+icon(kind,22)+'</span>')+'<span style="min-width:0"><span class="n">'+esc(s.name)+(s.cv?'<span class="tag">★ CARVESSA</span>':'')+'</span><span class="m" style="display:block">'+esc(s.cv&&waitOk(s)?(s.wait<=0?T('No wait right now','Sin espera ahora'):T('Wait about ','Espera de unos ')+s.wait+' min'):(s.addr||s.city||''))+'</span></span><span class="r">'+mi(s.d)+'</span></button>';}).join('')
   : '<p class="empty">'+(fail?T('We couldn\'t load nearby shops right now. Try again, or see them on Google Maps.','No pudimos cargar los negocios cercanos ahora. Intenta otra vez o míralos en Google Maps.'):T('Try another kind of shop, or see more on Google Maps.','Prueba otro tipo de negocio o mira más en Google Maps.'))+'</p>';
  $('#note').textContent = c ? T('Gold ★ = on Carvessa. Gray = other shops near you from the free map. No business pays to be higher on this list.','Dorado ★ = en Carvessa. Gris = otros negocios cerca de ti del mapa gratis. Ningún negocio paga para salir más arriba en esta lista.') : T('Gray = shops near you from the free map. No Carvessa shops here yet. No business pays to be higher on this list.','Gris = negocios cerca de ti del mapa gratis. Aún no hay negocios de Carvessa aquí. Ningún negocio paga para salir más arriba en esta lista.');
  document.querySelectorAll('.it').forEach(function(b){b.onclick=function(){openCard(+b.dataset.i);};}); }
