@@ -1,0 +1,313 @@
+<!doctype html><html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WHGCXCPZ9L"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WHGCXCPZ9L',{allow_google_signals:false,allow_ad_personalization_signals:false});
+// Count what matters (Nov 16, 2026): taps that move people toward a car or a partnership. No personal info is sent.
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';
+if(/^\/(es\/te-quedan|fit)\//.test(h))gtag('event','see_cars_that_fit',{from:location.pathname});
+else if(/^\/(es\/negocios|partners)\/?(#|$)/.test(h))gtag('event','open_business_page',{from:location.pathname});
+else if(/^\/(es\/autos|cars)\/[^\/]+\/$/.test(h))gtag('event','open_car_guide',{from:location.pathname,guide:h});
+else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:location.pathname});},true);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shops near you · Carvessa map</title>
+<meta name="description" content="Repair shops, tire shops, dealers, body shops, car washes and gas near you, on Carvessa's free 3D map.">
+<link rel="preload" href="/assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/maplibre/maplibre-gl.css"><style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:Manrope,Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0;background:#F3F6FB}
+body.night #map{background:#070C1E}
+.gl{background:rgba(255,255,255,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(31,95,191,.14);color:#10151B}
+body.night .gl{background:rgba(14,20,44,.62);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 30px rgba(0,0,0,.4);color:#F2F5FB}
+#top{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:5;border-radius:20px;padding:10px 10px 9px;max-width:560px}
+.tt{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+.bk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:0;background:#fff;color:inherit;cursor:pointer;text-decoration:none}
+body.night .bk{background:rgba(255,255,255,.12)}
+.where{font-size:12px;margin:3px 0 8px 38px;color:#4A5568}
+body.night .where{color:#C9D3E6}
+.where b{color:#1F5FBF}body.night .where b{color:#8FF0C8}
+.where button{border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0 0 0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:800 12px Manrope,Arial,sans-serif;padding:7px 11px;border-radius:99px;background:#fff;color:#2A3340;border:1px solid #E1E8F3;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,#1F5FBF,#5B7CFF);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(31,95,191,.35)}
+body.night .chip{background:rgba(255,255,255,.08);color:#DCE3F0;border:1px solid rgba(255,255,255,.16)}
+body.night .chip.on{background:#8FF0C8;color:#06120D;border-color:#8FF0C8;box-shadow:0 0 14px rgba(143,240,200,.55)}
+#ctl{position:fixed;right:12px;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.tg{display:flex;border-radius:12px;overflow:hidden}
+.tg button,.cmp{border:0;font:800 12px Manrope,Arial,sans-serif;padding:8px 10px;background:transparent;color:inherit;cursor:pointer}
+.tg button.on{background:#1F5FBF;color:#fff}body.night .tg button.on{background:#8FF0C8;color:#06120D}
+.cmp{width:40px;height:40px;border-radius:12px;font-size:14px;display:grid;place-items:center}
+.cmp svg{width:18px;height:18px}
+#gm{position:fixed;right:12px;z-index:5;display:flex;align-items:center;gap:6px;border-radius:99px;padding:8px 12px;font:800 12px Manrope,Arial,sans-serif;text-decoration:none}
+#sheet{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:6;border-radius:22px;padding:8px 12px 12px;max-width:560px;max-height:38vh;display:flex;flex-direction:column}
+#sheet .grab{width:38px;height:4px;border-radius:9px;background:#CBD6E8;margin:0 auto 8px;border:0;padding:0;cursor:pointer;flex:none}
+body.night #sheet .grab{background:rgba(255,255,255,.28)}
+#sheet.min #list,#sheet.min .note{display:none}
+.st{font-size:13px;font-weight:800;margin:0 2px 6px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.st span{font-weight:600;opacity:.75}
+#list{overflow-y:auto;overscroll-behavior:contain}
+.it{display:flex;gap:10px;padding:8px 4px;align-items:center;border-top:1px solid rgba(31,95,191,.08);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit}
+body.night .it{border-top-color:rgba(255,255,255,.08)}
+.lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;color:#fff;background:#9AA3B0;overflow:hidden}
+.lg img{width:100%;height:100%;object-fit:cover}
+.lg.cv{background:linear-gradient(135deg,#C9A24F,#8A6528)}
+body.night .lg{background:rgba(255,255,255,.14)}body.night .lg.cv{background:linear-gradient(135deg,#E8C985,#B08A45);color:#1C1404}
+.it .n{font-weight:800;font-size:13px}.it .m{font-size:11.5px;margin-top:1px;color:#4A5568}body.night .it .m{color:#B6C1D6}
+.it .r{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:1px;background:#F5EBD6;color:#7A5716}
+body.night .tag{background:rgba(232,201,133,.18);color:#F2DBA0}
+.tag.g{background:#E7F6EC;color:#167443}body.night .tag.g{background:rgba(143,240,200,.16);color:#8FF0C8}
+.cred a{color:inherit}#card .cred{margin-top:10px}
+.note{font-size:11px;color:#5F6B7A;margin:8px 4px 0;line-height:1.4}body.night .note{color:#9AA6BF}
+.empty{font-size:13px;padding:10px 4px;color:#4A5568}body.night .empty{color:#C9D3E6}
+#card{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:7;border-radius:22px;padding:12px 14px 14px;max-width:560px;display:none}
+#card.on{display:block}
+#card h3{font-size:17px}.cm{font-size:12.5px;color:#4A5568;margin-top:2px;line-height:1.45}body.night .cm{color:#B6C1D6}
+.cx{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.06);color:inherit;font-size:16px;cursor:pointer}
+body.night .cx{background:rgba(255,255,255,.12)}
+.price{margin-top:9px;border-radius:12px;padding:8px 10px;font-size:12.5px;background:#F6F2E9;border:1px solid #EFE6D2}
+body.night .price{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.price b{font-size:15px;color:#7A5716}body.night .price b{color:#F2DBA0}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:100px;text-align:center;padding:11px;border-radius:12px;font:800 13px Manrope,Arial,sans-serif;text-decoration:none;border:1px solid #E1E8F3;background:#fff;color:#10151B;cursor:pointer}
+.btn.main{background:linear-gradient(135deg,#1F5FBF,#5B7CFF);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(31,95,191,.35)}
+body.night .btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+body.night .btn.main{background:#8FF0C8;color:#06120D;border-color:#8FF0C8;box-shadow:0 0 16px rgba(143,240,200,.45)}
+.inv{margin-top:10px;border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.4;background:#EEF4FF;color:#23324A}
+body.night .inv{background:rgba(143,240,200,.08);color:#C9D3E6}
+.inv a{color:#1F5FBF;font-weight:800}body.night .inv a{color:#8FF0C8}
+.gmrow{display:block;margin-top:9px;text-align:center;font-size:12.5px;font-weight:800;color:#1F5FBF;padding:9px;border:1px dashed #BFD0EA;border-radius:12px;text-decoration:none}
+body.night .gmrow{color:#8FF0C8;border-color:rgba(143,240,200,.35)}
+.route{font-size:12px;font-weight:800;margin-top:8px;color:#1F5FBF}body.night .route{color:#8FF0C8}
+#ask{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(7,12,30,.35);padding:16px}
+#ask.on{display:flex}
+#ask .box{border-radius:22px;padding:18px;max-width:380px;width:100%}
+#ask h3{font-size:18px}#ask p{font-size:13px;color:#4A5568;margin:6px 0 12px;line-height:1.45}body.night #ask p{color:#C9D3E6}
+#ask input{width:100%;font:800 18px Manrope,Arial,sans-serif;letter-spacing:.2em;text-align:center;padding:11px;border-radius:12px;border:1.5px solid #D5DAE2;margin-top:10px}
+#ask .small{font-size:11px;color:#5F6B7A;margin-top:10px;line-height:1.4}
+#ask .err{color:#B91C1C;font-size:12.5px;margin-top:8px;min-height:1em}
+.mk{cursor:pointer;border:0;background:none;padding:0}
+.mk.cv{width:44px;height:44px;display:grid;place-items:center;position:relative}
+.mk.cv .ring{position:absolute;inset:0;border-radius:50%;background:rgba(176,138,69,.22)}
+.mk.cv .dotc{position:relative;width:26px;height:26px;border-radius:50%;background:#B08A45;border:3px solid #fff;color:#fff;font:900 13px Arial;display:grid;place-items:center}
+body.night .mk.cv .ring{background:rgba(232,201,133,.3)}body.night .mk.cv .dotc{background:#E8C985;border-color:#070C1E;color:#1C1404}
+body.d3 .mk.cv{transform:translateY(-34px)}
+body.d3 .mk.cv::after{content:'';position:absolute;left:50%;top:40px;width:2px;height:30px;margin-left:-1px;background:linear-gradient(#B08A45,rgba(176,138,69,0))}
+body.night.d3 .mk.cv::after{background:linear-gradient(#E8C985,rgba(232,201,133,0))}
+.mk.ot{width:16px;height:16px;border-radius:50%;background:#8A94A6;border:2.5px solid #fff}
+body.night .mk.ot{background:#6E7A96;border-color:#070C1E}
+.mk.sel .ring{background:rgba(31,95,191,.28)}body.night .mk.sel .ring{background:rgba(143,240,200,.35)}
+.mk.ot.sel{background:#1F5FBF;transform:scale(1.25)}body.night .mk.ot.sel{background:#8FF0C8}
+.me{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;pointer-events:none}
+.me i{width:18px;height:18px;border-radius:50%;background:#1F5FBF;border:3px solid #fff;box-shadow:0 0 0 12px rgba(31,95,191,.16)}
+body.night .me i{background:#8FF0C8;border-color:#070C1E;box-shadow:0 0 0 12px rgba(143,240,200,.18)}
+@media (prefers-reduced-motion:no-preference){.me i{animation:mp 2.4s ease-in-out infinite}@keyframes mp{50%{box-shadow:0 0 0 18px rgba(31,95,191,.06)}}}
+.maplibregl-ctrl-attrib{font-size:9px!important;background:rgba(255,255,255,.65)!important}
+body.night .maplibregl-ctrl-attrib{background:rgba(7,12,30,.6)!important;color:#9AA6BF}body.night .maplibregl-ctrl-attrib a{color:#C9D3E6!important}
+.maplibregl-ctrl-bottom-right{bottom:auto!important;top:auto}
+@media (min-width:900px){#top,#sheet,#card{max-width:420px}#sheet{top:auto}}
+</style>
+<script src="/assets/maplibre/maplibre-gl.js"></script><meta name="robots" content="noindex, nofollow">
+</head><body>
+<div id="map" role="application" aria-label="Map of shops near you"></div>
+<header id="top" class="gl"><div class="tt"><a class="bk" id="back" href="/" aria-label="Back">‹</a><h1 style="font-size:16px">Shops near you</h1></div>
+<div class="where" id="where">📍 Finding where you are…</div><div class="chips" id="chips" role="group" aria-label="Kind of shop"></div></header>
+<div id="ctl"><div class="tg gl" role="group" aria-label="Map view"><button id="d2">2D</button><button id="d3">3D</button></div>
+<button class="cmp gl" id="north" aria-label="Face north"><svg viewBox="0 0 24 24"><path d="M12 3l5 16-5-4-5 4z" fill="#E5484D"/></svg></button></div>
+<a id="gm" class="gl" target="_blank" rel="noopener">🗺 Google Maps ›</a>
+<section id="sheet" class="gl" aria-label="Shops list"><button class="grab" id="grab" aria-label="Show or hide the list"></button>
+<div class="st" id="count">Loading…</div><div id="list"></div><p class="note" id="note"></p><p class="note cred">Map: <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Powered by Geoapify</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p></section>
+<section id="card" class="gl" aria-live="polite"></section>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askt"><div class="box gl"><h3 id="askt">Where should we look?</h3>
+<p>We use your spot only to find shops while the map is open. We never save your exact spot.</p>
+<button class="btn main" id="useme" style="width:100%">📍 Use my location</button>
+<input id="zin" inputmode="numeric" maxlength="5" placeholder="ZIP" aria-label="ZIP code">
+<div class="btns"><button class="btn main" id="zgo">Show shops near this ZIP</button><button class="btn" id="zx">Cancel</button></div>
+<div class="err" id="zerr" aria-live="polite"></div></div></div>
+<script>
+(function(){
+var SB='https://psviaekoxhmwdijdnjjw.supabase.co', PK='sb_publishable_VWz6f0GXImnAGm-swjz30A_9XEjzb5F', KEY='';
+var q=new URLSearchParams(location.search);
+var KINDS=[['repair','Repair'],['tires','Tires'],['dealer','Dealers'],['body','Body'],['wash','Car wash'],['gas','Gas']];
+var CV_KINDS={repair:['repair','mobile_mech'],tires:['tires'],dealer:['dealer'],body:['body','glass'],wash:['wash','mobile_wash','detail'],gas:[]};
+var OSM_CAT={repair:'service.vehicle.repair',tires:'service.vehicle.repair',body:'service.vehicle.repair',dealer:'commercial.vehicle',wash:'service.vehicle.car_wash',gas:'service.vehicle.fuel'};
+var OSM_WORD={tires:/tire|tyre|llanta|wheel/i,body:/collision|body|paint|glass|dent/i};
+var WORD={repair:'repair shops',tires:'tire shops',dealer:'car dealers',body:'body shops',wash:'car washes',gas:'gas stations'};
+var GQ={repair:'auto repair',tires:'tire shop',dealer:'car dealers',body:'auto body shop',wash:'car wash',gas:'gas station'};
+var kind=KINDS.some(function(k){return k[0]===q.get('kind');})?q.get('kind'):'repair';
+var here=null, place='', map=null, markers=[], shops=[], sel=null, styleCache={};
+var $=function(s){return document.querySelector(s);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var low=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+var d3=localStorage.getItem('carvessa:map3d'); d3=d3===null?!low:d3==='1';
+
+// --- sun: dark between sunset and sunrise where the map is (NOAA short form) ---
+function sunTimes(lat,lon,d){var r=Math.PI/180,n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1+((d.getUTCHours()-12)/24)),
+ eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g)),
+ de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g),
+ ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r,
+ up=720-4*(lon+ha)-eq, dn=720-4*(lon-ha)-eq, mid=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+ return {up:new Date(mid+up*6e4),down:new Date(mid+dn*6e4)};}
+function isNight(){var p=here||{lat:33.749,lon:-84.388},t=new Date(),s=sunTimes(p.lat,p.lon,t);
+ if(q.get('look')==='night')return true; if(q.get('look')==='day')return false; return t<s.up||t>s.down;}
+
+// --- our skin (picture 510) painted over the free vector map style ---
+var SKIN={day:{bg:'#F3F6FB',water:'#D6E8FB',park:'#DDF3E8',land:'#EEF2F8',street:'#FFFFFF',casing:'#E2E8F2',big:'#F6E3A8',glow:'#F6D88A',bld:'#FFFFFF',bldSide:'#DCE5F2',label:'#5F6B7A',bigLabel:'#7A6A3A',halo:'#F3F6FB',route:'#1F5FBF',sky:'#BFD9FF'},
+ night:{bg:'#070C1E',water:'#0D1C3A',park:'#0F2A26',land:'#0A1128',street:'#1A2244',casing:'#111834',big:'#E8C985',glow:'#E8C985',bld:'#1E2A55',bldSide:'#121A3A',label:'#8E9AB8',bigLabel:'#F2DBA0',halo:'#070C1E',route:'#8FF0C8',sky:'#1B2350'}};
+function skin(base,n){var S=n?SKIN.night:SKIN.day, st=JSON.parse(JSON.stringify(base)), out=[];
+ st.layers.forEach(function(l){var id=l.id, sl=l['source-layer']||'', t=l.type; l.paint=l.paint||{}; l.layout=l.layout||{};
+  if(t==='background'){l.paint['background-color']=S.bg;out.push(l);return;}
+  if(sl==='poi'||sl==='aerodrome_label'||sl==='aeroway'||sl==='boundary'||sl==='water_name'||sl==='waterway'&&t==='symbol')return;   // no other companies' icons, fewer labels
+  if(sl==='building')return;   // our own 3D buildings below
+  if(sl==='water'){if(t==='fill')l.paint['fill-color']=S.water;out.push(l);return;}
+  if(sl==='waterway'){if(t==='line')l.paint['line-color']=S.water;out.push(l);return;}
+  if(sl==='park'||/park|wood|grass|forest/.test(id)){if(t==='fill'){l.paint['fill-color']=S.park;delete l.paint['fill-pattern'];l.paint['fill-opacity']=1;}if(t==='line')return;if(t==='symbol')return;out.push(l);return;}
+  if(sl==='landcover'||sl==='landuse'){if(t==='fill'){l.paint['fill-color']=S.land;delete l.paint['fill-pattern'];l.paint['fill-opacity']=.6;}else return;out.push(l);return;}
+  if(sl==='transportation'){if(t!=='line'){return;}
+   var major=/motorway|trunk|primary/.test(id), casing=/casing/.test(id);
+   if(/rail|ferry|aeroway|path|track|pier/.test(id)&&!major){ if(/path|pier/.test(id)){l.paint['line-color']=S.casing;delete l.paint['line-dasharray'];out.push(l);} return; }
+   l.paint['line-color']=casing?S.casing:(major?S.big:S.street); delete l.paint['line-pattern'];
+   if(casing&&n)return; out.push(l); return;}
+  if(sl==='transportation_name'){if(t!=='symbol')return; l.paint['text-color']=S.bigLabel; l.paint['text-halo-color']=S.halo; l.paint['text-halo-width']=1.4; l.layout['text-transform']='uppercase'; l.layout['text-letter-spacing']=.06;
+   l.filter=['all',l.filter||['has','name'],['in','class','motorway','trunk','primary','secondary']]; out.push(l); return;}
+  if(sl==='place'){if(t!=='symbol')return; l.paint['text-color']=S.label; l.paint['text-halo-color']=S.halo; l.paint['text-halo-width']=1.4; out.push(l); return;}
+  out.push(l);
+ });
+ // big-road glow (night: gold light like our footer city)
+ var gl={id:'cv-glow',type:'line',source:'default','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary'],true,false],paint:{'line-color':S.glow,'line-blur':8,'line-width':['interpolate',['linear'],['zoom'],12,6,17,26],'line-opacity':n?.45:.35}};
+ var bi=out.findIndex(function(l){return l['source-layer']==='transportation';}); out.splice(bi<0?out.length:bi,0,gl);
+ // 3D buildings (render_height from the map data)
+ out.push({id:'cv-bld',type:'fill-extrusion',source:'default','source-layer':'building',minzoom:13,filter:['!=',['get','hide_3d'],true],
+  paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,S.bldSide,60,S.bld],
+   'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':n?.92:.95,'fill-extrusion-vertical-gradient':true}});
+ st.layers=out; st.sky={'sky-color':S.sky,'horizon-color':n?'#121A3A':'#EEF4FC','fog-color':n?'#0A1128':'#EEF4FC','sky-horizon-blend':.6};
+ return st;}
+
+function setLook(){var n=isNight(); document.body.classList.toggle('night',n);
+ if(!map||!styleCache.base)return; var want=n?'night':'day'; if(map._cvLook===want)return; map._cvLook=want;
+ map.setStyle(skin(styleCache.base,n)); map.once('styledata',function(){ if(sel&&sel.route) drawRoute(sel.route); });}
+
+function controls(){ $('#d2').classList.toggle('on',!d3); $('#d3').classList.toggle('on',d3); document.body.classList.toggle('d3',d3);
+ if(map){ map.easeTo({pitch:d3?60:0,bearing:d3?-17:0,duration:low?0:900}); if(map.getLayer('cv-bld')) map.setLayoutProperty('cv-bld','visibility',d3?'visible':'none'); } }
+
+function chips(){ $('#chips').innerHTML=KINDS.map(function(k){return '<button class="chip'+(k[0]===kind?' on':'')+'" data-k="'+k[0]+'" aria-pressed="'+(k[0]===kind)+'">'+k[1]+'</button>';}).join('');
+ document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){kind=b.dataset.k;chips();closeCard();load();};}); gmLink(); }
+
+function gmLink(){ var c=here||{lat:33.749,lon:-84.388}; $('#gm').href='https://www.google.com/maps/search/'+encodeURIComponent(GQ[kind])+'/@'+c.lat+','+c.lon+',14z'; }
+
+function miles(a,b){var r=Math.PI/180,d=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 3958.8*2*Math.asin(Math.sqrt(d));}
+function ini(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
+
+async function carvessaShops(){ var ks=CV_KINDS[kind]; if(!ks.length)return [];
+ var c=here, dl=0.5, dn=0.6; var u=SB+'/rest/v1/businesses?select=id,slug,name,kind,city,address,phone,website,lat,lon,logo,founding,wait_min,wait_at&status=eq.live&kind=in.('+ks.join(',')+')&lat=gte.'+(c.lat-dl)+'&lat=lte.'+(c.lat+dl)+'&lon=gte.'+(c.lon-dn)+'&lon=lte.'+(c.lon+dn)+'&limit=60';
+ try{var r=await fetch(u,{headers:{apikey:PK}}); if(!r.ok)return []; var a=await r.json();
+  return a.filter(function(b){return b.lat&&!/^demo-|carvessa-demo/.test(b.slug||'');}).map(function(b){return {cv:1,id:b.id,slug:b.slug,name:b.name,addr:b.address||b.city||'',phone:b.phone,web:b.website,lat:+b.lat,lon:+b.lon,logo:b.logo,wait:b.wait_min,waitAt:b.wait_at};});}catch(e){return [];}}
+
+async function otherShops(){ var c=here, k='carvessa:osm:'+kind+':'+c.lat.toFixed(2)+','+c.lon.toFixed(2), hit=sessionStorage.getItem(k);
+ if(hit) try{return JSON.parse(hit);}catch(e){}
+ var u='https://api.geoapify.com/v2/places?categories='+OSM_CAT[kind]+'&filter=circle:'+c.lon+','+c.lat+',8000&bias=proximity:'+c.lon+','+c.lat+'&limit=60&apiKey='+KEY;
+ try{var r=await fetch(u); var d=await r.json(); var a=(d.features||[]).map(function(f){var p=f.properties;return {name:p.name,addr:[p.housenumber,p.street].filter(Boolean).join(' ')||p.address_line2||'',city:p.city,phone:p.contact&&p.contact.phone||p.datasource&&p.datasource.raw&&p.datasource.raw.phone||'',web:p.website||'',hours:p.opening_hours||'',lat:p.lat,lon:p.lon};})
+   .filter(function(s){return s.name&&(!OSM_WORD[kind]||OSM_WORD[kind].test(s.name));});
+  if(kind==='repair') a=a.filter(function(s){return !/car wash|collision|tint/i.test(s.name);});
+  sessionStorage.setItem(k,JSON.stringify(a)); return a;}catch(e){return null;}}
+
+function same(a,b){return miles(a,b)<0.05||(a.name&&b.name&&a.name.toLowerCase().replace(/[^a-z0-9]/g,'')===b.name.toLowerCase().replace(/[^a-z0-9]/g,''));}
+
+async function load(){ $('#count').textContent='Looking for '+WORD[kind]+'…'; $('#list').innerHTML='';
+ var both=await Promise.all([carvessaShops(),otherShops()]), cv=both[0], ot=both[1]||[];
+ ot=ot.filter(function(o){return !cv.some(function(c){return same(c,o);});});
+ shops=cv.concat(ot).map(function(s){s.d=miles(here,s);return s;}).filter(function(s){return s.d<=6;});
+ shops.sort(function(a,b){return (b.cv||0)-(a.cv||0)||a.d-b.d;});
+ drawPins(); drawList(both[1]===null);
+ if(shops.length){ var b=new maplibregl.LngLatBounds([here.lon,here.lat],[here.lon,here.lat]); var near=shops.filter(function(s){return s.d<=1.5;}).slice(0,4); if(!near.length) near=shops.slice(0,1); near.forEach(function(s){b.extend([s.lon,s.lat]);}); fitTo(b,Math.round(innerHeight-$('#sheet').getBoundingClientRect().top)+20,d3?14.9:14.2); } }
+
+function drawPins(){ markers.forEach(function(m){m.remove();}); markers=[];
+ shops.forEach(function(s,i){ var el=document.createElement('button'); el.className='mk '+(s.cv?'cv':'ot'); el.setAttribute('aria-label',(s.cv?'Carvessa shop: ':'')+s.name);
+  if(s.cv) el.innerHTML='<span class="ring"></span><span class="dotc">★</span>';
+  el.onclick=function(e){e.stopPropagation();openCard(i);};
+  markers.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([s.lon,s.lat]).addTo(map)); s.el=el; });
+ if(here){ if(window._me) window._me.remove(); var me=document.createElement('div'); me.className='me'; me.innerHTML='<i></i>'; window._me=new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(map); } }
+
+function mi(d){return d<0.1?'nearby':(d<10?d.toFixed(1):Math.round(d))+' mi';}
+function waitOk(s){return s.wait!=null&&s.waitAt&&(Date.now()-new Date(s.waitAt))<2*36e5;}
+function drawList(fail){ var n=shops.length, c=shops.filter(function(s){return s.cv;}).length;
+ $('#count').innerHTML=n?n+' '+WORD[kind]+' <span>Closest first</span>':'No '+WORD[kind]+' found here';
+ $('#list').innerHTML = n ? shops.slice(0,40).map(function(s,i){return '<button class="it" data-i="'+i+'"><span class="lg'+(s.cv?' cv':'')+'">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><span style="min-width:0"><span class="n">'+esc(s.name)+(s.cv?'<span class="tag">★ CARVESSA</span>':'')+'</span><span class="m" style="display:block">'+esc(s.cv&&waitOk(s)?(s.wait<=0?'No wait right now':'Wait about '+s.wait+' min'):(s.addr||s.city||''))+'</span></span><span class="r">'+mi(s.d)+'</span></button>';}).join('')
+  : '<p class="empty">'+(fail?'We couldn\'t load nearby shops right now. Try again, or see them on Google Maps.':'Try another kind of shop, or see more on Google Maps.')+'</p>';
+ $('#note').textContent = c ? 'Gold ★ = on Carvessa. Gray = other shops near you from the free map. No business pays to be higher on this list.' : 'Gray = shops near you from the free map. No Carvessa shops here yet. No business pays to be higher on this list.';
+ document.querySelectorAll('.it').forEach(function(b){b.onclick=function(){openCard(+b.dataset.i);};}); }
+
+function gmapsFor(s){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.name+' '+(s.addr||'')+' '+(s.city||''));}
+function dirFor(s){return 'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon+'&travelmode='+(s.d<0.8?'walking':'driving');}
+function openCard(i){ var s=shops[i]; if(!s)return; if(sel&&sel.el)sel.el.classList.remove('sel'); sel=s; s.el&&s.el.classList.add('sel');
+ $('#sheet').style.display='none'; var c=$('#card'); c.classList.add('on');
+ var tel=String(s.phone||'').replace(/[^\d+]/g,'');
+ c.innerHTML='<button class="cx" aria-label="Close">✕</button><div style="display:flex;gap:10px;align-items:center"><span class="lg'+(s.cv?' cv':'')+'" style="width:44px;height:44px">'+(s.cv&&s.logo?'<img alt="" src="'+esc(s.logo)+'">':esc(ini(s.name)))+'</span><div style="min-width:0;padding-right:30px"><h3>'+esc(s.name)+'</h3><div class="cm">'+esc(s.addr||'')+(s.city&&!s.cv?' · '+esc(s.city):'')+' · '+mi(s.d)+'</div></div></div>'
+  +(s.cv?'<div style="margin-top:8px"><span class="tag" style="margin:0">✓ ON CARVESSA</span>'+(waitOk(s)?'<span class="tag g">'+(s.wait<0?'No walk-ins today':s.wait===0?'No wait right now':'Wait about '+s.wait+' min')+'</span>':'')+'</div>':(s.hours?'<div class="cm" style="margin-top:6px">Hours: '+esc(s.hours)+' <span style="opacity:.75">(from the map, may be out of date)</span></div>':''))
+  +'<div class="route" id="rt">Finding the route…</div>'
+  +'<div class="btns">'+(s.cv?'<a class="btn main" href="/shops/?b='+encodeURIComponent(s.slug)+'&src=map">See their page</a>':'')+(tel?'<a class="btn'+(s.cv?'':' main')+'" href="tel:'+tel+'">Call</a>':'')+'<a class="btn'+(!s.cv&&!tel?' main':'')+'" href="'+dirFor(s)+'" target="_blank" rel="noopener">Directions</a>'+(!s.cv&&s.web?'<a class="btn" href="'+esc(s.web)+'" target="_blank" rel="noopener nofollow">Website</a>':'')+'</div>'
+  +(s.cv?'':'<div class="inv">This shop isn\'t on Carvessa yet, so no prices or booking here. <a href="/business/">Know them? Tell them it\'s free ›</a></div><a class="gmrow" href="'+gmapsFor(s)+'" target="_blank" rel="noopener">See it on Google Maps (photos, reviews) ›</a>');
+ c.insertAdjacentHTML('beforeend','<p class="note cred">'+$('#sheet .cred').innerHTML+'</p>'); c.querySelector('.cx').onclick=closeCard;
+ map.easeTo({center:[(s.lon+here.lon)/2,(s.lat+here.lat)/2],duration:low?0:700});
+ route(s);}
+function closeCard(){ $('#card').classList.remove('on'); $('#sheet').style.display=''; if(sel&&sel.el)sel.el.classList.remove('sel'); sel=null; if(map&&map.getSource('cv-route')) map.getSource('cv-route').setData({type:'FeatureCollection',features:[]}); }
+
+async function route(s){ var mode=s.d<0.8?'walk':'drive';
+ try{ var r=await fetch('https://api.geoapify.com/v1/routing?waypoints='+here.lat+','+here.lon+'|'+s.lat+','+s.lon+'&mode='+mode+'&apiKey='+KEY); var d=await r.json(); var f=d.features&&d.features[0]; if(!f||sel!==s)return;
+  s.route=f.geometry; drawRoute(f.geometry); var m=Math.max(1,Math.round(f.properties.time/60));
+  var el=$('#rt'); if(el) el.textContent=(mode==='walk'?'About '+m+' min walk':'About '+m+' min drive')+' · '+(f.properties.distance/1609.34).toFixed(1)+' mi';
+  var b=new maplibregl.LngLatBounds(); (f.geometry.type==='MultiLineString'?f.geometry.coordinates.flat():f.geometry.coordinates).forEach(function(p){b.extend(p);});
+  fitTo(b,330);
+ }catch(e){ var el=$('#rt'); if(el) el.textContent=''; } }
+function fitTo(b,bottom,minZ){ var cam=map.cameraForBounds(b,{padding:{top:Math.round($('#top').getBoundingClientRect().bottom)+30,bottom:bottom,left:40,right:70},maxZoom:16.3}); if(!cam)return; map.easeTo({center:cam.center,zoom:Math.max(minZ||13.8,Math.min(cam.zoom-(d3?0.35:0),16.3)),pitch:d3?58:0,bearing:d3?-17:0,duration:low?0:850}); }
+function drawRoute(g){ var n=isNight(), col=n?SKIN.night.route:SKIN.day.route, data={type:'FeatureCollection',features:[{type:'Feature',geometry:g,properties:{}}]};
+ if(map.getSource('cv-route')){map.getSource('cv-route').setData(data);return;}
+ map.addSource('cv-route',{type:'geojson',data:data});
+ map.addLayer({id:'cv-route-glow',type:'line',source:'cv-route',paint:{'line-color':col,'line-width':12,'line-blur':8,'line-opacity':.45},layout:{'line-cap':'round','line-join':'round'}});
+ map.addLayer({id:'cv-route',type:'line',source:'cv-route',paint:{'line-color':col,'line-width':4.5,'line-dasharray':[0.2,2]},layout:{'line-cap':'round','line-join':'round'}}); }
+
+// --- where to look: link, saved ZIP, phone location (only if already allowed), city from the connection, else Atlanta ---
+async function zipSpot(z){ try{var r=await fetch('https://api.geoapify.com/v1/geocode/search?text='+z+'&type=postcode&filter=countrycode:us&limit=1&apiKey='+KEY); var d=await r.json(); var f=d.features&&d.features[0]; if(!f)return null; return {lat:f.properties.lat,lon:f.properties.lon,name:(f.properties.city||'')+(f.properties.state_code?', '+f.properties.state_code:'')||z};}catch(e){return null;} }
+async function ipCity(){ try{var c=new AbortController(); setTimeout(function(){c.abort();},1800); var r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en',{signal:c.signal}); var d=await r.json(); if(d.countryCode!=='US'||!d.latitude)return null; return {lat:d.latitude,lon:d.longitude,name:(d.city||d.locality||'')+(d.principalSubdivisionCode?', '+d.principalSubdivisionCode.replace('US-',''):''),guess:1};}catch(e){return null;} }
+function locate(){ return new Promise(function(ok){ if(!navigator.geolocation)return ok(null); navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,name:'your location',me:1});},function(){ok(null);},{enableHighAccuracy:false,timeout:12000,maximumAge:600000}); }); }
+async function start(){
+ var lat=parseFloat(q.get('lat')), lon=parseFloat(q.get('lon')), z=(q.get('zip')||'').trim();
+ if(isFinite(lat)&&isFinite(lon)) here={lat:lat,lon:lon,name:q.get('place')||'this area'};
+ if(!here&&/^\d{5}$/.test(z)) here=await zipSpot(z);
+ if(!here){ var sz=localStorage.getItem('carvessa:mapzip'); if(/^\d{5}$/.test(sz||'')) here=await zipSpot(sz); }
+ if(!here&&navigator.permissions){ try{var p=await navigator.permissions.query({name:'geolocation'}); if(p.state==='granted') here=await locate();}catch(e){} }
+ if(!here) here=await ipCity();
+ if(!here) here={lat:33.7810,lon:-84.3863,name:'Midtown, Atlanta',guess:1};
+ whereLine(); setLook(); go(); }
+function whereLine(){ $('#where').innerHTML='📍 '+(here.me?'Near <b>your location</b>':(here.guess?'Near <b>'+esc(here.name)+'</b> (a guess)':'Near <b>'+esc(here.name)+'</b>'))+' <button id="chg">Change</button>'; $('#chg').onclick=openAsk; gmLink(); }
+function openAsk(){ $('#ask').classList.add('on'); $('#zin').value=''; $('#zerr').textContent=''; $('#zin').focus(); }
+function moveTo(p){ here=p; whereLine(); closeCard(); map.flyTo({center:[p.lon,p.lat],zoom:14.8,duration:low?0:1200}); load(); }
+
+async function go(){
+ var r=await fetch('https://maps.geoapify.com/v1/styles/osm-bright/style.json?apiKey='+KEY); styleCache.base=await r.json();
+ var n=isNight(); map=new maplibregl.Map({container:'map',style:skin(styleCache.base,n),center:[here.lon,here.lat],zoom:14.6,pitch:d3?60:0,bearing:d3?-17:0,maxPitch:70,attributionControl:false,dragRotate:true,touchPitch:true});
+ map._cvLook=n?'night':'day';
+ map.on('load',function(){ controls(); load(); });
+ map.on('rotate',function(){ $('#north').style.transform='rotate('+(-map.getBearing())+'deg)'; });
+ map.on('click',function(){ if(sel) closeCard(); });
+ setInterval(setLook,60000); }
+
+function layout(){ var t=$('#top').getBoundingClientRect(); $('#ctl').style.top=(t.bottom+10)+'px'; var s=$('#sheet').getBoundingClientRect(); $('#gm').style.top=Math.max(t.bottom+110,(s.top||innerHeight)-52)+'px'; }
+document.addEventListener('DOMContentLoaded',function(){
+ chips(); controls(); layout(); addEventListener('resize',layout); new ResizeObserver(layout).observe($('#sheet'));
+ $('#d2').onclick=function(){d3=false;localStorage.setItem('carvessa:map3d','0');controls();};
+ $('#d3').onclick=function(){d3=true;localStorage.setItem('carvessa:map3d','1');controls();};
+ $('#north').onclick=function(){map&&map.easeTo({bearing:0,duration:low?0:600});};
+ $('#grab').onclick=function(){$('#sheet').classList.toggle('min');layout();};
+ $('#back').onclick=function(e){ if(history.length>1){e.preventDefault();history.back();} };
+ $('#useme').onclick=async function(){ $('#zerr').textContent='Finding you…'; var p=await locate(); if(!p){$('#zerr').textContent='We couldn\'t get your location. Type your ZIP instead.';return;} $('#ask').classList.remove('on'); moveTo(p); };
+ $('#zgo').onclick=async function(){ var z=$('#zin').value.trim(); if(!/^\d{5}$/.test(z)){$('#zerr').textContent='Please type a 5-digit ZIP.';return;} var p=await zipSpot(z); if(!p){$('#zerr').textContent='We couldn\'t find that ZIP.';return;} localStorage.setItem('carvessa:mapzip',z); $('#ask').classList.remove('on'); moveTo(p); };
+ $('#zx').onclick=function(){$('#ask').classList.remove('on');};
+ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if($('#ask').classList.contains('on'))$('#ask').classList.remove('on'); else if(sel)closeCard(); } });
+ if(!KEY||KEY.indexOf('__')===0){ fetch(SB+'/rest/v1/rpc/map_key',{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json();}).then(function(k){KEY=typeof k==='string'?k:'';if(KEY)start();else $('#count').textContent='The map is off right now.';}).catch(function(){$('#count').textContent='The map is off right now.';}); }
+ else start();
+});
+})();
+</script></body></html>
