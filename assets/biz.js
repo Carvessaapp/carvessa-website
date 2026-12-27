@@ -2050,6 +2050,15 @@
             return '<div class="hq-card hq-plan"><b>Your plan · ' + t + '</b><p class="hq-fine" style="margin:4px 0 0">' + w + '</p>' +
               (allowed(cur, 'plan') ? '<button type="button" class="bz-btn soft bz-small" style="margin-top:10px" data-go="plan">See plans ›</button>' : '') + '</div>';
           })() +
+          // Picture 513 A + C (Dec 27, 2026): counter card + ready text message that bring drivers back, once the page is live.
+          (cur.status === 'live' ? (function () {
+            var u = 'carvessa.app/b/' + cur.slug, en = 'Your car is ready! Free tip: check your car’s recalls and next service on Carvessa (English y español): ' + u + '?src=text',
+              es = '¡Su carro está listo! Revise gratis los llamados a revisión y su próximo servicio en Carvessa: ' + u + '?src=text';
+            return '<div class="hq-card hq-cc"><b>Bring customers back for free</b><p class="hq-fine" style="margin:4px 0 0">Put a counter card on your front desk, or add one line to the text you send when a car is ready. Drivers check their car for free and find you again. Your report counts them (no names).</p>' +
+              '<div class="bz-row" style="margin-top:10px"><a class="bz-btn soft bz-small" href="/business/flyer/?card=' + encodeURIComponent(cur.slug) + '">' + icon('print', 16) + 'Print counter card</a></div>' +
+              '<label class="bz-f" style="margin-top:12px"><span>Text message · English</span><textarea class="cc-t" readonly rows="3">' + esc(en) + '</textarea></label><button type="button" class="bz-btn soft bz-small" data-cc="0">Copy English text</button>' +
+              '<label class="bz-f" style="margin-top:10px"><span>Text message · Spanish</span><textarea class="cc-t" readonly rows="3" lang="es">' + esc(es) + '</textarea></label><button type="button" class="bz-btn soft bz-small" data-cc="1">Copy Spanish text</button></div>';
+          })() : '') +
           // Picture 484 piece 1: the Founding Shop window sign, once the page is live.
           (cur.founding && cur.status === 'live' ? '<div class="hq-card hq-fsg"><b>★ You’re a Founding Atlanta Shop</b><p class="hq-fine" style="margin:4px 0 0">Print your “Find us on Carvessa” sign for your door or counter. Its QR code opens your page, in English and Spanish.</p><a class="bz-btn soft bz-small" style="margin-top:10px" href="/business/flyer/?founding=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 16) + 'Print my Founding Shop sign</a></div>' : '');
         el.querySelector('#hqShare').onclick = sharePage;
@@ -2057,6 +2066,8 @@
         var lbox = el.querySelector('#hqLine'); if (lbox) lineCard(lbox);
         closedCard(el.querySelector('#hqClosed'));
         el.onclick = function (e) {
+          var cc = e.target.closest('[data-cc]'); if (cc) { var ta = el.querySelectorAll('.cc-t')[Number(cc.getAttribute('data-cc'))]; var done = function () { cc.textContent = '✓ Copied'; setTimeout(function () { cc.textContent = cc.getAttribute('data-cc') === '0' ? 'Copy English text' : 'Copy Spanish text'; }, 1600); };
+            if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand('copy'); done(); }); else { ta.select(); document.execCommand('copy'); done(); } return; }
           var c = e.target.closest('[data-chat]'); if (c) { go('messages', c.getAttribute('data-chat')); return; }
           var k = e.target.closest('[data-kpi]');
           if (k) {
@@ -2611,7 +2622,7 @@
           '<div class="rp-ax"><span>' + dayTxt(d.from) + '</span><span>Most: ' + dayTxt(peak.d) + ' · ' + max + '</span><span>' + dayTxt(d.to) + '</span></div>' +
           '<details class="rp-tbl"><summary>See the numbers</summary><table><tr><th>Day</th><th>Visits</th></tr>' + daily.map(function (x) { return '<tr><td>' + dayTxt(x.d) + '</td><td>' + x.v + '</td></tr>'; }).join('') + '</table></details>'
           : '<p class="hq-fine">No visits yet this month. Share your link on Google, Instagram and your receipts.</p>';
-        var SRC = [['app', 'Carvessa app'], ['google', 'Google'], ['carvessa', 'carvessa.app'], ['qr', 'Your QR flyer'], ['direct', 'Direct link'], ['other', 'Other websites']];
+        var SRC = [['app', 'Carvessa app'], ['google', 'Google'], ['carvessa', 'carvessa.app'], ['qr', 'Your QR flyer'], ['card', 'Your counter card'], ['text', 'Your text messages'], ['direct', 'Direct link'], ['other', 'Other websites']];
         var so = d.sources || {}, sTot = SRC.reduce(function (a, x) { return a + (Number(so[x[0]]) || 0); }, 0);
         var srcHtml = sTot ? '<div class="rp-rank">' + SRC.filter(function (x) { return so[x[0]]; }).sort(function (a, b) { return so[b[0]] - so[a[0]]; }).map(function (x) { var p = Math.round(so[x[0]] / sTot * 100); return '<div><span>' + x[1] + '</span><i style="width:' + Math.max(2, p) + '%"></i><b>' + p + '%</b></div>'; }).join('') + '</div><p class="hq-fine">' + sTot + ' visit' + (sTot === 1 ? '' : 's') + ' counted. Only counts, never who the person is.</p>'
           : '<p class="hq-fine">We started counting this on Dec 18, 2026. It fills in as people visit. Only counts, never who the person is.</p>';
@@ -3973,6 +3984,26 @@
     })();
     return;
   }
+  if (mode === 'flyer' && q.get('card')) {
+    // Counter card (picture 513 A, Dec 27, 2026): a 4×6 tent card for the front desk. Two copies on one Letter sheet;
+    // fold on the line so it stands. The QR opens the shop's page with src=card (counted, no names) and a free-car-check banner.
+    (async function () {
+      var b = (await sb.from('businesses').select(PUB).eq('slug', q.get('card')).maybeSingle()).data;
+      if (!b) { root.innerHTML = '<div class="bz"><h1>This card isn’t available</h1><p class="lead">Your page must be live first.</p><a class="bz-btn" href="/business/edit/">Open Business HQ</a></div>'; return; }
+      var url = 'https://carvessa.app/b/' + b.slug + '?src=card', qr = window.qrcode ? window.qrcode(0, 'M') : null;
+      if (qr) { qr.addData(url); qr.make(); }
+      var qs = qr ? qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) : '';
+      var face = function () {
+        return '<div class="cc-face"><div class="cc-shop">' + esc(b.name).toUpperCase() + ' RECOMMENDS</div><h1>Check your car for free</h1><p class="cc-es" lang="es">Revise su carro gratis · en español</p>' +
+          '<div class="cc-qr">' + qs + '</div><ul><li>Open recalls on your exact car (free repairs)</li><li>What a warning light means, step by step</li><li>When your next oil change is due</li></ul>' +
+          '<div class="cc-ft"><span class="fy-logo">CAR<i>V</i>essa</span><span>Scan with your phone camera · Escanee con la cámara</span></div></div>';
+      };
+      root.innerHTML = '<div class="fy-tools"><div class="ls-tip"><b>Print on regular paper, cut on the outside line, and fold on the middle line so it stands on your counter.</b><span>Scan it once with your phone to test it.</span></div><div class="bz-row"><button type="button" class="bz-btn" onclick="window.print()">' + icon('print', 18) + 'Print card</button><a class="bz-btn soft" href="/business/edit/">Back to Business HQ</a></div><p class="hq-fine" style="margin:6px 0 0">Want a PDF? Tap Print, then pick “Save as PDF”.</p></div>' +
+        '<div class="cc-sheet"><div class="cc-half cc-flip">' + face() + '</div><div class="cc-fold">fold here · doble aquí</div><div class="cc-half">' + face() + '</div></div>';
+      document.body.classList.add('ls-printing');
+    })();
+    return;
+  }
   if (mode === 'flyer' && q.get('founding')) {
     // Founding Shop window sign (picture 484 piece 1, Dec 24, 2026): "Find us on Carvessa", English and Spanish,
     // the gold Founding Shop badge and a QR code that opens their own page (counted as a QR visit).
@@ -4077,7 +4108,7 @@
       // Where they came from (picture 425): one count per visit, never who the person is.
       (function () {
         var sk = 'cv:src:' + b.id; try { if (sessionStorage.getItem(sk)) return; sessionStorage.setItem(sk, '1'); } catch (e) { /* fine */ }
-        var sp = (q.get('src') || '').toLowerCase(), ref = document.referrer || '', src = /^(app|qr)$/.test(sp) ? sp : '';
+        var sp = (q.get('src') || '').toLowerCase(), ref = document.referrer || '', src = /^(app|qr|card|text)$/.test(sp) ? sp : '';
         if (!src) { if (!ref) src = 'direct'; else { var rh = ''; try { rh = new URL(ref).hostname; } catch (e) { rh = ''; } src = /(^|\.)google\./i.test(rh) ? 'google' : /(^|\.)carvessa\.app$/i.test(rh) ? 'carvessa' : 'other'; } }
         if (b.status === 'live') sb.rpc('business_count_src', { b: b.id, s: src }).then(function () {}, function () {});
       })();
@@ -4261,8 +4292,12 @@
           return '<div class="lc-row' + (here ? ' here' : '') + '"><div><b>' + esc(locLabel(x)) + (here ? ' <em>You’re here</em>' : '') + '</b><small>' + esc([x.address, x.city].filter(Boolean).join(', ')) + '</small>' + (os ? '<small class="' + (os.open ? 'open' : 'closed') + '">' + esc(os.text) + '</small>' : '') + '</div>' +
             '<div class="lc-acts">' + (xt ? '<a class="sp-btn soft" href="tel:' + esc(xt) + '"' + (here ? ' data-c="call"' : '') + ' aria-label="Call ' + esc(locLabel(x)) + '">' + icon('phone', 15) + 'Call</a>' : '') + '<a class="sp-btn soft" href="' + dir + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(locLabel(x)) + '">' + icon('pin', 15) + 'Directions</a>' + (here ? '' : '<a class="sp-btn" href="/shops/?b=' + encodeURIComponent(x.slug) + '" aria-label="Open the ' + esc(locLabel(x)) + ' page">Open</a>') + '</div></div>';
         }).join('') + '<div class="shop-note">Same services and prices at every location unless the shop says so.</div></div>' : '';
+      // Picture 513 A + C (Dec 27, 2026): drivers who scanned the shop's counter card or tapped the link in its text message
+      // see a 'free car check' banner that opens Carvessa (the web app until the store app is out).
+      var fromCard = /^(card|text)$/.test((q.get('src') || '').toLowerCase()) && !isOwner;
+      var cardBan = fromCard ? '<div class="cc-ban"><div class="s2-in"><div><b>' + esc(b.name) + ' recommends a free car check</b><span lang="es">Revise su carro gratis · en español</span><small>Open recalls on your car, what a warning light means, and when your next oil change is due.</small></div><a class="sp-btn" href="/try/?ref=' + encodeURIComponent(b.slug) + '">Check my car free →</a></div></div>' : '';
       root.innerHTML =
-        '<header class="s2-top"><div class="s2-in"><a class="s2-brand" href="#top">' + logoHtml(b, 's2-lo') + '<b>' + esc(b.name) + '</b></a>' +
+        cardBan + '<header class="s2-top"><div class="s2-in"><a class="s2-brand" href="#top">' + logoHtml(b, 's2-lo') + '<b>' + esc(b.name) + '</b></a>' +
           '<nav class="s2-menu" aria-label="Sections">' + tabsList.map(function (t) { return '<a href="#' + t[0] + '">' + t[1].replace(/ · \d+$/, '') + '</a>'; }).join('') + '</nav>' +
           '<div class="s2-cta">' + (tel ? '<a class="sp-btn soft s2-call" href="tel:' + esc(tel) + '" data-c="call" aria-label="Call ' + esc(b.phone) + '">' + icon('phone', 16) + '<span>' + esc(b.phone) + '</span></a>' : '') + mainBtn + (isOwner ? '<a class="sp-btn" href="/business/edit/">' + icon('wrench', 16) + 'Edit</a>' : '') + '</div></div></header>' +
         '<section class="s2-hero" id="top" style="background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.25) 70%),' + hv.css.replace(/"/g, "'") + '"><div class="s2-in"><div class="s2-hid">' +

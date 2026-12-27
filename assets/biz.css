@@ -1188,3 +1188,27 @@ button.shop-svc.pr-row{width:100%;font:inherit;color:inherit;background:transpar
 @media (max-width:420px){.hq-web-bars{display:none}.hq-web-n{font-size:34px}}
 /* Other kind (Dec 25, 2026) */
 .bz-other{margin:10px 0 0;padding:12px 14px;border:1.5px dashed #C9D3E3;border-radius:14px}.bz-other .bz-f{margin-bottom:8px}.bz-km small{display:block;font-size:13px;color:#4A5565;margin-top:6px}.bz-kmi{display:flex;align-items:center;gap:10px;font-size:14.5px}.bz-km .bz-btn{margin-top:10px}
+
+/* Picture 513 A + C (Dec 27, 2026): counter card print + free-car-check banner + HQ card */
+.cc-ban{background:linear-gradient(120deg,#1F5FBF,#5B7CFF);color:#fff;padding:12px 0}.cc-ban .s2-in{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cc-ban b{display:block;font-size:16px}.cc-ban span{display:block;font-size:13.5px;font-weight:800;opacity:.92}.cc-ban small{display:block;font-size:13px;opacity:.9;margin-top:2px}.cc-ban .sp-btn{background:#fff;color:#1F5FBF}
+.hq-cc .cc-t{width:100%;font:inherit;font-size:13.5px;border:1.5px solid #E1E8F3;border-radius:12px;padding:9px 11px;resize:none;background:#F7F9FC;color:#10151B}
+.cc-sheet{width:6in;margin:14px auto;background:#fff;color:#10151B}
+.cc-half{height:4in;box-sizing:border-box;border:1px dashed #C9D3E3;padding:.22in .3in;display:flex}.cc-flip{transform:rotate(180deg)}
+.cc-fold{text-align:center;font-size:9px;color:#8A94A6;border-top:1px dashed #8A94A6;margin:0;padding:2px 0;letter-spacing:1px}
+.cc-face{flex:1;display:grid;grid-template-columns:1.6in 1fr;grid-template-rows:auto auto auto 1fr auto;column-gap:.25in;border-top:8px solid #1F5FBF;padding-top:.12in;font-family:Manrope,Arial,sans-serif}
+.cc-shop{grid-column:1/-1;font-size:10px;font-weight:800;letter-spacing:1px;color:#5B6676}
+.cc-face h1{grid-column:1/-1;font-size:24px;line-height:1.1;margin:4px 0 2px}.cc-es{grid-column:1/-1;font-size:13px;font-weight:800;color:#1F5FBF;margin:0 0 6px}
+.cc-qr{grid-row:4;width:1.55in;height:1.55in}.cc-qr svg{width:100%;height:100%;display:block}
+.cc-face ul{grid-row:4;margin:0;padding-left:16px;font-size:12.5px;line-height:1.5;align-self:center}
+.cc-ft{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#5B6676;margin-top:4px}
+@media print{.cc-sheet{margin:0 auto}.fy-tools{display:none!important}}
+@media (max-width:640px){.cc-sheet{width:100%;transform-origin:top left}.cc-half{height:auto;min-height:3.6in}}
+/* the counter card always prints white with dark words (the aurora look would waste ink) */
+html body .cc-sheet{background:#fff!important;color:#10151B!important}
+html body .cc-sheet .cc-face{border-top-color:#1F5FBF!important}
+html body .cc-sheet .cc-face h1,html body .cc-sheet .cc-face li,html body .cc-sheet .cc-face b{color:#10151B!important}
+html body .cc-sheet .cc-shop,html body .cc-sheet .cc-ft,html body .cc-sheet .cc-fold{color:#5B6676!important}
+html body .cc-sheet .cc-es{color:#1F5FBF!important}
+html body .cc-sheet .fy-logo{color:#0E1014!important}html body .cc-sheet .fy-logo i{color:#9A7535!important}
+@media print{body.ls-printing,body.ls-printing main{background:#fff!important}body.ls-printing .au-bg,body.ls-printing .au-light{display:none!important}}
