@@ -21,7 +21,7 @@ body { background: transparent !important; color: var(--ink); }
 h1, h2, h3, h4, b, strong { color: var(--ink); }
 p, li, td, th, label, small { color: inherit; }
 a { color: var(--blue); }
-.logo .car { color: #fff; } .logo .essa, .logo .v { color: var(--blue); fill: var(--blue); }
+.logo .car { color: #fff; } html body .logo .essa, html body .logo em { color: #fff !important; } html body .logo .v, html body .logo svg { fill: #8FF0C8 !important; filter: drop-shadow(0 0 6px rgba(143,240,200,.8)) drop-shadow(0 0 16px rgba(143,240,200,.45)) !important; }
 
 /* glass: any light card or panel becomes frosted glass */
 [class*="card"], [class*="box"], [class*="panel"], .faq details, details, table, .sec, section > .in {

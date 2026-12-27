@@ -6,7 +6,7 @@
   --buyA:#2167CF; --buyB:#123A78; --gA:#9FE0BC; --gB:#FFFFFF; --acc:#9FE0BC; --knob:#2167CF;
   --helpA:#1E3A2F; --helpB:#0E1F17; --hacc:#9FE0BC; --hon:#0E1F17; --chat:#0A1611; --chip:#15291F; --chatline:#2A4A3C;
   --bandL1:#2167CF; --bandL2:#123A78; --bandR1:#FFE3C4; --bandR2:#FFB98A; --bandInk:#2A1608;
-  --logo:#9A7535; --navbtn:#10151B; --navbtnInk:#FFFFFF; --link:#2167CF; --tile:#F3F1EC; --vshadow:#E9D7AE;
+  --logo:#13A06B; --logoglow:drop-shadow(0 0 4px rgba(19,160,107,.35)); --navbtn:#10151B; --navbtnInk:#FFFFFF; --link:#2167CF; --tile:#F3F1EC; --vshadow:#E9D7AE;
   --font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
 }
@@ -25,9 +25,9 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--page);transition:background .4s}
 nav{display:flex;align-items:center;gap:6px;height:72px;position:relative}
 .logo{font-family:Michroma,sans-serif;font-size:19px;letter-spacing:.06em;display:flex;align-items:baseline;margin-right:18px;color:var(--ink)}
-.logo svg{width:.82em;height:.75em;margin:0 .07em 0 .1em;fill:var(--logo)}
-.logo em{font-style:normal;color:var(--logo)}
-.logo .tm{font-family:Manrope,system-ui,sans-serif;font-size:.42em;font-weight:700;letter-spacing:0;color:var(--logo);align-self:flex-start;margin:.1em 0 0 .12em;line-height:1}
+.logo svg{width:.82em;height:.75em;margin:0 .07em 0 .1em;fill:var(--logo);filter:var(--logoglow);overflow:visible}
+.logo em{font-style:normal;color:inherit}
+.logo .tm{font-family:Manrope,system-ui,sans-serif;font-size:.42em;font-weight:700;letter-spacing:0;color:inherit;opacity:.6;align-self:flex-start;margin:.1em 0 0 .12em;line-height:1}
 .mi{position:relative}
 .mi>button{background:none;border:0;color:var(--ink);font-weight:700;font-size:14.5px;padding:10px 12px;border-radius:10px;display:flex;gap:4px;align-items:center}
 .mi>button:hover,.mi.open>button{background:var(--soft)}
@@ -375,7 +375,7 @@ main:has(#join) .fcta{display:none}
 .fnight{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);padding:44px calc(50vw - 50%) 0;color:#fff;background:url(/assets/city/stars.svg) center top/1600px auto repeat-x,linear-gradient(#14213D,#0F1B33 55%,#0B1426)}
 .fnight .fcity{position:absolute;left:0;right:0;bottom:58px;height:400px;margin:0;z-index:-1;pointer-events:none;background:center bottom/cover no-repeat}
 .fnight footer.f4{margin-top:0;padding-bottom:236px}.fnight footer b{color:#fff}.fnight footer span,.fnight footer a{color:#C9D2E3}.fnight footer a:hover{color:#fff}
-.fnight .logo{color:#fff;--logo:#CDB38B}.fnight footer.f4 .socs .soc{background:#22345C;color:#fff}
+.fnight .logo{color:#fff;--logo:#8FF0C8;--logoglow:drop-shadow(0 0 6px rgba(143,240,200,.8)) drop-shadow(0 0 16px rgba(143,240,200,.45))}.fnight footer.f4 .socs .soc{background:#22345C;color:#fff}
 .fnight footer.f4 .fchips span{color:#E8C985;border-color:#3A4A70;background:rgba(20,33,61,.75)}
 .fnight .legalbar{color:#AEB8CC;border-top-color:rgba(255,255,255,.14);padding-bottom:22px;background:rgba(11,20,38,.86);box-shadow:0 0 0 100vmax rgba(11,20,38,.86);clip-path:inset(0 -100vmax -100vmax)}
 @media (max-width:760px){.fnight{padding-top:30px}.fnight .fcity{height:240px;bottom:110px}.fnight footer.f4{padding-bottom:236px}.fnight footer.f4 .fcol,.fnight footer.f4 .fcol:last-of-type{border-color:rgba(255,255,255,.14)}.fnight footer.f4 .fh i{color:#CDB38B}}
@@ -564,7 +564,7 @@ html:not(.w2) .dashbig{box-shadow:0 0 0 1px rgba(255,176,32,.35),0 0 22px rgba(2
 .fnight.b2 .fcity{height:200px;bottom:58px;filter:hue-rotate(28deg) saturate(.95)}
 .fnight.b2 footer.f4{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(4,minmax(0,.7fr));gap:6px 22px;position:relative;z-index:2;color:#0F1E3A;background:radial-gradient(120% 140% at 0% 0%,#fff 0%,#EEF3FC 55%,#DCE7F9 100%);border:1px solid #D6E2F6;border-radius:28px;padding:24px 30px 20px;margin:0 0 210px;box-shadow:0 20px 50px rgba(40,20,70,.14)}
 .fnight.b2 footer b,.fnight.b2 footer span,.fnight.b2 footer a{color:#0F1E3A}
-.fnight.b2 .logo{color:#0F1E3A;--logo:#9A7535}
+.fnight.b2 .logo{color:#0F1E3A;--logo:#13A06B;--logoglow:drop-shadow(0 0 4px rgba(19,160,107,.35))}
 .fnight.b2 .fhl{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin:10px 0 4px}
 .fnight.b2 footer .fsub{display:block;color:#4A5A72;font-size:14px;margin-bottom:14px}
 .fnight.b2 .femail{display:none}
@@ -695,7 +695,7 @@ body:has(.fnight.b2) .fcta{display:none}
 .fnight.b2 .fcity{bottom:58px;height:300px;z-index:1}
 .fnight.b2 footer.f4{margin:0;padding-bottom:230px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 60%,rgba(255,255,255,0));border-color:rgba(255,255,255,.18);box-shadow:none;color:#fff}
 .fnight.b2 footer b,.fnight.b2 footer span,.fnight.b2 footer a{color:#ECE6F8}
-.fnight.b2 .logo{color:#fff;--logo:#CDB38B}
+.fnight.b2 .logo{color:#fff;--logo:#8FF0C8;--logoglow:drop-shadow(0 0 6px rgba(143,240,200,.8)) drop-shadow(0 0 16px rgba(143,240,200,.45))}
 .fnight.b2 footer .fsub{color:#CFC4E6}
 .fnight.b2 footer.f4 .fh b{color:#D9C2FF}.fnight.b2 footer.f4 .fl a:hover{color:#fff}
 .fnight.b2 footer .fgo{background:#E8C985;color:#0F1E3A}.fnight.b2 footer .fgo:hover{background:#F2D89E;color:#0F1E3A}
