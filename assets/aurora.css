@@ -3,13 +3,13 @@
    background, glass cards and the light that follows the pointer (aurora.js). Shop pages (/shops) keep the shop's
    own design and never load this file. Reduce Motion = still. */
 :root { color-scheme: dark;
-  --ink: #F2F5FB; --page: #0B1330; --card: rgba(255,255,255,.075); --blue: #8FF0C8; --fill: rgba(143,240,200,.14);
+  --ink: #F2F5FB; --page: #1B2C5E; --card: rgba(255,255,255,.075); --blue: #8FF0C8; --fill: rgba(143,240,200,.14);
   --muted: #C9D3E6; --soft: #A9B3C4; --green: #7FE0AE; --greenbg: rgba(127,224,174,.14); --red: #FF9A8F; --gold: #F3DFB4;
   --shadow: 0 18px 40px -24px rgba(0,0,0,.7); --glassB: rgba(255,255,255,.18); --accInk: #06120D; --px: 30vw; --py: 20vh; }
-html { background: #060A18; }
+html { background: #13214A; }
 body { background: transparent !important; color: var(--ink); }
 .au-bg { position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background: radial-gradient(40% 35% at 18% 12%, rgba(47,214,163,.30), transparent 70%), radial-gradient(45% 40% at 86% 22%, rgba(106,92,255,.32), transparent 70%), linear-gradient(180deg, #060A18, #0B1330 55%, #0B1330); }
+  background: radial-gradient(40% 35% at 18% 12%, rgba(47,214,163,.30), transparent 70%), radial-gradient(45% 40% at 86% 22%, rgba(106,92,255,.32), transparent 70%), linear-gradient(180deg, #13214A, #1B2C5E 55%, #1B2C5E); }
 .au-bg::before, .au-bg::after { content: ''; position: absolute; width: 520px; height: 520px; border-radius: 50%; filter: blur(80px); opacity: .28; animation: auGl 14s ease-in-out infinite alternate; }
 .au-bg::before { background: #2FD6A3; left: -140px; top: -160px; }
 .au-bg::after { background: #6A5CFF; right: -160px; top: 45%; animation-delay: -6s; }
@@ -46,4 +46,20 @@ html .gsign button, html .gsign [type="submit"] { background: var(--blue) !impor
 html body a.cta.cta.cta { color: var(--blue) !important; }
 /* Home (at launch): the drivers card keeps its mint glow, so its chips and small lines use dark text */
 html .cchips button, html .cchips button * { color: var(--accInk) !important; background: rgba(255,255,255,.38) !important; border-color: rgba(6,18,13,.18) !important; }
-html .fd-t .fd-amn, html .fd-t a { color: #0B1330 !important; }
+html .fd-t .fd-amn, html .fd-t a { color: #1B2C5E !important; }
+
+/* Dec 27, 2026: home drivers card stays our lighter navy at night (it was mint, and its words were hard to read).
+   'html body' wins over the auto-made night rules in the page's own <style id="au-inline">. */
+html body .fd-car { background: radial-gradient(55% 60% at 72% 42%, rgba(110,160,240,.40), transparent 70%), radial-gradient(70% 70% at 12% 100%, #3463B8, transparent 70%), linear-gradient(160deg, #22407E, #172C5E) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+html body .fd-car h1, html body .fd-car h2, html body .fd-car .fd-q, html body .fd-car .fd-amn, html body .fd-car p { color: #fff !important; }
+html body .fd-car .fd-k { color: #E8C985 !important; }
+html body .fd-car .fd-am a { background: #fff !important; color: #0D1B3A !important; }
+html body .fd-car .fd-am a small { color: #4A5565 !important; }
+html body .fd-car .fd-go { background: #E8C985 !important; color: #1A1405 !important; }
+html body .fd-car .fd-go i { background: rgba(0,0,0,.12) !important; }
+html body .fd-car .fd-lt { color: #FFD98A !important; }
+/* Dec 27, 2026: the phone Menu is a solid card at night (it was see-through glass over the page). */
+html body .msheet, html body header:has(nav.mobile) .msheet { background: #1B2C5E !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border: 1px solid rgba(255,255,255,.14); }
+html body .dnsw { background: rgba(255,255,255,.1) !important; border-color: rgba(255,255,255,.22) !important; }
+html body .dnsw span { color: #C9D3E6 !important; background: transparent !important; }
+html body .dnsw .dn-n { background: #8FF0C8 !important; color: #06120D !important; }
