@@ -57,13 +57,10 @@
       if (!o || gates[spot] === false) { el.hidden = true; el.innerHTML = ''; return; }
       var t = es && o.title_es ? o.title_es : o.title, s = es && o.sub_es ? o.sub_es : o.sub, c = es && o.cta_es ? o.cta_es : o.cta;
       el.hidden = false;
-      el.innerHTML = '<span class="ptag">' + W('PARTNER', 'SOCIO') + '</span>' +
-        (notes[spot] ? '<p class="pnote">' + esc(notes[spot]) + '</p>' : '') +
-        '<b class="pt">' + esc(t) + '</b>' + (s ? '<p class="ps">' + esc(s) + '</p>' : '') +
-        '<a class="pb" href="' + esc(o.url) + '" target="_blank" rel="sponsored noopener">' + esc(c || o.name) + ' ↗</a>' +
-        '<p class="pe">' + esc(EARN[spot] || '') + '</p>' +
-        '<details class="pw"><summary>' + W('Why this partner?', '¿Por qué este socio?') + '</summary><ul>' + WHY.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
-        '<p class="po">' + esc(OTHER[spot] || '') + '</p>';
+      el.innerHTML = '<div class="prow"><div class="pl"><span class="ptag">' + W('PARTNER', 'SOCIO') + '</span> <b class="pt">' + esc(t) + '</b>' +
+        (notes[spot] || s ? '<span class="ps">' + esc(notes[spot] || s) + '</span>' : '') + '</div>' +
+        '<a class="pb" href="' + esc(o.url) + '" target="_blank" rel="sponsored noopener">' + esc(c || o.name) + ' ↗</a></div>' +
+        '<details class="pw"><summary>' + esc(EARN[spot] || '') + ' <u>' + W('Why?', '¿Por qué?') + '</u></summary><ul>' + WHY.concat([OTHER[spot] || '']).map(function (x) { return x ? '<li>' + esc(x) + '</li>' : ''; }).join('') + '</ul></details>';
       el.querySelector('.pb').addEventListener('click', function () { count(o.id); });
     });
   }
