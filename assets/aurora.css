@@ -63,3 +63,6 @@ html body .msheet, html body header:has(nav.mobile) .msheet { background: #1B2C5
 html body .dnsw { background: rgba(255,255,255,.1) !important; border-color: rgba(255,255,255,.22) !important; }
 html body .dnsw span { color: #C9D3E6 !important; background: transparent !important; }
 html body .dnsw .dn-n { background: #8FF0C8 !important; color: #06120D !important; }
+
+/* Business HQ header badge ("$258 you reported"): its text used the page color, which is see-through at night (Dec 29, 2026) */
+html .hq .hq-h em{background:#8FF0C8!important;color:#06120D!important}
