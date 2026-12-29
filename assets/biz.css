@@ -183,7 +183,7 @@
 .hq[data-look=lot]{--heroA:#0D1B4C;--heroB:#2347D9;--top:#fff;--topInk:#0D1B4C;--sideOnInk:#fff}
 .hq[data-look=workshop]{--heroA:#2B3036;--heroB:#5F4A36;--top:#fff;--topInk:#22272C;--sideOnInk:#fff}
 .hq[data-look=tread]{--heroA:#1A1A1A;--heroB:#3A3A3A;--top:#fff;--topInk:#1A1A1A;--sideOnInk:#F2B705}
-.hq-top{display:flex;align-items:center;gap:16px;background:var(--top);color:var(--topInk);padding:12px 20px;border-bottom:1px solid var(--line);position:relative}
+.hq-top{display:flex;align-items:center;gap:16px;background:var(--top);color:var(--topInk);padding:12px 20px;border-bottom:1px solid var(--line);position:relative;z-index:40}
 .hq-logo{font-family:Michroma,Manrope,sans-serif;font-size:15px;letter-spacing:1px;color:inherit!important;text-decoration:none;white-space:nowrap}.hq-logo i{font-style:normal;color:#9A7535}.hq-logo span{font-family:Manrope,sans-serif;font-weight:800;font-size:10px;letter-spacing:2.5px;margin-left:6px;opacity:.7}
 .hq[data-look=garage] .hq-logo i,.hq[data-look=cluster] .hq-logo i{color:#E8C985}
 .hq-pick{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:inherit;font-weight:800;font-size:14px;color:inherit!important;background:transparent;text-decoration:none;max-width:280px;width:auto;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1212,3 +1212,9 @@ html body .cc-sheet .cc-shop,html body .cc-sheet .cc-ft,html body .cc-sheet .cc-
 html body .cc-sheet .cc-es{color:#1F5FBF!important}
 html body .cc-sheet .fy-logo{color:#0E1014!important}html body .cc-sheet .fy-logo i{color:#9A7535!important}
 @media print{body.ls-printing,body.ls-printing main{background:#fff!important}body.ls-printing .au-bg,body.ls-printing .au-light{display:none!important}}
+
+/* Money tab "Carvessa brought you" card in the Business HQ day look (it was made for night; Dec 29, 2026) */
+html[data-theme=day] .mx-brought,html[data-theme=day] .mx-brought *{color:#0F1B33!important}
+html[data-theme=day] .mx-brought .big{color:#0B7A52!important}
+html[data-theme=day] .mx-brought .k{color:#33476A!important}
+html[data-theme=day] .mx-fine,html[data-theme=day] .mx-t small,html[data-theme=day] .mx-bill small{color:#4A5A72!important}

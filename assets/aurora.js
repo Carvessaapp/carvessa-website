@@ -4,6 +4,7 @@
 (function () {
   var D = document.documentElement, DARK = '#06120D', LIGHT = '#F2F5FB', BASE = [27, 44, 94];
   function night() { return D.getAttribute('data-theme') === 'night'; }
+  function hqDay() { return !night() && !!document.querySelector('.hq'); } // Business HQ day look: fix only clearly broken text (Dec 29, 2026)
   function parse(c) { var m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; var p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
   function over(top, bot) { var a = top[3]; return [top[0] * a + bot[0] * (1 - a), top[1] * a + bot[1] * (1 - a), top[2] * a + bot[2] * (1 - a)]; }
   function lum(c) { return c.slice(0, 3).reduce(function (s, v, i) { v /= 255; v = v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return s + v * [.2126, .7152, .0722][i]; }, 0); }
@@ -29,7 +30,7 @@
     for (i = 1; i < stops.length; i++) if (y <= stops[i][1]) { var a = stops[i - 1], b = stops[i], f = b[1] === a[1] ? 1 : (y - a[1]) / (b[1] - a[1]); return [0, 1, 2, 3].map(function (n) { return a[0][n] + (b[0][n] - a[0][n]) * f; }); }
     return null;
   }
-  function bgOf(el) { // what is really behind this element: every background up the tree, painted over the night page
+  function bgOf(el, day) { // what is really behind this element: every background up the tree, painted over the night page
     var layers = [], r0 = el.getBoundingClientRect(), mid = r0.top + r0.height / 2;
     for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
       var s = getComputedStyle(e);
@@ -43,22 +44,22 @@
       var c = parse(s.backgroundColor); if (c && c[3] > 0) layers.push(c);
       if (c && c[3] >= .99) break;
     }
-    var bg = BASE.slice();
+    var bg = day ? [244, 246, 250] : BASE.slice();
     for (var i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
     return bg;
   }
   function own(el) { for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return true; return false; }
   function fix(root) {
-    if (!night()) return;
+    var day = hqDay(); if (!night() && !day) return;
     var all = (root || document.body).querySelectorAll('*');
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       if (/^(SCRIPT|STYLE|SVG|PATH|IMG|VIDEO|CANVAS|OPTION)$/i.test(el.tagName) || !own(el) || !el.getClientRects().length) continue;
       if (el.__cvFixed) el.style.removeProperty('color');
       var s = getComputedStyle(el), fg = parse(s.color); if (!fg) continue;
-      var bg = bgOf(el); if (!bg) continue;
+      var bg = bgOf(el, day); if (!bg) continue;
       var big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700);
-      if (ratio(over(fg, bg), bg) >= (big ? 3 : 4.5)) continue;
+      if (ratio(over(fg, bg), bg) >= (day ? 3 : big ? 3 : 4.5)) continue;
       el.style.setProperty('color', ratio([6, 18, 13], bg) >= ratio([242, 245, 251], bg) ? DARK : LIGHT, 'important');
       el.__cvFixed = 1;
     }
@@ -68,8 +69,8 @@
   window.__cvFixText = fix; window.__cvRead = { bgOf: bgOf, parse: parse, over: over, ratio: ratio, own: own };
   function start() {
     fix(); addEventListener('load', soon); setTimeout(soon, 1500); setTimeout(soon, 4000);
-    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (!(ms[i].type === 'attributes' && ms[i].attributeName === 'style')) return soon(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-look', 'style'] });
-    new MutationObserver(function () { if (!night()) [].forEach.call(document.querySelectorAll('*'), function (e) { if (e.__cvFixed) { e.style.removeProperty('color'); e.__cvFixed = 0; } }); else soon(); }).observe(D, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (!(ms[i].type === 'attributes' && ms[i].attributeName === 'style')) return soon(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-look', 'style', 'hidden', 'open'] });
+    new MutationObserver(function () { [].forEach.call(document.querySelectorAll('*'), function (e) { if (e.__cvFixed) { e.style.removeProperty('color'); e.__cvFixed = 0; } }); soon(); }).observe(D, { attributes: true, attributeFilter: ['data-theme'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

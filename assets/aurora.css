@@ -71,3 +71,7 @@ html .hq .bz-btn:not(.soft):not(.red){color:#06120D !important}
 
 /* Type-in hints readable at night (Dec 29, 2026) */
 html input::placeholder,html textarea::placeholder{color:rgba(242,245,251,.55)!important;opacity:1}
+
+/* Business HQ account menu: solid at night and above the page (it was see-through over the mint card, Dec 29, 2026) */
+html .hq .hq-menu{background:#1B2C5E!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 18px 40px rgba(0,0,0,.45)!important;backdrop-filter:none!important}
+html .hq[data-look] .hq-menu a,html .hq[data-look] .hq-menu button{color:#F2F5FB!important}

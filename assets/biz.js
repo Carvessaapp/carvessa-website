@@ -1912,15 +1912,19 @@
       PHOTO_MAX = proOf(cur) ? 200 : 10;
       // 'See Pro' buttons inside a page (locks, messages) open Your plan.
       shell.addEventListener('click', function (e) { var t = e.target.closest('.pro-lock [data-tab], .bz-msg [data-tab], .rp-go[data-tab]'); if (t) { e.preventDefault(); go(t.getAttribute('data-tab')); } });
+      // Day or night follows the site switch (Day / Night / Auto in Settings and the account menu; Dec 29, 2026).
+      function hqNight() { return document.documentElement.getAttribute('data-theme') === 'night'; }
       function look() {
-        shell.setAttribute('data-look', cur.hq_dark ? 'dark' : 'racing');
-        var br = brandOf(cur), acc = cur.hq_dark ? br : readable(br);
-        if (cur.hq_dark && contrast(acc, '#16181C') < 4.5) { var c2 = acc, n = 0; while (contrast(c2, '#16181C') < 4.5 && n++ < 12) c2 = toHex(rgb(c2).map(function (v) { return v + (255 - v) * 0.15; })); acc = c2; }
+        var dk = hqNight();
+        shell.setAttribute('data-look', dk ? 'dark' : 'racing');
+        var br = brandOf(cur), acc = dk ? br : readable(br);
+        if (dk && contrast(acc, '#16181C') < 4.5) { var c2 = acc, n = 0; while (contrast(c2, '#16181C') < 4.5 && n++ < 12) c2 = toHex(rgb(c2).map(function (v) { return v + (255 - v) * 0.15; })); acc = c2; }
         shell.style.setProperty('--acc', acc); shell.style.setProperty('--onAcc', onColor(acc)); shell.style.setProperty('--sideOnInk', acc);
-        shell.style.setProperty('--sideOn', cur.hq_dark ? 'rgba(255,255,255,.08)' : 'color-mix(in srgb, ' + acc + ' 12%, #fff)');
-        shell.style.setProperty('--soft', cur.hq_dark ? 'rgba(255,255,255,.08)' : 'color-mix(in srgb, ' + acc + ' 12%, #fff)');
+        shell.style.setProperty('--sideOn', dk ? 'rgba(255,255,255,.08)' : 'color-mix(in srgb, ' + acc + ' 12%, #fff)');
+        shell.style.setProperty('--soft', dk ? 'rgba(255,255,255,.08)' : 'color-mix(in srgb, ' + acc + ' 12%, #fff)');
         shell.style.setProperty('--heroA', shade(br, 0.55)); shell.style.setProperty('--heroB', shade(br, 0.1));
       }
+      new MutationObserver(function () { look(); var mt = document.getElementById('hqDN'); if (mt) mt.innerHTML = dnLabel(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       var counts = { msg: 0, rev: 0, req: 0, appt: 0 };
       // Counts for the badges + bell. Re-checked every 30 s so owners get a pop-up and a (N) in the tab for new messages (picture 328).
       var lastMsg = null, hqTitle = document.title, pingT = null;
@@ -1957,7 +1961,7 @@
           (pages.length > 1 ? '<select class="hq-pick" id="hqPick" aria-label="Your pages">' + pages.map(function (p, i) { return '<option value="' + i + '"' + (p === cur ? ' selected' : '') + '>' + esc(pageName(p)) + (p.role !== 'owner' ? ' (' + ROLE_NAME[p.role] + ')' : '') + '</option>'; }).join('') + '</select>' : '<a class="hq-pick" href="' + pub + '" target="_blank" rel="noopener">' + esc(pageName(cur)) + icon('chev', 14) + '</a>') +
           '<div class="hq-tr"><button type="button" class="hq-bell" id="hqBell" aria-label="What needs you">' + icon('bell') + '<em id="hqBellN" hidden></em></button>' +
           '<button type="button" class="hq-me" id="hqMe" aria-label="Account menu" aria-expanded="false">' + esc(initials(cur.name).slice(0, 1)) + '</button>' +
-          '<div class="hq-menu" id="hqMenu" hidden><a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a><button type="button" data-go="account">' + icon('gear', 18) + 'Settings</button><button type="button" data-go="account:hqIdea">' + icon('msg', 18) + 'Send us an idea</button><button type="button" id="hqOut">' + icon('out', 18) + 'Log out</button></div></div></header>' +
+          '<div class="hq-menu" id="hqMenu" hidden><a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a><button type="button" data-go="account">' + icon('gear', 18) + 'Settings</button><button type="button" data-go="account:hqIdea">' + icon('msg', 18) + 'Send us an idea</button><button type="button" id="hqDN">' + dnLabel() + '</button><button type="button" id="hqOut">' + icon('out', 18) + 'Log out</button></div></div></header>' +
           '<div class="hq-body"><aside class="hq-side"><nav class="hq-nav" aria-label="Business HQ">' + navFor(cur).map(function (n) { return '<button type="button" data-tab="' + n[0] + '" class="' + (tab === n[0] ? 'on' : '') + '"' + (tab === n[0] ? ' aria-current="page"' : '') + '>' + icon(n[2], 18) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
           '<div class="hq-status"><span class="hq-st ' + esc(cur.status) + '">' + (STATUS[cur.status] || cur.status) + '</span><small>' + esc(kindName(cur.kind, cur)) + '</small>' + (cur.role !== 'owner' ? '<small class="hq-role">You’re ' + (cur.role === 'manager' ? 'a Manager' : 'on the Front desk') + '</small>' : '') + '</div>' +
           '</aside>' +
@@ -1971,6 +1975,7 @@
           var tp = t.split(':'); go(tp[0], tp[1]);
         };
         shell.querySelector('.hq-nav').onclick = navClick; shell.querySelector('.hq-tabs').onclick = navClick; shell.querySelector('#hqMore').onclick = navClick; shell.querySelector('#hqMenu').onclick = navClick;
+        shell.querySelector('#hqDN').onclick = function () { if (window.__cvTheme) window.__cvTheme(hqNight() ? 'day' : 'night'); };
         shell.querySelector('#hqOut').onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
         var me = shell.querySelector('#hqMe'), menu = shell.querySelector('#hqMenu');
         me.onclick = function () { menu.hidden = !menu.hidden; me.setAttribute('aria-expanded', String(!menu.hidden)); };
@@ -1984,7 +1989,8 @@
         if (tab === 'messages') messages(body, extra); else Promise.resolve(({ overview: overview, page: myPage, cars: hqCars, report: hqReport, team: hqTeam, locations: hqLocations, plan: hqPlan, posts: posts, sales: sales, money: moneyTab, reviews: reviews, account: settings, requests: requests, customers: customers, today: todayScreen, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra)).then(hideBlocked);
         var y = shell.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
       }
-      function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h2 class="hq-h">' + title + (badge ? ' <em>' + badge + '</em>' : '') + '</h2>'; }
+      function dnLabel() { var n = document.documentElement.getAttribute('data-theme') === 'night'; return '<span aria-hidden="true" style="width:18px;display:inline-flex;justify-content:center;font-size:16px">' + (n ? '☀' : '☾') + '</span>' + (n ? 'Day look' : 'Night look'); }
+function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h2 class="hq-h">' + title + (badge ? ' <em>' + badge + '</em>' : '') + '</h2>'; }
       var sparkline = function (pts) {
         var m = Math.max.apply(null, pts.concat([1])), w = 100;
         return '<svg class="hq-spark" viewBox="0 0 ' + w + ' 30" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2.2" vector-effect="non-scaling-stroke" points="' + pts.map(function (v, i) { return (i * w / Math.max(1, pts.length - 1)).toFixed(1) + ',' + (28 - 24 * v / m).toFixed(1); }).join(' ') + '"/></svg>';
@@ -3278,9 +3284,8 @@
               return '<button type="button" data-sd="' + d[0] + '" class="' + (designOf(cur) === d[0] ? 'on' : '') + (d[4] ? '' : ' soon') + '"><i class="dz-pv dz-' + d[0] + '"></i><b>' + esc(d[1]) + '</b><small>' + esc(d[2]) + '</small><span class="dz-tag ' + (d[3] ? 'free' : 'pro') + '">' + (d[3] ? 'FREE' : d[4] ? 'PRO' : 'PRO · SOON') + '</span></button>';
             }).join('') + '</div>' +
             '<h4 style="margin-top:14px">YOUR PAGE</h4><div class="cl-th" id="clTh">' + [['bold', 'Bold', 'Big color block with your name'], ['clean', 'Clean', 'White, color on buttons'], ['night', 'Night', 'Dark page, bright color']].map(function (t) { return '<button type="button" data-t2="' + t[0] + '" class="' + ((cur.page_theme || 'bold') === t[0] ? 'on' : '') + '"><i class="th-' + t[0] + '"></i><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
-            '<h4 style="margin-top:14px">BUSINESS HQ</h4><div class="bz-chips" id="clHq"><button type="button" data-d="0" class="' + (cur.hq_dark ? '' : 'on') + '">Light</button><button type="button" data-d="1" class="' + (cur.hq_dark ? 'on' : '') + '">Dark</button></div>' +
+            '<h4 style="margin-top:14px">BUSINESS HQ LOOK</h4><p class="hq-fine" style="margin-top:0">Day, night, or follow your phone. Saved on this device.</p><div class="bz-chips" id="clHq">' + [['day', '☀ Day'], ['night', '☾ Night'], ['auto', 'Auto']].map(function (o) { return '<button type="button" data-d="' + o[0] + '" class="' + ((window.__cvThemePick ? window.__cvThemePick() : 'auto') === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>' +
             '<div class="bz-row"><a class="bz-btn soft bz-small" href="/shops/?b=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">See my page</a></div><div class="bz-msg" id="lM" role="status"></div></div>' +
-          LOOKS.map(function (l) { return '<button type="button" data-l="' + l[0] + '" class="' + ((cur.hq_look || 'racing') === l[0] ? 'on' : '') + '"><span class="sp"><i style="background:' + l[3] + '"></i><i style="background:' + l[4] + '"></i><i style="background:' + l[5] + '"></i><i style="background:' + l[6] + '"></i></span><b>' + l[1] + '</b><small>' + (l[0] === 'racing' ? 'Default' : l[0] === sug ? 'Suggested for you' : l[2]) + '</small></button>'; }).join('') + '</div><div class="bz-msg" id="lM" role="status"></div></div>' +
           '<div class="hq-card"><h4>EMAIL ALERTS</h4><label class="bz-ck" style="margin:4px 0"><input type="checkbox" id="nE"' + (cur.notify_email !== false ? ' checked' : '') + '><span>Email me at <b>' + esc(u.email) + '</b> when a driver messages me, asks for a quote or writes a review.</span></label><p class="hq-fine">At most one email per chat every 15 minutes while you haven’t read it. Drivers get an email when you answer.</p><div class="bz-msg" id="nM" role="status"></div></div>' +
           '<div class="hq-card" id="hqIdea"><h4>SEND US AN IDEA OR A TIP</h4><p class="hq-fine">A feature you want, something that isn’t working, or a tip you’d like to share with other shops. We read every one.</p><div class="bz-chips idea-kinds" id="iK"><button type="button" data-ik="new" class="on">A feature I want</button><button type="button" data-ik="broken">Something isn’t working</button><button type="button" data-ik="tip">A tip to share</button></div><label class="bz-f"><span>Your idea</span><textarea id="iT" maxlength="1000" placeholder="I’d like to post a deal for one day only."></textarea></label><div class="bz-row"><button type="button" class="bz-btn" id="iGo">Send</button></div><div class="bz-msg" id="iM" role="status"></div></div>' +
           '<div class="hq-card"><h4>LOGIN</h4>Signed in as <b>' + esc(u.email) + '</b>.<div class="bz-row"><a class="bz-btn soft bz-small" href="/business/terms/" target="_blank">Partner Terms</a><a class="bz-btn soft bz-small" href="mailto:hello@carvessa.app?subject=' + encodeURIComponent('Question about ' + cur.name) + '">Ask Carvessa a question</a></div><p class="hq-fine">You agreed to the Partner Terms version ' + esc(cur.terms_version || '') + (cur.agreed_at ? ' on ' + esc(new Date(cur.agreed_at).toLocaleDateString('en-US')) : '') + '.</p></div>' +
@@ -3345,7 +3350,7 @@
           [].forEach.call(el.querySelectorAll('.cl-sw button'), function (b) { b.classList.toggle('on', b.getAttribute('data-c').toLowerCase() === brandOf(cur).toLowerCase()); });
           [].forEach.call(el.querySelectorAll('#sdPick button'), function (b) { b.classList.toggle('on', b.getAttribute('data-sd') === designOf(cur)); });
           [].forEach.call(el.querySelectorAll('#clTh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t2') === (cur.page_theme || 'bold')); });
-          [].forEach.call(el.querySelectorAll('#clHq button'), function (b) { b.classList.toggle('on', (b.getAttribute('data-d') === '1') === !!cur.hq_dark); });
+          [].forEach.call(el.querySelectorAll('#clHq button'), function (b) { b.classList.toggle('on', b.getAttribute('data-d') === (window.__cvThemePick ? window.__cvThemePick() : 'auto')); });
         }
         var colorEl = el.querySelector('#hqColor');
         colorEl.onclick = async function (e) {
@@ -3359,7 +3364,7 @@
             if (!dd[3] && !proOf(cur)) { lm.className = 'bz-msg bad'; lm.innerHTML = esc(dd[1]) + ' comes with Pro. <button type="button" class="bz-btn soft bz-small rp-go" data-tab="plan">See Pro</button>'; return; }
             return saveLook({ site_design: dd[0] }, 'Saved. Your page now uses ' + dd[1] + '.' + (dd[0] === 'before_after' ? ' Your first 2 photos show as before and after.' : dd[0] === 'street' ? ' Your first 6 photos make the photo wall.' : dd[0] === 'showroom' ? ' Your newest car with a photo is the feature.' : dd[0] === 'family' ? ' Add “since” year and your story in My page.' : '') + ' Tap “See my page” to look.');
           }
-          if (d) return saveLook({ hq_dark: d.getAttribute('data-d') === '1' });
+          if (d) { if (window.__cvTheme) window.__cvTheme(d.getAttribute('data-d')); [].forEach.call(el.querySelectorAll('#clHq button'), function (b) { b.classList.toggle('on', b === d); }); var lm = el.querySelector('#lM'); if (lm) { lm.className = 'bz-msg good'; lm.textContent = 'Saved on this device.'; } return; }
           if (e.target.id === 'clMatch') {
             var box = el.querySelector('#clSug'); box.innerHTML = '<p class="hq-fine">Looking at your logo…</p>';
             var cols = await logoColors(photoUrl(cur.logo));

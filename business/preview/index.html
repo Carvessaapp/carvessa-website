@@ -33,8 +33,8 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 
 <style>#nav>*:not(.logo),.msheet{display:none!important}</style>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" id="au1" href="/assets/aurora-auto.css?v=7243ac7e">
-<link rel="stylesheet" id="au2" href="/assets/aurora.css?v=7243ac7e">
+<link rel="stylesheet" id="au1" href="/assets/aurora-auto.css?v=83d49501">
+<link rel="stylesheet" id="au2" href="/assets/aurora.css?v=83d49501">
 <style id="au-inline">html .pv input,html .pv select,html .pvm textarea,html .pvl input{background:rgba(255,255,255,.07) !important;border:1.5px solid rgba(255,255,255,.18) !important;color:#F2F5FB !important}html .pvcw small{color:#F2F5FB !important}html .pvc{background:rgba(255,255,255,.07) !important;border:1px dashed rgba(255,255,255,.18) !important;color:#F2F5FB !important}html .pvc .wm i{color:#DAC094 !important}html .pvc .nm{color:#8FF0C8 !important}html .pvc p{color:#F2F5FB !important}html .pvc .es{color:#E9C686 !important}@media print{html:has(body.pv-printing),body.pv-printing{background:rgba(255,255,255,.07) !important}body.pv-printing :has(#pvCard){background:rgba(255,255,255,.07) !important}}html .pvrow{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important}html .pvri span{color:#F2F5FB !important}html .pvt{background:rgba(255,255,255,.07) !important;color:#F2F5FB !important}html .pvt.g{background:rgba(255,255,255,.07) !important;color:#87E7B5 !important}html .pvt.b{background:rgba(255,255,255,.07) !important;color:#8FF0C8 !important}html .pvt.w{background:rgba(255,255,255,.07) !important;color:#ECC682 !important}html .pvra .bs-btn{background:rgba(255,255,255,.07) !important;color:#8FF0C8 !important}html .pvfu{background:rgba(255,255,255,.07) !important;border:1.5px solid rgba(255,255,255,.18) !important}html .pvfu p{color:#F2F5FB !important}html .pvfu textarea{background:rgba(255,255,255,.07) !important;border:1.5px solid rgba(255,255,255,.18) !important;color:#F2F5FB !important}html .pvfu .pvra .bs-btn.go{background:#8FF0C8 !important;color:#06120D !important}html .pvwk{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important}html .pvnums div{background:rgba(255,255,255,.07) !important}html .pvnums span{color:#F2F5FB !important}html .pvbar{background:rgba(255,255,255,.07) !important}html .pvbar i{background:#8FF0C8 !important;color:#06120D !important}html .pvwr{border:1px solid rgba(255,255,255,.18) !important}html .pvwr span{color:#F2F5FB !important}html .pvo{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important}html .pvb .bs-btn{background:#8FF0C8 !important;color:#06120D !important}html .pvb .bs-btn.soft{background:rgba(255,255,255,.07) !important;color:#8FF0C8 !important}html .pvn{color:#F2F5FB !important}html .pvteam{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important}html .pvteam input{border:1px solid rgba(255,255,255,.18) !important}html .pvteam .ok{color:#87E7B5 !important}html .pvteam a{color:#8FF0C8 !important}</style>
 <meta name="theme-color" id="au-tc" content="#13214A">
 <script>window.__cvNightOnly=1</script><script>(function(){var K='carvessa:theme',d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -43,7 +43,7 @@ function set(t){d.setAttribute('data-theme',t);['au1','au2','au-inline'].forEach
 if(window.__cvNightOnly){d.className+=' cv-night-only';set('night');return;}
 set(saved()||(mq&&mq.matches?'night':'day'));
 if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){if(!saved())set(e.matches?'night':'day');});
-window.__cvSwitch=function(){var t=d.getAttribute('data-theme')==='night'?'day':'night';try{localStorage.setItem(K,t)}catch(e){}set(t);};})();</script>
+window.__cvTheme=function(t){try{if(t==='auto')localStorage.removeItem(K);else localStorage.setItem(K,t)}catch(e){}set(t==='auto'?(mq&&mq.matches?'night':'day'):t);};window.__cvThemePick=function(){return saved()||'auto'};window.__cvSwitch=function(){var t=d.getAttribute('data-theme')==='night'?'day':'night';try{localStorage.setItem(K,t)}catch(e){}set(t);};})();</script>
 </head>
 <body><div class="au-bg" aria-hidden="true"></div><div class="au-light" aria-hidden="true"></div>
 <header><div class="wrap"><nav id="nav" aria-label="Main">
@@ -288,6 +288,6 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
   (function(){function shut(){if(n.classList.contains('mobile')){n.classList.remove('mobile');bu.setAttribute('aria-expanded','false');closeMenus();}}
     n.addEventListener('click',function(e){if(e.target.closest('a'))shut();});document.addEventListener('click',function(e){if(!e.target.closest('#nav,#burger,#msheet'))shut();});var ms=document.getElementById('msheet');if(ms)ms.addEventListener('click',function(e){if(e.target.closest('a,#msx'))shut();});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});})();
 })();</script>
-<script src="/assets/aurora.js?v=7243ac7e" defer></script>
+<script src="/assets/aurora.js?v=83d49501" defer></script>
 </body>
 </html>

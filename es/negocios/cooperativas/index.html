@@ -34,8 +34,8 @@ else if(/#join$|#list$/.test(h))gtag('event','tap_get_early_access',{from:locati
 <link rel="alternate" hreflang="en-US" href="https://carvessa.app/partners/credit-unions/"><link rel="alternate" hreflang="x-default" href="https://carvessa.app/partners/credit-unions/"><link rel="alternate" hreflang="es-US" href="https://carvessa.app/es/negocios/cooperativas/">
 <style>#nav>*:not(.logo),.msheet{display:none!important}</style>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" id="au1" href="/assets/aurora-auto.css?v=7243ac7e">
-<link rel="stylesheet" id="au2" href="/assets/aurora.css?v=7243ac7e">
+<link rel="stylesheet" id="au1" href="/assets/aurora-auto.css?v=83d49501">
+<link rel="stylesheet" id="au2" href="/assets/aurora.css?v=83d49501">
 <style id="au-inline">html .kp{--kc:#EC8282 !important;--kcs:rgba(255,255,255,.07) !important}html .kp .crumb{color:#C9D3E6 !important}html .kp .lead{color:#F2F5FB !important}html .kp .b2{background:rgba(255,255,255,.07) !important;color:#F2F5FB !important;border:1.5px solid rgba(255,255,255,.18) !important}html .kp .proof{color:#F2F5FB !important}html .kp .art{background:rgba(255,255,255,.07) !important}html .kp .art .lo{border:3px solid rgba(255,255,255,.18) !important}html .kp .art .k{color:#80EEE6 !important}html .kp .art .note{color:#C9D3E6 !important}html .kp .get{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important}html .kp .get p{color:#F2F5FB !important}html .kp .price{background:rgba(255,255,255,.07) !important}html .kp .price .big small{color:#C9D3E6 !important}html .kp ul,html .kp ol{color:#F2F5FB !important}html .kp .fine{color:#C9D3E6 !important}html .kp .steps{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important}html .kp .faq div{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important;color:#F2F5FB !important}html .kp .faq b{color:#F2F5FB !important}html .kp .promise span{background:rgba(255,255,255,.07) !important;color:#81EDE5 !important}html .kp .end a{background:rgba(255,255,255,.07) !important}html .kp .others{color:#C9D3E6 !important}html .kp .others a{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important;color:#F2F5FB !important}html .kp .kt a{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.18) !important;color:#F2F5FB !important}html .kp .kt img{border-bottom:1px solid rgba(255,255,255,.18) !important}html .kp .kt small{color:#C9D3E6 !important}html .kp .kt-t{background:#8FF0C8 !important;color:#06120D !important}html .kp .kt-t.f{background:rgba(255,255,255,.07) !important;color:#87E7B5 !important}html .kp .kt-s{color:#F2F5FB !important}</style>
 <meta name="theme-color" id="au-tc" content="#13214A">
 <script>window.__cvNightOnly=1</script><script>(function(){var K='carvessa:theme',d=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -44,7 +44,7 @@ function set(t){d.setAttribute('data-theme',t);['au1','au2','au-inline'].forEach
 if(window.__cvNightOnly){d.className+=' cv-night-only';set('night');return;}
 set(saved()||(mq&&mq.matches?'night':'day'));
 if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){if(!saved())set(e.matches?'night':'day');});
-window.__cvSwitch=function(){var t=d.getAttribute('data-theme')==='night'?'day':'night';try{localStorage.setItem(K,t)}catch(e){}set(t);};})();</script>
+window.__cvTheme=function(t){try{if(t==='auto')localStorage.removeItem(K);else localStorage.setItem(K,t)}catch(e){}set(t==='auto'?(mq&&mq.matches?'night':'day'):t);};window.__cvThemePick=function(){return saved()||'auto'};window.__cvSwitch=function(){var t=d.getAttribute('data-theme')==='night'?'day':'night';try{localStorage.setItem(K,t)}catch(e){}set(t);};})();</script>
 </head>
 <body><div class="au-bg" aria-hidden="true"></div><div class="au-light" aria-hidden="true"></div>
 <header><div class="wrap"><nav id="nav" aria-label="Main">
@@ -182,6 +182,6 @@ new IntersectionObserver(function(e){w.classList.toggle('on',e[0].isIntersecting
   (function(){function shut(){if(n.classList.contains('mobile')){n.classList.remove('mobile');bu.setAttribute('aria-expanded','false');closeMenus();}}
     n.addEventListener('click',function(e){if(e.target.closest('a'))shut();});document.addEventListener('click',function(e){if(!e.target.closest('#nav,#burger,#msheet'))shut();});var ms=document.getElementById('msheet');if(ms)ms.addEventListener('click',function(e){if(e.target.closest('a,#msx'))shut();});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});})();
 })();</script>
-<script src="/assets/aurora.js?v=7243ac7e" defer></script>
+<script src="/assets/aurora.js?v=83d49501" defer></script>
 </body>
 </html>
