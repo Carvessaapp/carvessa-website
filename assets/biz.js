@@ -3141,7 +3141,7 @@
       // Money (picture 539): receipts, money in, Carvessa brought you, bills, miles, year download. Code in bizmoney.js.
       async function moneyTab(el) {
         el.innerHTML = '<div class="hq-load">Loading…</div>';
-        try { if (!window.CVMoney) await new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = '/assets/bizmoney.js?v=1'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }); }
+        try { if (!window.CVMoney) await new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = '/assets/bizmoney.js?v=2'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }); }
         catch (e) { el.innerHTML = '<p class="bz-msg bad">Money didn’t load. Please refresh the page.</p>'; return; }
         return window.CVMoney.render(el, { sb: sb, cur: cur, esc: esc, money: money, icon: icon, head: head, proOf: proOf, go: go, shrink: shrink });
       }
