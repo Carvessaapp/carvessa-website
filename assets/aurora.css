@@ -66,3 +66,5 @@ html body .dnsw .dn-n { background: #8FF0C8 !important; color: #06120D !importan
 
 /* Business HQ header badge ("$258 you reported"): its text used the page color, which is see-through at night (Dec 29, 2026) */
 html .hq .hq-h em{background:#8FF0C8!important;color:#06120D!important}
+/* Business HQ (night): main buttons had invisible words (mint on mint). Dec 29, 2026. */
+html .hq .bz-btn:not(.soft):not(.red){color:#06120D !important}

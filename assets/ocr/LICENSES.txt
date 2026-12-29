@@ -1,0 +1,6 @@
+Receipt reading in Business HQ › Money (picture 539). Loaded only when a Pro business snaps a receipt or downloads a year.
+- tesseract.min.js, worker.min.js: tesseract.js 7.0.0, Apache License 2.0 (https://github.com/naptha/tesseract.js)
+- tesseract-core-*.wasm.js: tesseract.js-core 7.0.0, Apache License 2.0 (Tesseract OCR, Apache 2.0)
+- eng.traineddata.gz: @tesseract.js-data/eng 1.0.0 (4.0.0_best_int), from tessdata_best, Apache License 2.0
+- jszip.min.js: JSZip 3.10.2, used under the MIT license (dual MIT / GPL-3.0)
+Everything runs in the person's browser. The receipt picture is not sent anywhere to be read.

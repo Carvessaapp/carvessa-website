@@ -1857,7 +1857,7 @@
     var allowed = function (b, t) { if (b && b.group_id && HIDE_LOC.indexOf(t) >= 0) return false; return !b || !HIDE[b.role] || HIDE[b.role].indexOf(t) < 0; };
     var navFor = function (b) { var out = []; NAV.forEach(function (n) { out.push(n); if (n[0] === 'page' && b && b.kind === 'dealer') out.push(['cars', 'Your cars', 'car']); }); return out.filter(function (n) { return allowed(b, n[0]) && (n[0] !== 'today' || (b && WAIT_KINDS.indexOf(b.kind) >= 0)); }); };
     var ROLE_NAME = { owner: 'Owner', manager: 'Manager', front: 'Front desk' };
-    var NAV = [['overview', 'Home', 'home'], ['today', 'Today', 'bell'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['appointments', 'Appointments', 'cal'], ['page', 'My page', 'wrench'], ['posts', 'Deals and posts', 'tag'], ['sales', 'Sales', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear']];
+    var NAV = [['overview', 'Home', 'home'], ['today', 'Today', 'bell'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['appointments', 'Appointments', 'cal'], ['page', 'My page', 'wrench'], ['posts', 'Deals and posts', 'tag'], ['sales', 'Sales', 'cash'], ['money', 'Money', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear']];
     var pageName = function (p) { return p.name + (p.loc_name ? ' · ' + p.loc_name : ''); };
     account(async function (u) {
       root.querySelector('#bzAcct').hidden = true;
@@ -1962,8 +1962,8 @@
           '<div class="hq-status"><span class="hq-st ' + esc(cur.status) + '">' + (STATUS[cur.status] || cur.status) + '</span><small>' + esc(kindName(cur.kind, cur)) + '</small>' + (cur.role !== 'owner' ? '<small class="hq-role">You’re ' + (cur.role === 'manager' ? 'a Manager' : 'on the Front desk') + '</small>' : '') + '</div>' +
           '</aside>' +
           '<main class="hq-main" id="hqBody"></main></div>' +
-          '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].filter(function (n) { return allowed(cur, n[0]); }).map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['today', 'cars', 'page', 'sales', 'account', 'reviews', 'customers', 'appointments', 'report', 'team', 'plan', 'locations'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
-          '<div class="hq-more" id="hqMore" hidden>' + (cur.kind === 'dealer' ? [['cars', 'Your cars', 'car']] : WAIT_KINDS.indexOf(cur.kind) >= 0 ? [['today', 'Today (front desk)', 'bell']] : []).concat([['appointments', 'Appointments', 'cal'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['page', 'My page', 'wrench'], ['sales', 'Sales', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear'], ['account:hqIdea', 'Send us an idea', 'msg']]).filter(function (n) { return allowed(cur, n[0].split(':')[0]); }).map(function (n) { return '<button type="button" data-tab="' + n[0] + '">' + icon(n[2], 18) + n[1] + '</button>'; }).join('') + '<a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a></div>';
+          '<nav class="hq-tabs" aria-label="Business HQ">' + [['overview', 'Home', 'home'], ['messages', 'Messages', 'msg'], ['requests', 'Requests', 'inbox'], ['posts', 'Deals', 'tag'], ['more', 'More', 'gear']].filter(function (n) { return allowed(cur, n[0]); }).map(function (n) { var on = n[0] === tab || (n[0] === 'more' && ['today', 'cars', 'page', 'sales', 'money', 'account', 'reviews', 'customers', 'appointments', 'report', 'team', 'plan', 'locations'].indexOf(tab) >= 0); return '<button type="button" data-tab="' + n[0] + '" class="' + (on ? 'on' : '') + '">' + icon(n[2], 20) + '<span>' + n[1] + '</span>' + badge(n[0]) + '</button>'; }).join('') + '</nav>' +
+          '<div class="hq-more" id="hqMore" hidden>' + (cur.kind === 'dealer' ? [['cars', 'Your cars', 'car']] : WAIT_KINDS.indexOf(cur.kind) >= 0 ? [['today', 'Today (front desk)', 'bell']] : []).concat([['appointments', 'Appointments', 'cal'], ['customers', 'Customers', 'users'], ['reviews', 'Reviews', 'star'], ['page', 'My page', 'wrench'], ['sales', 'Sales', 'cash'], ['money', 'Money', 'cash'], ['report', 'Monthly report', 'eye'], ['locations', 'Locations', 'pin'], ['team', 'Your team', 'users'], ['plan', 'Your plan', 'star'], ['account', 'Settings', 'gear'], ['account:hqIdea', 'Send us an idea', 'msg']]).filter(function (n) { return allowed(cur, n[0].split(':')[0]); }).map(function (n) { return '<button type="button" data-tab="' + n[0] + '">' + icon(n[2], 18) + n[1] + '</button>'; }).join('') + '<a href="' + pub + '" target="_blank" rel="noopener">' + icon('globe', 18) + 'View my page</a></div>';
         var navClick = function (e) {
           var b = e.target.closest('[data-tab],[data-go]'); if (!b) return;
           var t = b.getAttribute('data-tab') || b.getAttribute('data-go');
@@ -1981,7 +1981,7 @@
         var body = shell.querySelector('#hqBody');
         // Team members: hide buttons that lead to screens their role can't open.
         var hideBlocked = function () { if (cur.role === 'owner') return; [].forEach.call(body.querySelectorAll('[data-go],[data-tab]'), function (b) { var t = (b.getAttribute('data-go') || b.getAttribute('data-tab')).split(':')[0]; if (!allowed(cur, t)) b.style.display = 'none'; }); };
-        if (tab === 'messages') messages(body, extra); else Promise.resolve(({ overview: overview, page: myPage, cars: hqCars, report: hqReport, team: hqTeam, locations: hqLocations, plan: hqPlan, posts: posts, sales: sales, reviews: reviews, account: settings, requests: requests, customers: customers, today: todayScreen, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra)).then(hideBlocked);
+        if (tab === 'messages') messages(body, extra); else Promise.resolve(({ overview: overview, page: myPage, cars: hqCars, report: hqReport, team: hqTeam, locations: hqLocations, plan: hqPlan, posts: posts, sales: sales, money: moneyTab, reviews: reviews, account: settings, requests: requests, customers: customers, today: todayScreen, appointments: function (el) { hqAppts(el, cur, head, go); } })[tab](body, extra)).then(hideBlocked);
         var y = shell.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
       }
       function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h2 class="hq-h">' + title + (badge ? ' <em>' + badge + '</em>' : '') + '</h2>'; }
@@ -2659,7 +2659,7 @@
       async function hqPlan(el) {
         var pro = proOf(cur), team = (await sb.rpc('preview_user')).data === true;
         var FREE = ['Your own site in 3 designs, your colors and logo', 'Your own address: carvessa.app/b/' + esc(cur.slug), '10 photos, gallery, before and after', 'Booking calendar with reminders', 'Dealers: up to 100 cars with our fair-price tag', 'Messages, price and inspection requests', 'Reviews and replies', 'Shown in Find car help, verified badge in Car Talk', 'English and Spanish'];
-        var PRO = ['Every design (Free has the free ones)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', '200 photos and 2,000 cars', 'Live wait time and Get in line for walk-ins', 'Car-ready tracker: “checked in”, “working on it”, “ready”', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Loyalty cards', 'Printable QR flyers for your counter'];
+        var PRO = ['Every design (Free has the free ones)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', '200 photos and 2,000 cars', 'Live wait time and Get in line for walk-ins', 'Car-ready tracker: “checked in”, “working on it”, “ready”', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Money: snap receipts (the phone reads them), what Carvessa brought you, bills, miles log, year download for taxes', 'Loyalty cards', 'Printable QR flyers for your counter'];
         var li = function (x) { return '<li><i>✓</i>' + x + '</li>'; };
         el.innerHTML = head('YOUR PLAN', pro ? 'You’re on Pro' : 'You’re on Free', pro ? (cur.pro_until ? 'until ' + new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pro') : 'Free') +
           '<div class="pl-g"><div class="pl-c' + (pro ? '' : ' on') + '"><h3>Free</h3><div class="pl-p">$0 <small>forever</small></div><ul>' + FREE.map(li).join('') + '</ul>' + (pro ? '' : '<span class="pl-now">Your plan</span>') + '</div>' +
@@ -3136,6 +3136,14 @@
           sales(el);
         };
         el.querySelector('#sL').onclick = async function (e) { var id = e.target.getAttribute('data-del'); if (id && confirm('Delete this sale?')) { await sb.from('business_sales').delete().eq('id', id); sales(el); } };
+      }
+
+      // Money (picture 539): receipts, money in, Carvessa brought you, bills, miles, year download. Code in bizmoney.js.
+      async function moneyTab(el) {
+        el.innerHTML = '<div class="hq-load">Loading…</div>';
+        try { if (!window.CVMoney) await new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = '/assets/bizmoney.js?v=1'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }); }
+        catch (e) { el.innerHTML = '<p class="bz-msg bad">Money didn’t load. Please refresh the page.</p>'; return; }
+        return window.CVMoney.render(el, { sb: sb, cur: cur, esc: esc, money: money, icon: icon, head: head, proOf: proOf, go: go, shrink: shrink });
       }
 
       async function reviews(el, filter) {

@@ -232,6 +232,27 @@
   // Who answered: one reply came from Jada (front desk) so the label shows in the demo.
   (function () { var b = DB.biz_messages.filter(function (m) { return m.from_business; }); if (b.length > 1) b[b.length - 1].sender = 'demo-jada'; })();
   var PH = window.BZ_DEMO_PH = {};
+  // Money tab (picture 539): sample receipts, money in, bills and trips. Receipt pictures are drawn here and say EXAMPLE.
+  (function () {
+    var rc = function (store, lines, total, date) { var t = lines.length; return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420"><rect width="300" height="420" fill="#FDFCF8"/><text x="150" y="44" font-family="monospace" font-size="17" font-weight="700" text-anchor="middle">' + store + '</text><text x="150" y="66" font-family="monospace" font-size="11" text-anchor="middle" fill="#555">EXAMPLE RECEIPT · NOT REAL</text><text x="20" y="108" font-family="monospace" font-size="12">' + date + '</text>' + lines.map(function (l, i) { return '<text x="20" y="' + (140 + i * 24) + '" font-family="monospace" font-size="13">' + l[0] + '</text><text x="280" y="' + (140 + i * 24) + '" font-family="monospace" font-size="13" text-anchor="end">' + l[1] + '</text>'; }).join('') + '<text x="20" y="' + (178 + t * 24) + '" font-family="monospace" font-size="15" font-weight="700">TOTAL</text><text x="280" y="' + (178 + t * 24) + '" font-family="monospace" font-size="15" font-weight="700" text-anchor="end">' + total + '</text></svg>'); };
+    var day = function (d) { return ago(d).slice(0, 10); };
+    var m = function (o) { return Object.assign({ id: uid(), business_id: BIZ, amount: null, miles: null, grp: null, often: 'once', remind_days: null, receipts: [], note: null, by_user: USER.id, by_name: 'Owner', created_at: now() }, o); };
+    var nd = function (n) { var d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
+    window.BZ_DEMO_MONEY = function (PH) {
+      PH['demo/rc1.jpg'] = rc('EXAMPLE AUTO PARTS', [['Brake pads (front)', '$64.99'], ['Rotors x2', '$98.00'], ['Brake fluid', '$11.99'], ['Tax', '$11.44']], '$186.42', 'EXAMPLE');
+      PH['demo/rc2.jpg'] = rc('EXAMPLE GAS', [['Regular 14.2 gal', '$41.18']], '$41.18', 'EXAMPLE');
+      PH['demo/rc3.jpg'] = rc('EXAMPLE TOOLS', [['Torque wrench', '$72.00']], '$72.00', 'EXAMPLE');
+      return [
+        m({ kind: 'out', what: 'Example Auto Parts', amount: 186.42, grp: 'parts', on_date: day(1), receipts: ['demo/rc1.jpg'], by_name: 'Jada' }),
+        m({ kind: 'out', what: 'Example Gas', amount: 41.18, grp: 'gas', on_date: day(2), receipts: ['demo/rc2.jpg'] }),
+        m({ kind: 'out', what: 'Example Tools', amount: 72, grp: 'tools', on_date: day(4), receipts: ['demo/rc3.jpg'] }),
+        m({ kind: 'out', what: 'Shop rent', amount: 1500, grp: 'rent', on_date: day(3), note: 'Bill paid' }),
+        m({ kind: 'in', what: 'Cash customer, tire patch', amount: 35, on_date: day(2) }),
+        m({ kind: 'bill', what: 'Shop rent', amount: 1500, grp: 'rent', often: 'monthly', remind_days: 3, on_date: nd(2) }),
+        m({ kind: 'bill', what: 'Business insurance', amount: 410, grp: 'insurance', often: 'monthly', remind_days: 3, on_date: nd(16) }),
+        m({ kind: 'miles', what: 'Road call, battery jump in Smyrna', miles: 18, on_date: day(3) })];
+    };
+  })();
   // Builder preview (picture 424, Dec 18, 2026): /business/try shows the real site page with what the owner typed
   // (kept only in this browser under carvessa:bstart:v1). Sample photos, reviews and services stay until they sign up.
   var PREVIEW = /[?&]preview=1/.test(location.search);
@@ -255,6 +276,7 @@
     }
   }
   PH['demo/crv.jpg'] = '/assets/biz-photos/demo-crv.jpg'; ['brake-disc', 'brake-rotor', 'engine-bay', 'open-hood', 'under-car', 'mechanic-engine'].forEach(function (f, i) { PH['demo/w' + (i + 1) + '.jpg'] = '/assets/photos/' + f + '.jpg'; }); PH['demo/camry.jpg'] = '/assets/biz-photos/demo-camry.jpg';  // sample lot photos (credits in the banner)
+  DB.business_money = SHOP && !/lender|insurance/.test(DK || '') ? window.BZ_DEMO_MONEY(PH) : [];
   function Q(table) {
     this.t = table; this.f = []; this.op = 'select'; this.val = null; this.one = 0; this.cnt = false; this.head = false; this.ord = []; this.lim = null;
   }
@@ -315,7 +337,9 @@
     storage: { from: function () { return {
       upload: function (path, blob) { try { PH[path] = URL.createObjectURL(blob); } catch (e) {} return Promise.resolve({ data: { path: path }, error: null }); },
       getPublicUrl: function (p) { return { data: { publicUrl: PH[p] || '' } }; },
-      remove: function () { return Promise.resolve({ data: [], error: null }); }
+      remove: function () { return Promise.resolve({ data: [], error: null }); },
+      createSignedUrls: function (ps) { return Promise.resolve({ data: (ps || []).map(function (p) { return { path: p, signedUrl: PH[p] || null }; }), error: null }); },
+      download: function (p) { return fetch(PH[p]).then(function (r) { return r.blob(); }).then(function (b) { return { data: b, error: null }; }, function () { return { data: null, error: { message: 'demo' } }; }); }
     }; } },
     auth: {
       getSession: function () { return Promise.resolve({ data: { session: PREVIEW ? null : session }, error: null }); },
