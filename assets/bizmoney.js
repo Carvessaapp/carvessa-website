@@ -1,6 +1,6 @@
 // Business HQ › Money (picture 539, built Dec 29, 2026).
 // Receipts (money out), money in, "Carvessa brought you", tax groups, bills, a miles log and a year download.
-// Free: 10 receipts a month, typed amounts. Pro ($49.99 a year): no limit, the phone reads receipts,
+// Free: 10 receipts a month, typed amounts. Pro (Shop Pro $99 / Dealer & Finance Pro $199 a year): no limit, the phone reads receipts,
 // the brought-you card, bills, miles log, year download, and the team can snap receipts.
 // Rules live in the database too (migration 106): the browser can't skip the limit or see another business.
 // Receipt pictures are read in the person's own browser (tesseract.js), never sent anywhere to be read.
@@ -179,7 +179,7 @@
       (codes ? '<div class="mx-ln"><span>' + codes + ' counter code' + (codes === 1 ? '' : 's') + ' used</span><b>' + icon('check', 16) + '</b></div>' : '');
     var brought = '<div class="mx-brought"><p class="k">Carvessa brought you · ' + esc(monthName(MK)) + '</p><div class="big">' + (money(salesAmt) || '$0') + '</div>' +
       (brLines || '<p class="mx-fine" style="color:#C9D3E6;margin:0">Nothing yet this month. Accepted offers, bookings that came in, photo reports and counter codes show up here by themselves.</p>') +
-      '<span class="mx-pay">Pro costs you about $4 a month</span><p class="mx-fine" style="color:#C9D3E6">Counted by itself from Carvessa. Add any other Carvessa customer in <button type="button" class="ps-link" data-tab="sales">Sales</button>. Amounts you or the customer entered.</p></div>';
+      '<span class="mx-pay">Pro costs you about $' + (x.plan ? Math.round(x.plan(cur).year / 12) : 8) + ' a month</span><p class="mx-fine" style="color:#C9D3E6">Counted by itself from Carvessa. Add any other Carvessa customer in <button type="button" class="ps-link" data-tab="sales">Sales</button>. Amounts you or the customer entered.</p></div>';
     if (!pro) brought = '<div class="mx-brought mx-lock"><div class="bl"><p class="k">Carvessa brought you</p><div class="big">$1,240</div><div class="mx-ln"><span>3 accepted offers</span><b>$640</b></div><div class="mx-ln"><span>4 bookings that came in</span><b>$480</b></div></div>' +
       '<div class="ov"><span class="mx-pro">PRO</span><span>See what Carvessa brought you each month.</span>' + (owner ? '<button type="button" class="bz-btn bz-small" data-tab="plan">Try Pro free for 7 days</button>' : '') + '</div></div>';
 
@@ -228,7 +228,7 @@
       '<p class="mx-fine">An estimate to help you and your tax preparer. Not your official books and not tax advice. Carvessa never files taxes.</p></div>' : '';
 
     var planHtml = (!pro && owner) ? '<div class="hq-card"><h4>FREE AND PRO</h4><div class="mx-two"><div class="mx-t"><b style="font-size:16px;margin:0 0 6px">Free</b><span class="mx-fine" style="display:block;margin:0;color:#E3E9F4">10 receipts a month<br>Type the amount yourself<br>Money in and out</span></div>' +
-      '<div class="mx-t" style="border-color:rgba(232,201,133,.6)"><b style="font-size:16px;margin:0 0 6px">Pro · $49.99 a year</b><span class="mx-fine" style="display:block;margin:0;color:#E3E9F4">No limit on receipts<br>The phone reads the receipt for you<br>“Carvessa brought you” each month<br>Year download with every receipt<br>Your team can snap receipts<br>Bills coming up + miles log</span></div></div>' +
+      '<div class="mx-t" style="border-color:rgba(232,201,133,.6)"><b style="font-size:16px;margin:0 0 6px">' + (x.plan ? x.plan(cur).name + ' · $' + x.plan(cur).year + ' a year' : 'Pro') + '</b><span class="mx-fine" style="display:block;margin:0;color:#E3E9F4">No limit on receipts<br>The phone reads the receipt for you<br>“Carvessa brought you” each month<br>Year download with every receipt<br>Your team can snap receipts<br>Bills coming up + miles log</span></div></div>' +
       '<div class="bz-row" style="margin-top:10px"><button type="button" class="bz-btn" data-tab="plan">Try Pro free for 7 days</button></div></div>' : '';
 
     el.innerHTML = x.head('MONEY · ' + monthName(MK).toUpperCase(), 'Your money, in one place') + '<p class="mx-fine" style="margin:-4px 0 10px;font-size:14px;color:#C9D3E6">Snap receipts, see what came in, and see what Carvessa brought you.</p>' + chips +

@@ -257,7 +257,12 @@ html.opening #opening {
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Day and night (Dec 27, 2026, pictures 520–522): the ☀/☾ switch in the header; the night layer hides by day. */
-html[data-theme="day"] .au-bg, html[data-theme="day"] .au-light { display: none; }
+html[data-theme="day"] .au-bg { display: none; }
+/* Day headlight (Jan 1, 2027, Loudjier: the light that follows the mouse is Carvessa's, like a headlight; by day it should fit the light page).
+   Warm headlight gold in the middle, a hint of Carvessa blue at the edge. It lies over the page as a tint (multiply), so dark words stay dark and white turns warm where the light is. */
+html[data-theme="day"] .au-light { display: block; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: radial-gradient(380px 380px at var(--px, 30vw) var(--py, 20vh), rgba(255,214,140,.55), rgba(255,232,190,.28) 38%, rgba(214,228,250,.18) 62%, transparent 78%); mix-blend-mode: multiply; }
+@media (prefers-reduced-motion: reduce) { html[data-theme="day"] .au-light { display: none; } }
 .dnsw { display: none; align-items: center; gap: 2px; padding: 3px; margin-right: 10px; border-radius: 99px; border: 1px solid #D5DCE6; background: #E9EEF7; font: inherit; cursor: pointer; flex: none; }
 html[data-theme] .dnsw { display: inline-flex; }
 .dnsw span { font-weight: 800; font-size: 13px; line-height: 1; padding: 7px 11px; border-radius: 99px; color: #4A5565; white-space: nowrap; }

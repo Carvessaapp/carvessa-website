@@ -115,6 +115,10 @@
   var MINE = PUB + ', pro_trial_at, hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
   var PHOTO_MAX = 10;
+  // Prices (Loudjier's pricing sheet, Jan 1, 2027): shops = Shop Pro, dealers / credit unions / insurance = Dealer & Finance Pro.
+  var PLAN_OF = function (b) { var d = !!b && (b.kind === 'dealer' || b.kind === 'credit_union' || b.kind === 'insurance');
+    return d ? { name: 'Dealer & Finance Pro', short: 'Dealer Pro', year: 199, month: 24 } : { name: 'Shop Pro', short: 'Shop Pro', year: 99, month: 12 }; };
+  var planPrice = function (b) { var p = PLAN_OF(b); return '$' + p.year + ' a year or $' + p.month + ' a month'; };
   var proOf = function (b) { return !!b && b.plan === 'pro' && (!b.pro_until || new Date(b.pro_until) > new Date()); };
   // Dec 20, 2026 (Loudjier): live wait time + Get in line and the car-ready tracker come with Pro; free pages hold 10 photos.
   var proMini = function (what) { return '<div class="hq-plk"><span class="pro-tag">PRO</span><span>' + what + '</span><button type="button" class="bz-btn soft bz-small rp-go" data-tab="plan">Try Pro free for 7 days</button></div>'; };
@@ -2050,7 +2054,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
           (function () {
             var pro = proOf(cur), trial = pro && cur.pro_trial_at && cur.pro_until, left = trial ? Math.max(1, Math.ceil((new Date(cur.pro_until) - new Date()) / 864e5)) : 0;
             var t = pro ? (trial ? 'Pro trial' : 'Pro') : 'Free';
-            var w = !pro ? 'Your site, deals, reviews and messages are free, with no card. Pro ($49.99 a year) adds ' + (WAIT_KINDS.indexOf(cur.kind) >= 0 ? 'the wait time, the line, ' : '') + 'more designs and tools. It’s optional.'
+            var w = !pro ? 'Your site, deals, reviews and messages are free, with no card. ' + PLAN_OF(cur).name + ' (' + planPrice(cur) + ') adds ' + (WAIT_KINDS.indexOf(cur.kind) >= 0 ? 'the wait time, the line, ' : '') + 'more designs and tools. It’s optional.'
               : trial ? '<b class="hq-pl-left">' + left + ' day' + (left > 1 ? 's' : '') + ' left</b> of your free week. Nothing is charged; after that you go back to Free by yourself and keep what you built.'
               : (cur.pro_until ? 'Pro until ' + esc(new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '.' : 'You’re on Pro.');
             return '<div class="hq-card hq-plan"><b>Your plan · ' + t + '</b><p class="hq-fine" style="margin:4px 0 0">' + w + '</p>' +
@@ -2303,7 +2307,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
       var STYLES = ['white', 'gray', 'showroom', 'brand'], STYLE_NAME = { white: 'White', gray: 'Light gray', showroom: 'Showroom', brand: 'My color' };
       function proLock(why, list) {
         return '<div class="pro-lock"><span class="pro-tag">PRO</span><p>' + why + '</p>' + (list ? '<ul>' + list.map(function (x) { return '<li>✓ ' + x + '</li>'; }).join('') + '</ul>' : '') +
-          (cur.role === 'owner' ? '<button type="button" class="bz-btn" data-tab="plan">See Pro · $49.99 a year</button>' : '<p class="hq-fine">Only the page owner can turn on Pro.</p>') + '</div>';
+          (cur.role === 'owner' ? '<button type="button" class="bz-btn" data-tab="plan">See ' + PLAN_OF(cur).name + ' · $' + PLAN_OF(cur).year + ' a year</button>' : '<p class="hq-fine">Only the page owner can turn on Pro.</p>') + '</div>';
       }
       // Line today (picture 430 idea 1): drivers who held a spot. Here = check in (starts the car-ready tracker).
       async function lineCard(box) {
@@ -2665,15 +2669,16 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
       async function hqPlan(el) {
         var pro = proOf(cur), team = (await sb.rpc('preview_user')).data === true;
         var FREE = ['Your own site in 3 designs, your colors and logo', 'Your own address: carvessa.app/b/' + esc(cur.slug), '10 photos, gallery, before and after', 'Booking calendar with reminders', 'Dealers: up to 100 cars with our fair-price tag', 'Messages, price and inspection requests', 'Reviews and replies', 'Shown in Find car help, verified badge in Car Talk', 'English and Spanish'];
-        var PRO = ['Every design (Free has the free ones)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', '200 photos and 2,000 cars', 'Live wait time and Get in line for walk-ins', 'Car-ready tracker: “checked in”, “working on it”, “ready”', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Money: snap receipts (the phone reads them), what Carvessa brought you, bills, miles log, year download for taxes', 'Loyalty cards', 'Printable QR flyers for your counter'];
+        var PRO = ['Every design (Free has the free ones)', 'Deals and posts, your followers get an alert', 'Your own .com connected', 'Team logins for your staff', 'More than one location', PLAN_OF(cur).year === 199 ? '200 photos and up to 2,000 cars' : '200 photos', 'Live wait time and Get in line for walk-ins', 'Car-ready tracker: “checked in”, “working on it”, “ready”', 'Text-message reminders to customers', 'Monthly report: views, calls, bookings, where customers came from', 'Money: snap receipts (the phone reads them), what Carvessa brought you, bills, miles log, year download for taxes', 'Loyalty cards', 'Printable QR flyers for your counter'];
+        if (PLAN_OF(cur).year === 199) PRO = PRO.concat(['Out-the-door fair-price badge on every car', 'Rate and quote templates for lenders and insurance', 'Buyer and pre-approval requests sent straight to you', 'Clean background cut-out for lot photos', 'Team logins for sales reps and loan officers']);
         var li = function (x) { return '<li><i>✓</i>' + x + '</li>'; };
         el.innerHTML = head('YOUR PLAN', pro ? 'You’re on Pro' : 'You’re on Free', pro ? (cur.pro_until ? 'until ' + new Date(cur.pro_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pro') : 'Free') +
           '<div class="pl-g"><div class="pl-c' + (pro ? '' : ' on') + '"><h3>Free</h3><div class="pl-p">$0 <small>forever</small></div><ul>' + FREE.map(li).join('') + '</ul>' + (pro ? '' : '<span class="pl-now">Your plan</span>') + '</div>' +
-          '<div class="pl-c pro' + (pro ? ' on' : '') + '"><h3>Pro</h3><div class="pl-p">$49.99 <small>a year</small></div><p class="hq-fine">Everything in Free, plus:</p><ul>' + PRO.map(li).join('') + '</ul>' +
+          '<div class="pl-c pro' + (pro ? ' on' : '') + '"><h3>' + PLAN_OF(cur).name + '</h3><div class="pl-p">$' + PLAN_OF(cur).year + ' <small>a year</small></div><p class="hq-fine" style="margin-top:-4px">or $' + PLAN_OF(cur).month + ' a month · save 31% paying yearly</p><p class="hq-fine">Everything in Free, plus:</p><ul>' + PRO.map(li).join('') + '</ul>' +
           (pro ? '<span class="pl-now">Your plan</span>' + (cur.pro_trial_at && cur.pro_until ? '<p class="pl-trial">Free week · ends ' + esc(new Date(cur.pro_until).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) + '. Nothing is charged; you go back to Free by yourself and keep what you built.</p>' : '')
             : (cur.role === 'owner' && !cur.pro_trial_at && !cur.group_id ? '<button type="button" class="bz-btn" id="plTry">Try Pro free for 7 days</button><p class="hq-fine" style="margin:6px 0 0">No card needed. Nothing is charged. After 7 days you go back to Free by yourself.</p>' : '') +
-              '<button type="button" class="bz-btn' + (cur.role === 'owner' && !cur.pro_trial_at && !cur.group_id ? ' soft' : '') + '" id="plGo">Go Pro · $49.99/year</button><div class="bz-msg" id="plM" role="status"></div>') + '</div></div>' +
-          '<p class="hq-fine">Every plan: no business pays to rank higher. “Page on Carvessa” stays in your footer. Cancel anytime.</p>' +
+              '<button type="button" class="bz-btn' + (cur.role === 'owner' && !cur.pro_trial_at && !cur.group_id ? ' soft' : '') + '" id="plGo">Go ' + PLAN_OF(cur).short + ' · $' + PLAN_OF(cur).year + '/year</button><div class="bz-msg" id="plM" role="status"></div>') + '</div></div>' +
+          '<p class="hq-fine">Every plan: no business pays to rank higher. “Page on Carvessa” stays in your footer. Cancel or delete your page anytime. A plan you already paid for isn’t refunded; it just doesn’t renew.</p>' +
           (team ? '<div class="hq-card"><b>Team only</b><p class="hq-fine">Turn Pro on by hand (founding shops, trials) until payments open.</p><div class="bz-row"><button type="button" class="bz-btn soft bz-small" data-pl="pro">Pro for 1 year</button><button type="button" class="bz-btn soft bz-small" data-pl="free">Back to Free</button></div></div>' : '');
         var plGo = el.querySelector('#plGo');
         var plTry = el.querySelector('#plTry');
@@ -3149,7 +3154,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
         el.innerHTML = '<div class="hq-load">Loading…</div>';
         try { if (!window.CVMoney) await new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = '/assets/bizmoney.js?v=2'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }); }
         catch (e) { el.innerHTML = '<p class="bz-msg bad">Money didn’t load. Please refresh the page.</p>'; return; }
-        return window.CVMoney.render(el, { sb: sb, cur: cur, esc: esc, money: money, icon: icon, head: head, proOf: proOf, go: go, shrink: shrink });
+        return window.CVMoney.render(el, { sb: sb, cur: cur, esc: esc, money: money, icon: icon, head: head, proOf: proOf, plan: PLAN_OF, go: go, shrink: shrink });
       }
 
       async function reviews(el, filter) {
