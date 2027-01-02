@@ -103,7 +103,12 @@
     // Picture 437 (Dec 19, 2026): 3 looks each for dealers, insurance agents and lenders. [5] = the kinds it's made for.
     ['glass_showroom', 'Glass Showroom', 'Dealers: dark glass over your photo', true, true, ['dealer']], ['bold_lot', 'Bold Lot', 'Dealers: big type, prices first', false, true, ['dealer']], ['clean_compare', 'Clean Compare', 'Dealers: white, compare cars', false, true, ['dealer']],
     ['calm_trust', 'Calm Trust', 'Insurance: cream and navy, local agent', true, true, ['insurance']], ['friendly_chat', 'Friendly Chat', 'Insurance: quote in a chat', false, true, ['insurance']], ['coverage_bento', 'Coverage Bento', 'Insurance: coverage tiles', false, true, ['insurance']],
-    ['calm_rates', 'Calm Rates', 'Lenders: big rate + calculator', true, true, ['credit_union']], ['finance_bento', 'Finance Bento', 'Lenders: rate tiles', false, true, ['credit_union']], ['dark_fintech', 'Dark Fintech', 'Lenders: dark, glowing rates', false, true, ['credit_union']]];
+    ['calm_rates', 'Calm Rates', 'Lenders: big rate + calculator', true, true, ['credit_union']], ['finance_bento', 'Finance Bento', 'Lenders: rate tiles', false, true, ['credit_union']], ['dark_fintech', 'Dark Fintech', 'Lenders: dark, glowing rates', false, true, ['credit_union']],
+    // Picture 540 board (Jan 2, 2027, Loudjier: 'build ... all 8 templates'): one made for each kind of business that had none of its own.
+    ['tire_wall', 'Tire Wall', 'Tire shops: tire size first', false, true, ['tires', 'repair']], ['wash_club', 'Wash Club', 'Car washes: menu and monthly plan', false, true, ['wash', 'detail', 'mobile_wash']],
+    ['driveway', 'Driveway', 'Mobile washes and detailers', false, true, ['mobile_wash', 'detail', 'wash']], ['clear_view', 'Clear View', 'Auto glass: chip or crack', false, true, ['glass', 'body']],
+    ['claim_ready', 'Claim Ready', 'Collision: estimate and insurance', false, true, ['body', 'glass']], ['sales_service', 'Sales & Service', 'New-car dealers: sales and service', false, true, ['dealer']],
+    ['quick_lane', 'Quick Lane', 'Oil change: wait time and menu', false, true, ['repair', 'tires']], ['volt', 'Volt', 'EV and hybrid specialists', false, true, ['repair', 'mobile_mech', 'other']]];
   var designFits = function (d, kind) { return !d[5] || d[5].indexOf(kind) >= 0; };
   var designFor = function (kind) { return kind === 'dealer' ? 'glass_showroom' : kind === 'credit_union' ? 'calm_rates' : kind === 'insurance' ? 'calm_trust' : 'clean_shop'; };
   // The design that shows: their pick if it's built (and theirs to use), else the one that fits their kind.
@@ -111,6 +116,8 @@
     var d = DESIGNS.filter(function (x) { return x[0] === b.site_design; })[0];
     return d && d[4] && designFits(d, b.kind) && (d[3] || (b.plan === 'pro' && (!b.pro_until || b.pro_until >= new Date().toISOString().slice(0, 10)))) ? d[0] : designFor(b.kind);
   };
+  // Jan 2, 2027: a new page says 'Follow to get their deals first' instead of '0 drivers follow this shop'.
+  var folLine = function (n, mine) { return n ? n + ' driver' + (n === 1 ? '' : 's') + ' follow' + (n === 1 ? 's' : '') + ' this shop' + (mine ? ' · you get their deals first' : ' · follow to get their deals first') : (mine ? 'You follow this shop · you get their deals first' : 'Follow to get their deals first'); };
   var PUB = 'id, owner, slug, name, group_id, loc_name, wait_min, wait_at, closed_days, google_review, kind, brand_color, page_theme, customer_parts, address, city, state, phone, website, hours, social, about, offer, wallpaper, photos, logo, header, status, founding, created_at, updated_at, extra, stock_photos, site_design, plan, pro_until, since_year';
   var MINE = PUB + ', pro_trial_at, hq_dark, lat, lon, legal_name, control_no, owner_role, hq_look, notify_email, photo_style, photo_which, report_email';
   // Free and Pro (migration 055): the database enforces the limits; these only show them.
@@ -4298,6 +4305,46 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
         leadHtml = '<section class="sd-lead sd-fam"><small class="sd-kick">FAMILY OWNED' + (b.since_year ? ' · SINCE ' + b.since_year : '') + '</small>' + (b.about ? '<p class="sd-story">' + esc(b.about.length > 220 ? b.about.slice(0, 218) + '…' : b.about) + '</p>' : '') +
           '<div class="sd-tiles">' + (yrs > 0 ? '<div class="shop-card sd-tile"><span class="sd-big">' + yrs + '</span><small>years in business</small></div>' : '') + (reviews.length ? '<a class="shop-card sd-tile" href="#reviews"><span class="sd-big">' + avg.toFixed(1) + '</span><small>stars from ' + reviews.length + ' review' + (reviews.length === 1 ? '' : 's') + '</small></a>' : '') + (svcs.length ? '<a class="shop-card sd-tile" href="#svc"><span class="sd-big">' + svcs.length + '</span><small>services</small></a>' : '') + '</div>' +
           (bestReview ? '<blockquote class="sd-quote">“' + esc(bestReview.body.length > 140 ? bestReview.body.slice(0, 138) + '…' : bestReview.body) + '” <cite>' + esc(bestReview.first_name) + '</cite></blockquote>' : '') + '</section>';
+      } else if (design === 'tire_wall') {
+        var tw = svcs.slice(0, 3);
+        leadHtml = '<section class="sd-lead sd-tw"><h2>' + esc(b.offer || 'Tires for your car, installed today.') + '</h2>' +
+          (tw.length ? '<div class="sd-menu">' + tw.map(function (x) { var rg = rgOf(x); return '<a class="shop-card sd-mi" href="#svc"><b>' + esc(x.name) + '</b><span>' + (rg ? prText(rg[0], rg[1]) + ' est.' : x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : 'Ask for a price') + '</span></a>'; }).join('') + '</div>' : '') +
+          '<div class="sd-chips">' + ['Flat repair', 'Rotation', 'Alignment', 'Balancing'].map(function (x) { return '<a href="#svc">' + x + '</a>'; }).join('') + '</div>' +
+          '<div class="sd-row">' + quoteBtn('Get tire prices', 'sd-yel') + (openState ? '<span class="sd-fol">' + esc(openState.text) + '</span>' : '') + '</div></section>';
+      } else if (design === 'wash_club') {
+        var wk = svcs.slice(0, 3), ww = waitOf(b);
+        leadHtml = '<section class="sd-lead sd-wc">' + (ww ? '<div class="sd-wait">' + icon('bell', 18) + '<b>' + esc(ww.text) + '</b><small>' + esc(ww.ago) + '</small></div>' : '') + '<h2>' + esc(b.offer || 'Pick your wash. Drive right in.') + '</h2>' +
+          (wk.length ? '<div class="sd-tiles">' + wk.map(function (x, i) { return svcTile(x, wk.length === 3 && i === 1 ? 'sd-hot' : '', true); }).join('') + '</div>' : '') +
+          (LY ? '<a class="shop-card sd-club" href="#loyalty"><small>WASH CLUB</small><b>' + LY.stamps + ' washes = ' + esc(LY.reward) + '</b><span>Ask about a monthly plan.</span></a>' : talk ? '<div class="shop-card sd-club"><small>WASH CLUB</small><b>Ask about a monthly plan</b>' + quoteBtn('Ask about the club') + '</div>' : '') + '</section>';
+      } else if (design === 'driveway') {
+        leadHtml = '<section class="sd-lead sd-dw"><h2>' + icon('pin', 20) + esc(b.offer || 'A clean car, right in your driveway.') + '</h2>' +
+          '<div class="shop-card sd-area">' + icon('pin', 16) + '<span>' + (b.city ? 'Based in <b>' + esc(b.city) + '</b>. ' : '') + 'Tell them your ZIP code to check they come to you.</span></div>' +
+          (svcs.length ? '<div class="sd-menu">' + svcs.slice(0, 3).map(function (x) { var rg = rgOf(x); return '<a class="shop-card sd-mi" href="#svc"><b>' + esc(x.name) + '</b><span>' + (rg ? prText(rg[0], rg[1]) + ' est.' : x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : '') + '</span></a>'; }).join('') + '</div>' : '') +
+          '<div class="sd-row">' + quoteBtn('Book a time') + '<span class="sd-fol">They bring what they need.</span></div></section>';
+      } else if (design === 'clear_view') {
+        leadHtml = '<section class="sd-lead sd-cv"><h2>' + esc(b.offer || 'Chip or crack? They’ll tell you which.') + '</h2><div class="sd-two">' +
+          '<div class="shop-card"><b>Small chip</b><small>Smaller than a coin: often a quick repair.</small></div><div class="shop-card"><b>Long crack</b><small>Usually a new windshield.</small></div></div>' +
+          (talk ? '<div class="shop-card sd-est">' + icon('eye', 20) + '<div><b>Send one close photo</b><small>Put a coin next to it for size. They answer with a price here.</small></div>' + quoteBtn('Send a photo') + '</div>' : '') +
+          '<div class="sd-note">Your car insurance may cover glass. Ask them to help you check.</div></section>';
+      } else if (design === 'claim_ready') {
+        leadHtml = '<section class="sd-lead sd-cr"><h2>' + esc(b.offer || 'After a crash, they handle the hard part.') + '</h2><ol class="sd-steps"><li><b>Send 3 photos</b><small>Close, middle and far away</small></li><li><b>Get your estimate</b><small>Right here, in writing</small></li><li><b>Your insurance claim</b><small>They work with your insurer</small></li></ol>' +
+          '<div class="sd-row">' + quoteBtn('Start my estimate') + (ph.length ? '<a class="sd-fol" href="#photos">See their work ›</a>' : '') + '</div><p class="sd-fine">You choose your shop, not the insurance company.</p></section>';
+      } else if (design === 'sales_service' && b.kind === 'dealer') {
+        var sc = (b._cars || []), s0 = sc.filter(function (c) { return (c.photos || []).length; })[0] || sc[0], sf = s0 && fairOf(b._fair, s0);
+        leadHtml = '<section class="sd-lead sd-ss"><div class="sd-ss-g"><div class="shop-card sd-ss-c"><small class="sd-kick">SALES</small><h2>' + (sc.length ? sc.length + ' car' + (sc.length === 1 ? '' : 's') + ', with the out-the-door price.' : 'Cars with the out-the-door price.') + '</h2>' +
+          (s0 ? '<a class="sd-ss-car" href="#car-' + s0.id + '">' + ((s0.photos || [])[0] ? '<img src="' + photoUrl(s0.photos[0]) + '" alt="' + esc(carName(s0)) + '" loading="lazy">' : '') + '<b>' + esc(carName(s0)) + '</b><span>' + money(s0.price) + (sf ? ' · ' + tagHtml(sf) : '') + '</span></a>' : '') +
+          (talk ? '<button type="button" class="sp-btn" data-chat-kind="message" data-pre="dealer" data-car="a car on your lot">Ask for my price</button>' : '') + '</div>' +
+          '<div class="shop-card sd-ss-c"><small class="sd-kick">SERVICE</small><h2>Service for your car.</h2>' + (svcs.length ? '<div class="sd-chips">' + svcs.slice(0, 4).map(function (x) { return '<a href="#svc">' + esc(x.name) + '</a>'; }).join('') + '</div>' : '<p class="sd-fine">Oil, brakes, tires and recalls.</p>') +
+          quoteBtn('Book service') + '</div></div></section>';
+      } else if (design === 'quick_lane') {
+        var qw = waitOf(b);
+        leadHtml = '<section class="sd-lead sd-ql">' + (qw ? '<div class="sd-qw"><span>' + (b.wait_min > 0 ? 'Wait right now' : esc(qw.text)) + '</span>' + (b.wait_min > 0 ? '<b>' + (b.wait_min >= 60 ? '60+' : b.wait_min) + ' min</b>' : '') + '</div>' : '<div class="sd-qw"><span>' + esc(b.offer || 'No appointment needed.') + '</span></div>') +
+          (svcs.length ? '<div class="sd-board"><small>MENU</small>' + svcs.slice(0, 6).map(function (x) { var rg = rgOf(x); return '<a href="#svc"><span>' + esc(x.name) + '</span><b>' + (rg && !(rg[1] === 0) ? prText(rg[0], rg[1]) : x.price_from === 0 || rg ? 'Free' : x.price_from != null ? 'from ' + money(x.price_from) : '') + '</b></a>'; }).join('') + '</div>' : '') +
+          '<div class="sd-row">' + (lineOpen(b) ? '<a class="sp-btn sd-or" href="#spLine">Get in line</a>' : quoteBtn('Ask a question', 'sd-or')) + (openState ? '<span class="sd-fol">' + esc(openState.text) + '</span>' : '') + '</div></section>';
+      } else if (design === 'volt') {
+        leadHtml = '<section class="sd-lead sd-vt"><h2>' + esc(b.offer || 'Hybrid and electric car experts.') + '</h2><div class="shop-card sd-bat"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="6"/><circle cx="28" cy="28" r="23" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="116 145" transform="rotate(-90 28 28)"/></svg><div><b>Battery health check</b><small>See how much of its range your battery still has.</small></div></div>' +
+          (svcs.length ? '<div class="sd-menu">' + svcs.slice(0, 3).map(function (x) { var rg = rgOf(x); return '<a class="shop-card sd-mi" href="#svc"><b>' + esc(x.name) + '</b><span>' + (rg ? prText(rg[0], rg[1]) + ' est.' : x.price_from != null ? 'from ' + money(x.price_from) + ' est.' : '') + '</span></a>'; }).join('') + '</div>' : '') +
+          '<div class="sd-row">' + quoteBtn('Book a battery check', 'sd-volt') + '<span class="sd-fol">Checking a used EV before you buy? Ask them.</span></div></section>';
       } else if (/^(glass_showroom|bold_lot|clean_compare)$/.test(design) && b.kind === 'dealer') {
         // Picture 437 dealers: D1 Glass Showroom, D2 Bold Lot, D3 Clean Compare. Prices are the dealer's own; no payment numbers (ad rules).
         var dc = (b._cars || []), dn = dc.length;
@@ -4405,7 +4452,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
         '<div class="s2-in s2-body">' +
           (!live ? '<div class="shop-pre">Preview: only you can see this page. It goes live after we confirm you’re the owner (we’ll email you).</div>' : '') +
           (isOwner ? '<p class="sp-own">This is your page. Drivers also see Follow, Message and Get a quote. Add photos, posts and prices in <a href="/business/edit/?tab=page">Business HQ</a>.</p>' : '') +
-          (live ? '<p class="sp-fol" id="spFol">' + nFol + ' driver' + (nFol === 1 ? '' : 's') + ' follow' + (nFol === 1 ? 's' : '') + ' this shop' + (myFollow ? ' · you get their deals first' : ' · follow to get their deals first') + '</p>' : '') +
+          (live ? '<p class="sp-fol" id="spFol">' + folLine(nFol, myFollow) + '</p>' : '') +
           leadHtml + '<div id="fwBox"></div>' + kindHtml + '<div id="chBox"></div>' +
           '<nav class="sp-tabs" aria-label="Sections">' + tabsList.map(function (t, i) { return '<a href="#' + t[0] + '" class="' + (i === 0 ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav>' +
           '<div class="s2-grid"><div class="s2-main">' +
@@ -4501,7 +4548,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
       }
       function drawFollow() {
         var bt = root.querySelector('[data-follow]'); if (bt) bt.outerHTML = followBtn();
-        var fl = root.querySelector('#spFol'); if (fl) fl.textContent = nFol + ' driver' + (nFol === 1 ? '' : 's') + ' follow' + (nFol === 1 ? 's' : '') + ' this shop' + (myFollow ? ' · you get their deals first' : ' · follow to get their deals first');
+        var fl = root.querySelector('#spFol'); if (fl) fl.textContent = folLine(nFol, myFollow);
       }
       root.addEventListener('click', function (e) {
         if (!e.target.closest('[data-follow]')) return;

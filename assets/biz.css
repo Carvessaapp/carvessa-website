@@ -1252,3 +1252,49 @@ html[data-theme=night] .bpf-in{background:#0E1116;color:#EEF2F8;border-color:#2F
 .bpf-due.late{color:#A3261B;font-weight:700}
 html[data-theme=night] .bpf-due{color:#C9D3E6}
 html[data-theme=night] .bpf-due.late{color:#FFB4A8}
+/* 8 new templates (Jan 2, 2027, Loudjier: 'build ... all 8 templates'; board https://claude.ai/artifact/Y3Kyjoa2wNb5Xt8DJHqmjK) */
+.dz-tire_wall{background:linear-gradient(#1A1A1A 0 55%,#F2B705 55% 62%,#F4F4F2 62%)}
+.dz-wash_club{background:linear-gradient(#0E8FAE 0 30%,#EAF8FB 30%)}
+.dz-driveway{background:linear-gradient(#F3FAF4 0 60%,#1B7A3E 60%)}
+.dz-clear_view{background:linear-gradient(135deg,#fff 0 50%,#D6E8FB 50%)}
+.dz-claim_ready{background:linear-gradient(#9E2A1F 0 30%,#FBF4F2 30%)}
+.dz-sales_service{background:linear-gradient(90deg,#0D1B3A 50%,#F2F4F8 50%)}
+.dz-quick_lane{background:linear-gradient(#FFF6EC 0 40%,#E8710A 40% 60%,#2B1A0A 60%)}
+.dz-volt{background:radial-gradient(circle at 70% 40%,#7CF0B0 0 12%,#0F1A17 40%)}
+.sd-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.sd-mi{display:flex;justify-content:space-between;gap:10px;align-items:center;text-decoration:none;min-width:0}.sd-mi b{min-width:0}.sd-mi span{font-weight:800;text-align:right}
+.sd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sd-two b{display:block}.sd-two small{color:#5B6575}
+.sd-fine{font-size:13.5px;opacity:.85;margin:8px 0 0}
+.sd-lead h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 12px}
+/* Tire Wall */
+.sd-tire_wall.sp-t-clean.shop{background:linear-gradient(#F4F4F2,#fff 700px)}
+.sd-tw h2{text-transform:none}.sd-yel{background:#F2B705!important;color:#1A1A1A!important}
+.shop.sd-tire_wall .sd-chips a{background:#1A1A1A;color:#fff!important}
+/* Wash Club */
+.sd-wash_club.sp-t-clean.shop{background:linear-gradient(#EAF8FB,#F7FBFC 700px)}
+.sd-wait{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0E8FAE;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:10px}.sd-wait svg{stroke:#fff}.sd-wait small{opacity:.85}
+.sd-club{display:block;margin-top:10px!important;background:#0B3B48!important;color:#fff!important;border-color:#0B3B48!important;text-decoration:none}.sd-club small{display:block;color:#8FE3F5;font-weight:800;letter-spacing:.1em;font-size:11.5px}.sd-club b{display:block;font-size:18px;margin:2px 0}.sd-club span{display:block;color:#CFEAF1;font-size:14px}.sd-club .sp-btn{margin-top:8px}
+/* Driveway */
+.sd-driveway.sp-t-clean.shop{background:linear-gradient(#F3FAF4,#fff 700px)}
+.sd-dw h2{display:flex;align-items:center;gap:8px}
+/* Clear View */
+.sd-clear_view.sp-t-clean.shop{background:linear-gradient(135deg,#fff,#EEF4FD 700px)}
+/* Claim Ready */
+.sd-claim_ready.sp-t-clean.shop{background:linear-gradient(#FBF4F2,#fff 700px)}
+.sd-cr .sd-steps li:before{background:#9E2A1F;color:#fff}
+/* Sales & Service */
+.sd-ss-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sd-ss-c{display:flex;flex-direction:column;gap:8px}.sd-ss-c h2{font-size:22px;margin:0}
+.sd-ss-car{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}.sd-ss-car img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:4px}
+.shop.sd-sales_service .sd-chips a{background:#0D1B3A;color:#fff!important}
+/* Quick Lane */
+.sd-quick_lane.sp-t-clean.shop{background:linear-gradient(#FFF6EC,#fff 700px)}
+.sd-qw{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#E8710A;color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:10px;font-weight:700}.sd-qw b{font-size:clamp(28px,5vw,40px)}
+.sd-board{background:#2B1A0A;color:#FFE7CC;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.sd-board small{color:#FFB25C;font-weight:800;letter-spacing:.12em;font-size:11.5px}
+.shop .sd-board a,.shop .sd-board a span{color:#FFE7CC!important}.shop .sd-board a b{color:#FFB25C!important}.sd-board a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;border-bottom:1px dashed rgba(255,231,204,.25);padding-bottom:6px}.sd-board a:last-child{border-bottom:0;padding-bottom:0}
+.sd-or{background:#E8710A!important;color:#fff!important}
+/* Volt */
+.sd-volt.sp-t-clean.shop{background:linear-gradient(#EEF8F3,#fff 700px)}
+.sd-bat{display:flex;align-items:center;gap:14px;background:#0F1A17!important;border-color:#23352F!important;color:#7CF0B0}.sd-bat b{display:block;color:#EAFBF3}.sd-bat small{color:#A8C9BC}
+.sd-volt .sd-volt,.sd-vt .sd-volt{background:#7CF0B0!important;color:#0F1A17!important}
+@media (max-width:560px){.sd-ss-g,.sd-two{grid-template-columns:1fr}}
+.sp-t-night .sd-two small,.sp-t-night .sd-est small{color:#AEB8C8}

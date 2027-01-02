@@ -18,7 +18,7 @@
   var CITY_IN = NAME_IN ? (QP.get('c') || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   if (NAME_IN.length < 2) NAME_IN = '';
   if (NAME_IN) window.CV_NAMED_SAMPLE = true; // a named sample is never shown as 'Verified by Carvessa'
-  var KIND_IN = NAME_IN ? (QP.get('k') || '') : '';
+  var KIND_IN = NAME_IN || /[?&]src=sample/.test(location.search) ? (QP.get('k') || '') : '';  // Jan 2, 2027: sample sites of the new templates pick their kind with k=
   var escH = function (t) { return String(t).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
   var hrs = function (h) { return new Date(Date.now() - h * 36e5).toISOString(); };
   var car = function (o) { return Object.assign({ id: uid(), business_id: BIZ, vin: null, trim: null, body: null, color: null, photos: [], clean: {}, note: null, live: true, sold_at: null, source: 'owner', created_at: ago(3), updated_at: ago(1) }, o); };
@@ -55,8 +55,20 @@
   }
   var name = { shop: 'Sample Auto Repair (demo)', lender: 'Sample Community Credit Union (demo)', insurance: 'Sample Insurance Agency (demo)' }[DK] || 'Sample Motors (demo)';
   if (NAME_IN) name = NAME_IN;
-  var KMAP = { tires: 'tires', body: 'body', detail: 'detail', towing: 'tow' };
+  var KMAP = { tires: 'tires', body: 'body', detail: 'detail', towing: 'tow', tow: 'tow', wash: 'wash', mobile_wash: 'mobile_wash', glass: 'glass', mobile_mech: 'mobile_mech', tint: 'tint', repair: 'repair', other: 'other' };
+  var sv = function (n, p, m, note, i) { return { id: uid(), business_id: BIZ, name: n, price_from: p, minutes: m, bookable: true, sort: i, note: note || null }; };
+  // Sample services for the new templates' sample sites (Jan 2, 2027). Sample prices on a sample business, like the rest of the demo.
+  var KSVC = {
+    tires: function () { return [sv('All-season tire, installed', 129, 45, 'per tire', 0), sv('All-terrain tire, installed', 189, 45, 'per tire', 1), sv('Flat repair', 25, 20, null, 2), sv('Tire rotation', 30, 20, null, 3)]; },
+    wash: function () { return [sv('Basic wash', 10, 10, null, 0), sv('Shine wash', 18, 12, 'wax + tire shine', 1), sv('Ultimate wash', 25, 15, 'inside vacuum too', 2)]; },
+    mobile_wash: function () { return [sv('Outside wash', 45, 45, null, 0), sv('Inside + outside', 95, 90, null, 1), sv('Full detail', 180, 180, null, 2)]; },
+    glass: function () { return [sv('Chip repair', 60, 30, null, 0), sv('Windshield replacement', 289, 90, null, 1), sv('Side window', 199, 60, null, 2)]; },
+    body: function () { return [sv('Dent repair', 150, 120, null, 0), sv('Bumper repair', 350, 240, null, 1), sv('Paint touch-up', 120, 90, null, 2)]; },
+    other: function () { return [sv('Hybrid battery service', 199, 120, null, 0), sv('EV brakes and tires', 149, 60, null, 1), sv('Battery health check', 49, 30, null, 2)]; }
+  };
   if (SHOP && KMAP[KIND_IN]) BK = KMAP[KIND_IN];
+  var KNAME = { tires: 'Sample Tire Co. (demo)', wash: 'Sample Wash (demo)', mobile_wash: 'Sample Driveway Detail (demo)', glass: 'Sample Auto Glass (demo)', body: 'Sample Collision (demo)', other: 'Sample EV & Hybrid (demo)', tow: 'Sample Towing (demo)', detail: 'Sample Detail (demo)' };
+  if (SHOP && !NAME_IN && KNAME[BK]) name = KNAME[BK];
   var DB = {
     businesses: [{ id: BIZ, owner: USER.id, slug: SHOP ? 'demo-auto-repair' : 'demo-motors', name: name, kind: BK, status: 'live', city: CITY_IN || 'Marietta, GA', state: 'GA', address: '1 Example Way', phone: '(555) 010-0100', website: /[?&]web=1/.test(location.search) ? 'exampleautorepair.com' : null,
       hours: 'Mon–Fri 8 AM–6 PM · Sat 9 AM–2 PM', about: DK === 'lender' ? 'A member-owned credit union. Car loans for every credit history, in English and Spanish.' : DK === 'insurance' ? 'Local agency. Car insurance quotes in English and Spanish.' : SHOP ? 'Family shop since 2009. Brakes, tires, oil changes and pre-purchase checks. Hablamos español.' : 'Hand-picked used cars, honest prices. Every car shows Carvessa’s fair-price check.',
@@ -69,7 +81,7 @@
       { id: uid(), business_id: BIZ, name: 'New car loans', price_from: null, minutes: null, bookable: false, sort: 1, note: null },
       { id: uid(), business_id: BIZ, name: 'Refinance my car loan', price_from: null, minutes: null, bookable: false, sort: 2, note: null }] : DK === 'insurance' ? [
       { id: uid(), business_id: BIZ, name: 'Car insurance quote', price_from: null, minutes: null, bookable: false, sort: 0, note: 'English y Español' },
-      { id: uid(), business_id: BIZ, name: 'Rideshare driver coverage', price_from: null, minutes: null, bookable: false, sort: 1, note: null }] : SHOP ? [
+      { id: uid(), business_id: BIZ, name: 'Rideshare driver coverage', price_from: null, minutes: null, bookable: false, sort: 1, note: null }] : SHOP && KSVC[BK] ? KSVC[BK]() : SHOP ? [
       { id: uid(), business_id: BIZ, name: 'Oil change (synthetic)', price_from: 69, minutes: 30, bookable: true, sort: 0, note: null },
       { id: uid(), business_id: BIZ, name: 'Front brake pads', price_from: 189, minutes: 90, bookable: true, sort: 1, note: 'per axle' },
       { id: uid(), business_id: BIZ, name: 'Pre-purchase inspection', price_from: 120, minutes: 60, bookable: true, sort: 2, note: 'test drive, lift, code scan, photos' },
@@ -212,7 +224,7 @@
       ];
       return all.filter(function (b) { return !a || !a.k || b.kind === a.k; }).sort(function (x, y) { return x.dist - y.dist; });
     },
-    business_followers: function () { return 14; },
+    business_followers: function () { return window.BZ_DEMO_FOLLOWERS === 0 ? 0 : 14; },
     business_count: function () { return 37; }
   };
   if (ROLE) { DB.businesses[0].owner = 'demo-owner'; DB.businesses[0].plan = 'pro'; }
@@ -227,6 +239,43 @@
   var SAMPLE = /[?&]src=sample/.test(location.search);
   if (SAMPLE) { var SB = DB.businesses[0]; SB.owner = 'someone-else'; SB.plan = 'pro'; SB.status = 'live'; SB.hours = 'Mon–Sat 8 AM–7 PM · Sun 10 AM–5 PM'; SB.google_review = 'https://g.page/r/demo-example/review';
     if (SHOP && DK !== 'lender' && DK !== 'insurance') { SB.wait_min = 15; SB.wait_at = new Date(Date.now() - 6 * 60e3).toISOString(); } }
+  // Picture 543 (Jan 2, 2027, Loudjier: 'Build picture 543'): a sample made FOR a real business we visit (named: n=).
+  // It uses their public details from our list (p phone, a address, c town) and picks services from the words in their
+  // name ('Tire and Emission' → tires + the Georgia emissions test). Nothing made up: no years, followers, line or wait.
+  if (SAMPLE && NAME_IN && SHOP) (function () {
+    var SB = DB.businesses[0];
+    var PH_IN = (QP.get('p') || '').replace(/[^\d]/g, '').slice(-10), AD_IN = (QP.get('a') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    SB.phone = PH_IN.length === 10 ? '(' + PH_IN.slice(0, 3) + ') ' + PH_IN.slice(3, 6) + '-' + PH_IN.slice(6) : null;
+    SB.address = AD_IN || null;
+    SB.since_year = null; SB.founding = false; SB.wait_min = null; SB.wait_at = null;
+    DB.business_line = [];
+    var W = NAME_IN.toLowerCase(), picks = [], seen = {}, i = 0;
+    var add = function (n, p, m, note) { if (seen[n]) return; seen[n] = 1; picks.push(sv(n, p, m, note, i++)); };
+    if (/emission/.test(W)) add('Georgia emissions test', 25, 15, 'usually $25 or less');
+    if (/tire|tyre|llanta/.test(W)) { add('Used tires, installed', 50, 30, 'per tire'); add('New tires, installed', 129, 45, 'per tire'); add('Flat tire repair', 25, 20); add('Tire rotation and balance', 40, 30); }
+    if (/align/.test(W)) add('Wheel alignment', 99, 60);
+    if (/brake/.test(W)) add('Front brake pads', 149, 60);
+    if (/oil|lube/.test(W)) add('Oil change (synthetic)', 69, 30);
+    if (/glass|windshield/.test(W)) { add('Windshield chip repair', 60, 30); add('Windshield replacement', 289, 90); }
+    if (/tint/.test(W)) { add('Window tint, full car', 199, 120); add('Front windows only', 99, 60); }
+    if (/body|collision|paint|dent/.test(W)) { add('Dent repair', 150, 120); add('Bumper repair', 350, 240); }
+    if (/wash/.test(W)) { add('Basic wash', 10, 10); add('Full wash and vacuum', 25, 20); }
+    if (/detail/.test(W)) { add('Inside and outside detail', 150, 180); }
+    if (/tow/.test(W)) { add('Local tow', 95, 45); add('Jump start or lockout', 60, 30); }
+    if (/battery/.test(W)) add('Battery test and replacement', 0, 20, 'test is free');
+    if (/transmission/.test(W)) add('Transmission check', 0, 30);
+    if (/muffler|exhaust/.test(W)) add('Exhaust and muffler check', 0, 30);
+    if (/a\/?c\b|air condition/.test(W)) add('A/C check and recharge', 129, 60);
+    if (picks.length) DB.business_services = picks;
+    var town = (CITY_IN || '').split(',')[0].trim();
+    if (town && SB.address) SB.address = SB.address.replace(new RegExp(',\\s*' + town.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b.*$', 'i'), '');
+    var words = [[/emission/, 'emissions tests'], [/tire|tyre|llanta/, 'tires'], [/align/, 'alignments'], [/brake/, 'brakes'], [/oil|lube/, 'oil changes'], [/glass|windshield/, 'windshields'],
+      [/tint/, 'window tint'], [/body|collision|paint|dent/, 'body work'], [/wash/, 'car washes'], [/detail/, 'detailing'], [/tow/, 'towing'], [/battery/, 'batteries']].filter(function (x) { return x[0].test(W); }).map(function (x) { return x[1]; });
+    SB.about = NAME_IN + (town ? ' in ' + town : '') + (words.length ? ': ' + words.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : '.') + ' Stop by or ask for a price.';
+    var first = DB.business_services[0];
+    if (DB.business_posts && DB.business_posts[0] && first) { DB.business_posts[0].title = 'Sample deal: $5 off your ' + first.name.replace(/^Georgia /, '').toLowerCase(); DB.business_posts[0].body = 'An example deal. They set their own, or none.'; }
+    window.BZ_DEMO_FOLLOWERS = 0;
+  })();
   // More than one location (picture 427 A): &locs=1 adds two sample locations to the main page.
   if (/[?&]locs=1/.test(location.search)) {
     var M = DB.businesses[0]; M.loc_name = 'Marietta'; M.plan = 'pro';
