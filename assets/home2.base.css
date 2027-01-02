@@ -373,7 +373,7 @@ main:has(#join) .fcta{display:none}
 
 /* Picture 335 #2 'Night city' (Dec 2, 2026): navy night sky, stars, the closest big city's skyline (set by the footer script). */
 .fnight{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);padding:44px calc(50vw - 50%) 0;color:#fff;background:url(/assets/city/stars.svg) center top/1600px auto repeat-x,linear-gradient(#14213D,#0F1B33 55%,#0B1426)}
-.fnight .fcity{position:absolute;left:0;right:0;bottom:58px;height:400px;margin:0;z-index:-1;pointer-events:none;background:center bottom/cover no-repeat}
+.fnight .fcity{position:absolute;left:0;right:0;bottom:58px;height:400px;margin:0;z-index:-1;pointer-events:none;overflow-x:clip;background:center bottom/cover no-repeat}
 .fnight footer.f4{margin-top:0;padding-bottom:236px}.fnight footer b{color:#fff}.fnight footer span,.fnight footer a{color:#C9D2E3}.fnight footer a:hover{color:#fff}
 .fnight .logo{color:#fff;--logo:#8FF0C8;--logoglow:drop-shadow(0 0 6px rgba(143,240,200,.8)) drop-shadow(0 0 16px rgba(143,240,200,.45))}.fnight footer.f4 .socs .soc{background:#22345C;color:#fff}
 .fnight footer.f4 .fchips span{color:#E8C985;border-color:#3A4A70;background:rgba(20,33,61,.75)}
@@ -730,3 +730,6 @@ html[data-theme="night"] .dnsw .dn-n { background: #8FF0C8; color: #06120D; }
 .msheet .dnsw span i { display: inline; }
 
 html.cv-night-only .dnsw { display: none !important; }
+
+/* Footer city never makes the page scroll sideways (Jan 2, 2027 bug sweep: /partners/link/ was 439px wide on phones) */
+.fcity{overflow-x:clip}
