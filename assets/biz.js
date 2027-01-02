@@ -2031,7 +2031,16 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
           ? '<div class="bpf-w done"><div class="bpf-h">' + ok('Photo at your business') + '</div><p>Photo sent. Only the Carvessa team sees it.</p></div>'
           : '<div class="bpf-w"><div class="bpf-h">' + num(3, 'Photo at your business') + '</div><p>Write <b class="bpf-pc">' + esc(d.photo_code) + '</b> on paper. Take a photo of it with your sign, your bays or your lot. Only the Carvessa team sees it.</p>' +
             '<label class="bz-btn soft bz-small bpf-up">' + icon('camera', 16) + 'Take or choose a photo<input type="file" accept="image/*" capture="environment" id="pfFile" hidden></label></div>';
-        box.innerHTML = '<section class="bpf-card"><div class="bpf-top"><div><b class="bpf-t">Confirm your business</b><p>Do any 2 of these. About 3 minutes. It helps us approve your page, and drivers trust a confirmed business more.</p></div><span class="bpf-cnt">' + n + ' of 3 done</span></div>' +
+        var dueHtml = '';
+        if (cur.status === 'pending' && cur.created_at) {
+          // 7 business days (Mon–Fri) after sign-up, Atlanta time. Same rule as HQ (migration 110).
+          var d0 = new Date(new Date(cur.created_at).toLocaleString('en-US', { timeZone: 'America/New_York' })); d0.setHours(12, 0, 0, 0);
+          var due = new Date(d0), left = 7; while (left > 0) { due.setDate(due.getDate() + 1); if (due.getDay() % 6) left--; }
+          var now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); now.setHours(12, 0, 0, 0);
+          var dueTxt = due.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+          dueHtml = '<p class="bpf-due' + (now > due ? ' late' : '') + '">' + (now > due ? 'Please finish soon. It was due ' + esc(dueTxt) + '. Questions? Email hello@carvessa.app.' : 'Please finish by <b>' + esc(dueTxt) + '</b> (7 business days after you signed up).') + '</p>';
+        }
+        box.innerHTML = '<section class="bpf-card"><div class="bpf-top"><div><b class="bpf-t">Confirm your business</b><p>Do any 2 of these. About 3 minutes. It helps us approve your page, and drivers trust a confirmed business more.</p>' + dueHtml + '</div><span class="bpf-cnt">' + n + ' of 3 done</span></div>' +
           '<div class="bpf-bar"><i style="width:' + Math.round(Math.min(n, 2) / 2 * 100) + '%"></i></div>' +
           '<div id="pfMsg" class="bpf-msg" role="status"></div>' + emailHtml + phoneHtml + photoHtml +
           '<p class="bpf-never">We never ask for your Social Security number, EIN, bank or tax papers.</p></section>';

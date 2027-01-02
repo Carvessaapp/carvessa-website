@@ -1247,3 +1247,8 @@ html[data-theme=night] .bpf-pc{background:#8FF0C8;color:#06120D}
 .bpf-in{box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid #D6DDE8;background:#fff;color:#10151B}
 .bpf-code:not(:placeholder-shown){letter-spacing:.2em;font-weight:800}
 html[data-theme=night] .bpf-in{background:#0E1116;color:#EEF2F8;border-color:#2F3746}
+/* Picture 542: 7 business days to confirm */
+.bpf-due{margin:6px 0 0;font-size:13.5px;color:#1F3A6B}
+.bpf-due.late{color:#A3261B;font-weight:700}
+html[data-theme=night] .bpf-due{color:#C9D3E6}
+html[data-theme=night] .bpf-due.late{color:#FFB4A8}
