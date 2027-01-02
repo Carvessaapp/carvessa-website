@@ -1218,3 +1218,32 @@ html[data-theme=day] .mx-brought,html[data-theme=day] .mx-brought *{color:#0F1B3
 html[data-theme=day] .mx-brought .big{color:#0B7A52!important}
 html[data-theme=day] .mx-brought .k{color:#33476A!important}
 html[data-theme=day] .mx-fine,html[data-theme=day] .mx-t small,html[data-theme=day] .mx-bill small{color:#4A5A72!important}
+
+/* Picture 541 A (Jan 2, 2027): Confirm your business (Business HQ Home) */
+.bpf-card{background:#fff;border:1px solid #E3E8F0;border-radius:18px;padding:16px;margin:14px 0}
+.bpf-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.bpf-t{font-size:18px;display:block;margin-bottom:2px}.bpf-top p{margin:0;font-size:14px;color:#4A5568;line-height:1.45}
+.bpf-cnt{flex:none;font-size:12px;font-weight:800;background:#E7F0FC;color:#1F5FBF;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.bpf-bar{height:8px;background:#EEF1F6;border-radius:99px;overflow:hidden;margin:12px 0}.bpf-bar i{display:block;height:100%;background:linear-gradient(90deg,#1F5FBF,#167443);border-radius:99px}
+.bpf-w{border:1px solid #E3E8F0;border-radius:14px;padding:12px;margin-top:10px}.bpf-w.done{background:#F3FAF6;border-color:#CFE9DA}
+.bpf-h{display:flex;gap:10px;align-items:center}.bpf-h b{font-size:15px}
+.bpf-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#E7F0FC;color:#1F5FBF;flex:none}.bpf-n.ok{background:#167443;color:#fff}
+.bpf-w p{margin:6px 0 8px;font-size:13.5px;color:#4A5568;line-height:1.45}.bpf-w.done p{margin-bottom:0}
+.bpf-row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.bpf-row .bpf-in{flex:1 1 180px;min-width:0}
+.bpf-pc{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;background:#0F1B33;color:#fff;border-radius:6px;padding:1px 7px}
+.bpf-sent{color:#167443 !important;font-weight:700}
+.bpf-up{cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.bpf-msg{font-size:13.5px;font-weight:700;min-height:0}.bpf-msg.good{color:#167443;margin-top:6px}.bpf-msg.bad{color:#B42318;margin-top:6px}
+.bpf-never{font-size:12.5px;color:#5F6B7A;background:#F4F6FA;border-radius:10px;padding:8px 10px;margin:12px 0 0}
+.bpf-okline{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:700;color:#167443;margin:10px 0}
+html[data-theme=night] .bpf-card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+html[data-theme=night] .bpf-top p,html[data-theme=night] .bpf-w p{color:#C9D3E6}
+html[data-theme=night] .bpf-w{border-color:rgba(255,255,255,.18)}html[data-theme=night] .bpf-w.done{background:rgba(143,240,200,.08);border-color:rgba(143,240,200,.3)}
+html[data-theme=night] .bpf-n{background:rgba(143,240,200,.15);color:#8FF0C8}html[data-theme=night] .bpf-n.ok{background:#8FF0C8;color:#06120D}
+html[data-theme=night] .bpf-cnt{background:rgba(143,240,200,.15);color:#8FF0C8}html[data-theme=night] .bpf-bar{background:rgba(255,255,255,.12)}
+html[data-theme=night] .bpf-bar i{background:#8FF0C8}html[data-theme=night] .bpf-never{background:rgba(255,255,255,.06);color:#C9D3E6}
+html[data-theme=night] .bpf-sent,html[data-theme=night] .bpf-msg.good,html[data-theme=night] .bpf-okline{color:#8FF0C8 !important}html[data-theme=night] .bpf-msg.bad{color:#FF9B8F}
+html[data-theme=night] .bpf-pc{background:#8FF0C8;color:#06120D}
+.bpf-in{box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid #D6DDE8;background:#fff;color:#10151B}
+.bpf-code:not(:placeholder-shown){letter-spacing:.2em;font-weight:800}
+html[data-theme=night] .bpf-in{background:#0E1116;color:#EEF2F8;border-color:#2F3746}

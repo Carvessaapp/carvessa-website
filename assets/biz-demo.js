@@ -112,6 +112,11 @@
     { id: uid(), email: 'new.hire@example.com', role: 'front', name: null, user_id: null, accepted_at: null, expires_at: ago(-5), created_at: ago(2) }];
   var bad = function (m) { return { __error: m }; };
   var RPC = {
+    // Picture 541 A demo: "Confirm your business" (code 123456 works).
+    proof_status: function () { var P = DB.__proof || (DB.__proof = {}); return { domain: /[?&]web=1/.test(location.search) ? 'exampleautorepair.com' : null, signin: USER.email, photo_code: '7K3Q', email: P.email || null, phone_proof: P.phone || { ready: true, done_at: null }, photo: P.photo || { target: null, done_at: null }, done: 0 }; },
+    proof_email_send: function (a) { DB.__proof = DB.__proof || {}; DB.__proof.email = { target: a.addr, weak: true, sent_at: new Date().toISOString(), done_at: null }; return { sent: a.addr, weak: true }; },
+    proof_check: function (a) { if (String(a.c).replace(/\D/g, '') !== '123456') return false; DB.__proof = DB.__proof || {}; var o = a.k === 'email' ? (DB.__proof.email || {}) : {}; o.done_at = new Date().toISOString(); DB.__proof[a.k] = o; return true; },
+    proof_photo_done: function (a) { DB.__proof = DB.__proof || {}; DB.__proof.photo = { target: a.path, done_at: new Date().toISOString() }; return true; },
     // &where=decatur: the member works at the Decatur sample location only (with &locs=1).
     line_count: function () { return DB.business_line.filter(function (l) { return l.status === 'waiting'; }).length; },
     line_mine: function () { var l = DB.business_line.filter(function (x) { return x.driver === USER.id && x.status === 'waiting'; })[0]; return l ? { id: l.id, car: l.car, pos: DB.business_line.filter(function (x) { return x.status === 'waiting' && x.created_at <= l.created_at; }).length } : null; },

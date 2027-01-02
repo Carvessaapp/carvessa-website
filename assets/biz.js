@@ -185,6 +185,7 @@
 
   // ---------- Line icons (picture 283; no emoji) ----------
   var ICONS = {
+    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', car: '<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="13" width="18" height="5" rx="2"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', msg: '<path d="M4 5h16v11H8l-4 4z"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     wrench: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 1-2-2z"/>', post: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -2005,6 +2006,73 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
         if (navigator.share) { try { await navigator.share({ title: cur.name, text: cur.name + ' on Carvessa', url: url }); return; } catch (e) { return; } }
         try { await navigator.clipboard.writeText(url); alert('Link copied: ' + url); } catch (e) { prompt('Copy your page link:', url); }
       }
+      // Picture 541 A (Jan 2, 2027): "Confirm your business". 3 proofs, do any 2: email code, phone code, shop photo.
+      // Server: migration 109 (proof_status / proof_email_send / proof_check / proof_photo_done) + edge function biz-proof.
+      async function proofCard(box) {
+        var r = await sb.rpc('proof_status', { b: cur.id });
+        if (r.error || !r.data) { box.innerHTML = ''; return; }
+        var d = r.data, em = d.email || {}, ph = d.phone_proof || {}, pt = d.photo || {};
+        var n = (em.done_at ? 1 : 0) + (ph.done_at ? 1 : 0) + (pt.done_at ? 1 : 0);
+        if (n >= 2 && cur.status === 'live') { box.innerHTML = '<div class="bpf-okline">' + icon('check', 16) + 'Business confirmed · ' + n + ' of 3 proofs</div>'; return; }
+        var ok = function (t) { return '<span class="bpf-n ok">' + icon('check', 14) + '</span><b>' + t + '</b>'; };
+        var num = function (i, t) { return '<span class="bpf-n">' + i + '</span><b>' + t + '</b>'; };
+        var dom = d.domain, suggest = dom ? 'you@' + dom : (d.signin || '');
+        var emailHtml = em.done_at
+          ? '<div class="bpf-w done"><div class="bpf-h">' + ok('Email code') + '</div><p>Confirmed with ' + esc(em.target) + '.' + (em.weak ? ' (Your sign-in email. A work email at your website counts more.)' : '') + '</p></div>'
+          : '<div class="bpf-w"><div class="bpf-h">' + num(1, 'Email code') + '</div><p>' + (dom ? 'We email a code to an address that ends with <b>@' + esc(dom) + '</b>. That shows you run this business.' : 'We email a code to the email you signed in with. Add your website on My page to use a work email.') + '</p>' +
+            (em.sent_at && !em.done_at ? '<p class="bpf-sent">Code sent to ' + esc(em.target) + '. Check Spam too. It works for 30 minutes.</p>' +
+              '<div class="bpf-row"><input class="bpf-in bpf-code" id="pfEC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Email code"><button type="button" class="bz-btn bz-small" data-pf="echeck">Confirm</button></div>' : '') +
+            '<div class="bpf-row"><input class="bpf-in" id="pfEA" type="email" value="' + esc(em.target || suggest) + '" aria-label="Email for the code"><button type="button" class="bz-btn soft bz-small" data-pf="esend">' + (em.sent_at ? 'Send a new code' : 'Send code') + '</button></div></div>';
+        var phoneHtml = ph.done_at
+          ? '<div class="bpf-w done"><div class="bpf-h">' + ok('Phone code') + '</div><p>Confirmed on our call.</p></div>'
+          : '<div class="bpf-w"><div class="bpf-h">' + num(2, 'Phone code') + '</div><p>We call the number Google shows for your business and read you 6 numbers. Type them here.' + (ph.ready ? '' : ' We’ll call you soon, during your open hours.') + '</p>' +
+            '<div class="bpf-row"><input class="bpf-in bpf-code" id="pfPC" inputmode="numeric" maxlength="6" placeholder="6 numbers from our call" aria-label="Phone code"><button type="button" class="bz-btn bz-small" data-pf="pcheck">Confirm</button></div></div>';
+        var photoHtml = pt.done_at
+          ? '<div class="bpf-w done"><div class="bpf-h">' + ok('Photo at your business') + '</div><p>Photo sent. Only the Carvessa team sees it.</p></div>'
+          : '<div class="bpf-w"><div class="bpf-h">' + num(3, 'Photo at your business') + '</div><p>Write <b class="bpf-pc">' + esc(d.photo_code) + '</b> on paper. Take a photo of it with your sign, your bays or your lot. Only the Carvessa team sees it.</p>' +
+            '<label class="bz-btn soft bz-small bpf-up">' + icon('camera', 16) + 'Take or choose a photo<input type="file" accept="image/*" capture="environment" id="pfFile" hidden></label></div>';
+        box.innerHTML = '<section class="bpf-card"><div class="bpf-top"><div><b class="bpf-t">Confirm your business</b><p>Do any 2 of these. About 3 minutes. It helps us approve your page, and drivers trust a confirmed business more.</p></div><span class="bpf-cnt">' + n + ' of 3 done</span></div>' +
+          '<div class="bpf-bar"><i style="width:' + Math.round(Math.min(n, 2) / 2 * 100) + '%"></i></div>' +
+          '<div id="pfMsg" class="bpf-msg" role="status"></div>' + emailHtml + phoneHtml + photoHtml +
+          '<p class="bpf-never">We never ask for your Social Security number, EIN, bank or tax papers.</p></section>';
+        var say = function (t, bad) { var m = box.querySelector('#pfMsg'); if (!m) return; m.textContent = t; m.className = 'bpf-msg ' + (bad ? 'bad' : 'good'); };
+        var errText = function (e) { return String((e && e.message) || e || 'Something went wrong.').replace(/^.*?:\s*/, ''); };
+        box.onclick = async function (e) {
+          var b = e.target.closest('[data-pf]'); if (!b) return;
+          var a = b.getAttribute('data-pf'); b.disabled = true;
+          try {
+            if (a === 'esend') {
+              var addr = box.querySelector('#pfEA').value.trim();
+              var x = await sb.rpc('proof_email_send', { b: cur.id, addr: addr });
+              if (x.error) { say(errText(x.error), true); b.disabled = false; return; }
+              await proofCard(box); say('Code sent to ' + addr + '. Check Spam too.'); return;
+            }
+            if (a === 'echeck' || a === 'pcheck') {
+              var k = a === 'echeck' ? 'email' : 'phone', c = box.querySelector(k === 'email' ? '#pfEC' : '#pfPC').value;
+              var y = await sb.rpc('proof_check', { b: cur.id, k: k, c: c });
+              if (y.error) { say(errText(y.error), true); b.disabled = false; return; }
+              if (!y.data) { say('That code doesn’t match. Check the numbers and try again.', true); b.disabled = false; return; }
+              await proofCard(box); say('✓ Confirmed. Thank you!'); return;
+            }
+          } catch (er) { say(errText(er), true); }
+          b.disabled = false;
+        };
+        var f = box.querySelector('#pfFile');
+        if (f) f.onchange = async function () {
+          var file = f.files && f.files[0]; if (!file) return;
+          if (/heic|heif/i.test(file.type)) { say('Please use a JPG or PNG photo.', true); return; }
+          say('Sending your photo…');
+          try {
+            var blob = await shrink(file, 1600), path = cur.id + '/proof-' + Date.now() + '.jpg';
+            var up = await sb.storage.from('business-proofs').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+            if (up.error) throw up.error;
+            var z = await sb.rpc('proof_photo_done', { b: cur.id, path: path });
+            if (z.error) throw z.error;
+            await proofCard(box); say('✓ Photo sent. Thank you!');
+          } catch (er) { say('The photo didn’t send. ' + errText(er), true); }
+        };
+      }
+
       async function overview(el) {
         el.innerHTML = '<div class="hq-load">Loading…</div>';
         var since = addDays(-29), days = []; for (var i = 29; i >= 0; i--) days.push(addDays(-i));
@@ -2040,7 +2108,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
           '<div class="hq-hb"><button type="button" class="hq-w ghost hq-link2" data-go="account:hqLink" title="Your page link">carvessa.app/b/' + esc(cur.slug) + '</button><a class="hq-w" href="/shops/?b=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('globe', 16) + 'View my page</a><button type="button" class="hq-w ghost" id="hqShare">' + icon('share', 16) + 'Share my page</button></div>' + CITY + '</section>' +
           (cur.status !== 'live' ? '<div class="hq-note">' + (cur.status === 'pending' ? 'Your page is waiting for our check. Only you can see it. We’ll email you to confirm you’re the owner. Counts start when it’s live.' : 'Your page isn’t showing to drivers right now. Questions? Write to hello@carvessa.app.') + '</div>' : '') +
           '<div class="hq-kpis">' + KPI.map(function (k) { return '<button type="button" class="hq-kpi" data-kpi="' + k[0] + '"><span class="kh">' + icon(k[1], 18) + k[2] + icon('chev', 16) + '</span><b>' + k[3] + '</b><small>' + (k[0] === 'sales' ? k[4] : 'last 30 days') + '</small>' + sparkline(days.map(function (d) { return per[k[0]][d] || 0; })) + '</button>'; }).join('') + '</div>' +
-          '<div id="hqKpiD"></div>' + proofHtml +
+          '<div id="hqProof"></div><div id="hqKpiD"></div>' + proofHtml +
           (WAIT_KINDS.indexOf(cur.kind) >= 0 ? '<button type="button" class="hq-today-lk" data-go="today">' + icon('bell', 18) + '<span><b>Open the Today screen</b><small>Line, today’s cars, wait and closed in one place. Good on a tablet by the counter.</small></span>' + icon('chev', 16) + '</button><div class="hq-card hq-wait" id="hqWait"></div><div class="hq-card hq-line" id="hqLine"></div>' : '') + '<div class="hq-card hq-closed" id="hqClosed"></div>' +
           '<h3 class="hq-sec">Quick actions</h3><div class="hq-qas">' +
             [['messages', 'msg', 'blue', 'Answer messages', newMsg ? newMsg + ' waiting for you' : 'All caught up', newMsg], ['posts', 'tag', 'green', 'Post a special', 'Your followers get an alert', 0], ['page:fSvcLab', 'wrench', 'orange', 'Edit services and prices', svc.count ? svc.count + ' service' + (svc.count > 1 ? 's' : '') : 'Add your first one', 0], ['reviews', 'star', 'gold', 'Reply to reviews', rvs.count ? rvs.count + ' need' + (rvs.count > 1 ? '' : 's') + ' a reply' : 'All replied', rvs.count]].map(function (q) {
@@ -2072,6 +2140,7 @@ function head(k, title, badge) { return '<small class="hq-k">' + k + '</small><h
           // Picture 484 piece 1: the Founding Shop window sign, once the page is live.
           (cur.founding && cur.status === 'live' ? '<div class="hq-card hq-fsg"><b>★ You’re a Founding Atlanta Shop</b><p class="hq-fine" style="margin:4px 0 0">Print your “Find us on Carvessa” sign for your door or counter. Its QR code opens your page, in English and Spanish.</p><a class="bz-btn soft bz-small" style="margin-top:10px" href="/business/flyer/?founding=' + encodeURIComponent(cur.slug) + '" target="_blank" rel="noopener">' + icon('print', 16) + 'Print my Founding Shop sign</a></div>' : '');
         el.querySelector('#hqShare').onclick = sharePage;
+        var pbox = el.querySelector('#hqProof'); if (pbox && !cur.group_id && cur.role !== 'front' && cur.source !== 'demo') proofCard(pbox);
         var wbox = el.querySelector('#hqWait'); if (wbox) waitCard(wbox);
         var lbox = el.querySelector('#hqLine'); if (lbox) lineCard(lbox);
         closedCard(el.querySelector('#hqClosed'));
